@@ -8,6 +8,11 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ---
 
+## 2026-12-01 — sim1
+
+- Partners Hub: pictures in the feed are no longer cut off. Tall posters, like the kit posts members share with their logo along the bottom, now show whole. Every slide of a post takes the first picture's shape, held between tall (4:5) and wide, the way Instagram does it. The team's "Shared with us" page in the Kindness Hub also shows whole pictures now, so the team can see members' logos and text before sharing a post.
+- Website: the thank-you page after someone shares an act no longer shows the internal-sounding heading "Immediate Gratification & Viral Sharing". It now says "Now pass it on to 3 people", ahead of this week's kindness wave email. The line below it now says 195 countries are invited, instead of "200+ countries", which matches how we describe the campaign. Done in all 11 languages.
+
 ## 2026-11-28 — sim1
 
 - **Partners Hub: "Share your moments", with a word on how we use the pictures.** From the same tester: the "Photos or videos" box under the menu felt out of place and went straight to the file picker without saying what happens next. It's now a menu item like the others, called "Share your moments" (the phone's + menu uses the same name). A click opens a short pop-up, "Share your moments with the Kindness Forward community", which explains that photos and videos can be posted for every member or sent only to us, and that Kindness Forward may use them on social media, the website and newsletters with credit. One big button then opens the picker, where several files can be chosen at once. Files dropped on it go straight through. The computer menu is a little wider so the name fits on one line.
