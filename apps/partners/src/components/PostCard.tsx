@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Heart, Lock, MessageCircle, MoreHorizontal, Send, Sparkles, Trash2 } from "lucide-react";
 import { useHubCopy } from "@/lib/hubCopy";
@@ -137,19 +137,47 @@ export default function PostCard({ post, compact = false }: { post: Post; compac
   );
 }
 
+// Pictures are never cropped: members post kit posters with their logo along the bottom, and cutting
+// those off was the first thing a member noticed (1 Dec 2026). Like Instagram, every slide takes the
+// first picture's shape, held between 4:5 (tall) and 1.91:1 (wide), and each picture fits inside it
+// whole, on the light sky tint.
+const TALLEST = 4 / 5;
+const WIDEST = 1.91;
+
 function Media({ items, compact }: { items: Post["media"]; compact: boolean }) {
   const [index, setIndex] = useState(0);
-  const ref = useRef<HTMLDivElement>(null);
+  const [ratio, setRatio] = useState<number | null>(null);
   const one = items.length === 1;
+  const keep = (w: number, h: number) => {
+    if (w > 0 && h > 0) setRatio(Math.min(WIDEST, Math.max(TALLEST, w / h)));
+  };
+  const frame = compact ? "aspect-[16/10] max-h-[260px]" : "max-h-[min(560px,70vh)]";
   return (
     <div className="relative mt-3">
       <ScrollRow rowClassName="snap-x snap-mandatory" onScroll={(el) => setIndex(Math.round(Math.abs(el.scrollLeft) / el.clientWidth))}>
-        {items.map((m) => (
-          <div key={m.path} className="w-full shrink-0 snap-center bg-tint-sky">
+        {items.map((m, i) => (
+          <div
+            key={m.path}
+            className={`flex w-full shrink-0 snap-center items-center justify-center overflow-hidden bg-tint-sky ${frame}`}
+            style={compact ? undefined : { aspectRatio: String(ratio ?? 1) }}
+          >
             {m.type === "video" ? (
-              <video src={m.url} controls playsInline preload="metadata" className={`w-full bg-tint-sky ${compact ? "max-h-[260px]" : "max-h-[min(480px,62vh)]"}`} />
+              <video
+                src={m.url}
+                controls
+                playsInline
+                preload="metadata"
+                onLoadedMetadata={i === 0 ? (e) => keep(e.currentTarget.videoWidth, e.currentTarget.videoHeight) : undefined}
+                className="h-full w-full bg-tint-sky object-contain"
+              />
             ) : (
-              <img src={m.url} alt="" loading="lazy" className={`w-full object-cover ${compact ? "aspect-[16/10]" : "max-h-[min(480px,62vh)]"}`} />
+              <img
+                src={m.url}
+                alt=""
+                loading="lazy"
+                onLoad={i === 0 ? (e) => keep(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight) : undefined}
+                className="h-full w-full object-contain"
+              />
             )}
           </div>
         ))}

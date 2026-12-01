@@ -165,10 +165,11 @@ function PostRow({ post }: { post: PHPost }) {
         <div className="grid grid-cols-3 gap-1.5">
           {post.media.map((m) =>
             m.type === "video" ? (
-              <video key={m.path} src={m.url} controls preload="metadata" className="aspect-square w-full rounded bg-paper object-cover" />
+              <video key={m.path} src={m.url} controls preload="metadata" className="aspect-square w-full rounded bg-paper object-contain" />
             ) : (
               <a key={m.path} href={m.url} target="_blank" rel="noopener noreferrer">
-                <img src={m.url} alt="" className="aspect-square w-full rounded object-cover" />
+                {/* whole picture, not cropped, so the team sees members' logos and text before sharing a post */}
+                <img src={m.url} alt="" className="aspect-square w-full rounded bg-paper object-contain" />
               </a>
             ),
           )}
