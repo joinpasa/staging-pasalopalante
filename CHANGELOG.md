@@ -12,6 +12,7 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 - Partners Hub: pictures in the feed are no longer cut off. Tall posters, like the kit posts members share with their logo along the bottom, now show whole. Every slide of a post takes the first picture's shape, held between tall (4:5) and wide, the way Instagram does it. The team's "Shared with us" page in the Kindness Hub also shows whole pictures now, so the team can see members' logos and text before sharing a post.
 - Website: the thank-you page after someone shares an act no longer shows the internal-sounding heading "Immediate Gratification & Viral Sharing". It now says "Now pass it on to 3 people", ahead of this week's kindness wave email. The line below it now says 195 countries are invited, instead of "200+ countries", which matches how we describe the campaign. Done in all 11 languages.
+- Website: six small navy social icons (Instagram, Facebook, TikTok, LinkedIn, YouTube, X) added at /email/icons/, so team email signatures can show them. The first is Argie's, for the new pr.media@passkindnessforward.com address. Gmail can only show pictures it can load from a web address, the same way the signature logo loads from the site. No page on the site changed.
 
 ## 2026-11-28 — sim1
 
