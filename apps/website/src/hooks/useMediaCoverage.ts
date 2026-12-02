@@ -109,6 +109,8 @@ export function useMediaCoverage() {
           url: e.url,
           type: TYPES.includes(e.type as MediaLinkType) ? (e.type as MediaLinkType) : "article",
           imageUrl: e.image_url ?? undefined,
+          // Sheet columns O/P. Spanish falls back to the English label.
+          event: e.event ? { en: e.event, es: e.event_es ?? e.event } : undefined,
         };
         out[key].push(item);
         if (e.featured) out.featured.push(item);

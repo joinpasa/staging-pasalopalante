@@ -1369,7 +1369,13 @@
     "puertoRicoProvedIt": "Portoriko je dokazal, da je mogoče. Zdaj je na vrsti svet.",
     "joinGlobalKindnessSeason": "Pridruži se Global Kindness Season in pomagaj ustvariti naslednji rekord — ali pa o njem poročaj sam.",
     "recordedPrefix": "Portoriko je zabeležil",
-    "recordedSuffix": "dejanj prijaznosti v 5 dneh."
+    "recordedSuffix": "dejanj prijaznosti v 5 dneh.",
+    "allCoverage": "Vse",
+    "moreCoverage": "Več poročanja",
+    "storyOne": "1 prispevek",
+    "storyMany": "Prispevkov: {count}",
+    "seeAllStories": "Vsi prispevki ({count})",
+    "filterByEvent": "Filtriraj poročanje po dogodku"
   },
   "ambassadorsPage": {
     "ourAmbassadorsTheKindness": "NAŠI AMBASADORJI · KOALICIJA PRIJAZNOSTI",

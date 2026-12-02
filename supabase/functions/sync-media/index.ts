@@ -49,6 +49,10 @@ interface Entry {
   descriptionEn?: string;
   descriptionEs?: string;
   note?: string;
+  /** Sheet columns O/P (added 2 Dec 2026): the story/event a press item belongs
+   * to, so /media can group coverage by event. English, plus optional Spanish. */
+  event?: string;
+  eventEs?: string;
   sortOrder?: number;
 }
 
@@ -104,6 +108,8 @@ Deno.serve(async (req) => {
       description_en: e.descriptionEn?.trim() || null,
       description_es: e.descriptionEs?.trim() || null,
       note: e.note?.trim() || null,
+      event: typeof e.event === "string" ? e.event.trim() || null : null,
+      event_es: typeof e.eventEs === "string" ? e.eventEs.trim() || null : null,
       sort_order: typeof e.sortOrder === "number" && Number.isFinite(e.sortOrder) ? e.sortOrder : null,
       synced_at: new Date().toISOString(),
     }));

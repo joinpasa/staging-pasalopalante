@@ -1477,7 +1477,13 @@
     "puertoRicoProvedIt": "Puerto Rico hat bewiesen, dass es möglich ist. Jetzt ist die Welt dran.",
     "joinGlobalKindnessSeason": "Mach bei der Global Kindness Season mit und hilf, den nächsten Rekord aufzustellen — oder berichte selbst darüber.",
     "recordedPrefix": "Puerto Rico verzeichnete",
-    "recordedSuffix": "Akte der Freundlichkeit in 5 Tagen."
+    "recordedSuffix": "Akte der Freundlichkeit in 5 Tagen.",
+    "allCoverage": "Alle",
+    "moreCoverage": "Weitere Berichte",
+    "storyOne": "1 Beitrag",
+    "storyMany": "{count} Beiträge",
+    "seeAllStories": "Alle {count} Beiträge ansehen",
+    "filterByEvent": "Berichterstattung nach Ereignis filtern"
   },
   "ambassadorsPage": {
     "ourAmbassadorsTheKindness": "UNSERE BOTSCHAFTER · DIE KOALITION DER FREUNDLICHKEIT",

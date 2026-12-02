@@ -1477,7 +1477,13 @@
   "puertoRicoProvedIt": "波多黎各证明了这是可能的。现在轮到全世界了。",
   "joinGlobalKindnessSeason": "加入 Global Kindness Season，一起创造下一个纪录——或者亲自报道它。",
   "recordedPrefix": "波多黎各在 5 天内记录了",
-  "recordedSuffix": "次善举。"
+  "recordedSuffix": "次善举。",
+  "allCoverage": "全部",
+  "moreCoverage": "更多报道",
+  "storyOne": "1 篇报道",
+  "storyMany": "{count} 篇报道",
+  "seeAllStories": "查看全部 {count} 篇报道",
+  "filterByEvent": "按活动筛选报道"
  },
  "ambassadorsPage": {
   "ourAmbassadorsTheKindness": "我们的大使 · 善意联盟",

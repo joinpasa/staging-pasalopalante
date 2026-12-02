@@ -1477,7 +1477,13 @@
     "puertoRicoProvedIt": "Puerto Rico demostró que se puede. Ahora es el turno del mundo.",
     "joinGlobalKindnessSeason": "Súmate a la Temporada Global de la Bondad y ayuda a crear el próximo récord — o cúbrelo tú mismo.",
     "recordedPrefix": "Puerto Rico registró",
-    "recordedSuffix": "actos de bondad en 5 días."
+    "recordedSuffix": "actos de bondad en 5 días.",
+    "allCoverage": "Todo",
+    "moreCoverage": "Más cobertura",
+    "storyOne": "1 nota",
+    "storyMany": "{count} notas",
+    "seeAllStories": "Ver las {count} notas",
+    "filterByEvent": "Filtrar la cobertura por evento"
   },
   "ambassadorsPage": {
     "ourAmbassadorsTheKindness": "NUESTROS EMBAJADORES · LA COALICIÓN DE BONDAD",

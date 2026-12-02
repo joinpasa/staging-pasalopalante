@@ -8,6 +8,10 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ---
 
+## 2026-12-02 — sim1
+
+- **In the Press (/media): news coverage is grouped by event.** Argie asked to collate the articles by event title, because the list kept growing downward. The Articles and Digital Press area now has a row of event tabs with story counts (All, 11/11: Pause for Love, Global Kindness Season launch, SHRM, LA Fashion Closet, Yoga Vidya, JA network, Los Angeles Tribune, Pásalo Pa'lante 2025 world record). A tab shows just that event's stories; "All" shows each event as its own block with three stories and a "See all" button, so the page stays short. The tabs scroll sideways on phones. The event comes from two new columns in the PKF_Media sheet, "Event" and "Event ES" (O and P, after Internal Notes, so nothing else moved). Stories with no event show under "More coverage". A card with no headline now shows the outlet name instead of an empty space. The separate "Digital press" link in the /media menu is gone, since it's all one area now.
+
 ## 2026-12-01 — sim1
 
 - Partners Hub: pictures in the feed are no longer cut off. Tall posters, like the kit posts members share with their logo along the bottom, now show whole. Every slide of a post takes the first picture's shape, held between tall (4:5) and wide, the way Instagram does it. The team's "Shared with us" page in the Kindness Hub also shows whole pictures now, so the team can see members' logos and text before sharing a post.

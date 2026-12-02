@@ -1477,7 +1477,13 @@
   "puertoRicoProvedIt": "प्यूर्टो रिको ने साबित कर दिया कि यह संभव है। अब दुनिया की बारी है।",
   "joinGlobalKindnessSeason": "Global Kindness Season से जुड़ो और अगला रिकॉर्ड बनाने में मदद करो — या खुद इसकी कवरेज करो।",
   "recordedPrefix": "प्यूर्टो रिको ने 5 दिनों में",
-  "recordedSuffix": "दयालुता के कार्य दर्ज किए।"
+  "recordedSuffix": "दयालुता के कार्य दर्ज किए।",
+  "allCoverage": "सभी",
+  "moreCoverage": "और कवरेज",
+  "storyOne": "1 ख़बर",
+  "storyMany": "{count} ख़बरें",
+  "seeAllStories": "सभी {count} ख़बरें देखें",
+  "filterByEvent": "इवेंट के अनुसार कवरेज फ़िल्टर करें"
  },
  "ambassadorsPage": {
   "ourAmbassadorsTheKindness": "हमारे राजदूत · दयालुता गठबंधन",

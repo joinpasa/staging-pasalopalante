@@ -296,6 +296,8 @@ export type Database = {
         Row: {
           description_en: string | null
           description_es: string | null
+          event: string | null
+          event_es: string | null
           featured: boolean
           id: string
           image_url: string | null
@@ -312,6 +314,8 @@ export type Database = {
         Insert: {
           description_en?: string | null
           description_es?: string | null
+          event?: string | null
+          event_es?: string | null
           featured?: boolean
           id: string
           image_url?: string | null
@@ -328,6 +332,8 @@ export type Database = {
         Update: {
           description_en?: string | null
           description_es?: string | null
+          event?: string | null
+          event_es?: string | null
           featured?: boolean
           id?: string
           image_url?: string | null

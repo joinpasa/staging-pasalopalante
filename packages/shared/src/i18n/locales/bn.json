@@ -1473,7 +1473,13 @@
   "puertoRicoProvedIt": "পুয়ের্তো রিকো প্রমাণ করেছে এটি সম্ভব। এবার বিশ্বের পালা।",
   "joinGlobalKindnessSeason": "Global Kindness Season-এ যোগ দাও এবং পরের রেকর্ড গড়তে সাহায্য করো — অথবা নিজেই এটি কভার করো।",
   "recordedPrefix": "পুয়ের্তো রিকো ৫ দিনে নথিভুক্ত করেছে",
-  "recordedSuffix": "টি দয়ার কাজ।"
+  "recordedSuffix": "টি দয়ার কাজ।",
+  "allCoverage": "সব",
+  "moreCoverage": "আরও সংবাদ",
+  "storyOne": "১টি সংবাদ",
+  "storyMany": "{count}টি সংবাদ",
+  "seeAllStories": "সব {count}টি সংবাদ দেখুন",
+  "filterByEvent": "ইভেন্ট অনুযায়ী সংবাদ ফিল্টার করুন"
  },
  "ambassadorsPage": {
   "ourAmbassadorsTheKindness": "আমাদের দূতেরা · দয়ার জোট",

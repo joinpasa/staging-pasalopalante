@@ -41,18 +41,110 @@ export interface MediaItem {
    * environment has no outbound internet access to fetch og:image tags
    * itself, so these are hand-sourced rather than scraped. */
   imageUrl?: string;
+  /** The event or story this item belongs to (sheet columns O/P). /media
+   * groups Articles and Digital Press by it; items without one show under
+   * "More coverage". */
+  event?: LocalizedText;
 }
 
-// 2026 Global Kindness Season launch press release (GlobeNewswire,
-// October 2026), as picked up by each outlet. Same headline everywhere —
-// it's one syndicated release — so cards show the outlet logo, headline and
-// domain without a per-card summary. Newest coverage, shown first on /media.
+// Event labels used by the fallback lists below. The live page reads the
+// same wording from the PKF_Media sheet's Event / Event ES columns.
+export const MEDIA_EVENTS = {
+  pauseForLove: { en: "11/11: Pause for Love", es: "11/11: una pausa por amor" },
+  yogaVidya: { en: "Yoga Vidya pledges 11 million acts", es: "Yoga Vidya promete 11 millones de actos" },
+  laFashionCloset: { en: "LA Fashion Closet: kindness is fashionable", es: "LA Fashion Closet: la bondad está de moda" },
+  shrm: { en: "SHRM workplace kindness challenge", es: "Reto de bondad en el trabajo con SHRM" },
+  seasonLaunch: { en: "Global Kindness Season launch", es: "Lanzamiento de la Temporada Global de la Bondad" },
+  jaNetwork: { en: "JA network joins", es: "La red de JA se une" },
+  laTribune: { en: "Los Angeles Tribune, media partner", es: "Los Angeles Tribune, aliado de medios" },
+  record2025: { en: "Pásalo Pa'lante 2025 world record", es: "Récord mundial de Pásalo Pa'lante 2025" },
+} satisfies Record<string, LocalizedText>;
+
+// News articles. The 2026 Global Kindness Season launch release (GlobeNewswire,
+// October 2026) was picked up with the same headline everywhere, so those
+// cards show the outlet logo, headline and domain without a per-card summary.
+// /media groups every article by its `event`.
 export const articles: MediaItem[] = [
+  // 2026 coverage added 2 Dec 2026 (Argie's list). Events are ordered newest
+  // first here; on the live page an event's place follows its lowest Sort Order.
+  {
+    outlet: "US Culture & Style Today",
+    title: "Pass Kindness Forward Invites the World to Pause for Love on 11/11 in a Global Celebration of Kindness and Unity",
+    url: "https://www.uscultureandstyle.com/article/954889040-pass-kindness-forward-invites-the-world-to-pause-for-love-on-11-11-in-a-global-celebration-of-kindness-and-unity",
+    type: "article",
+    imageUrl: "https://img.einpresswire.com/medium/1243342/11-11-your-local-time-pass-kin.jpeg",
+    event: MEDIA_EVENTS.pauseForLove,
+  },
+  {
+    outlet: "National Law Review",
+    title: "Pass Kindness Forward Invites the World to Pause for Love on 11/11 in a Global Celebration of Kindness and Unity",
+    url: "https://natlawreview.com/press-releases/pass-kindness-forward-invites-world-pause-love-1111-global-celebration",
+    type: "article",
+    imageUrl: "https://img.einpresswire.com/medium/1243342/11-11-your-local-time-pass-kin.jpeg",
+    event: MEDIA_EVENTS.pauseForLove,
+  },
+  {
+    outlet: "OECD EIN News",
+    title: "Pass Kindness Forward Invites the World to Pause for Love on 11/11 in a Global Celebration of Kindness and Unity",
+    url: "https://oecd.einnews.com/pr_news/954889040/pass-kindness-forward-invites-the-world-to-pause-for-love-on-11-11-in-a-global-celebration-of-kindness-and-unity",
+    type: "article",
+    imageUrl: "https://img.einpresswire.com/medium/1243342/11-11-your-local-time-pass-kin.jpeg",
+    event: MEDIA_EVENTS.pauseForLove,
+  },
+  {
+    outlet: "EIN Presswire",
+    title: "What If Kindness Went Viral on November 11? German Conscious Community Pledges 11 Million Acts Toward 1B Act Moonshot",
+    url: "https://www.einpresswire.com/article/953735410/what-if-kindness-went-viral-on-november-11-german-conscious-community-pledges-11-million-acts-toward-1b-act-moonshot",
+    type: "article",
+    imageUrl: "https://img.einpresswire.com/medium/1239209/yoga-vidya-1b-acts-with-sukadev.jpeg",
+    event: MEDIA_EVENTS.yogaVidya,
+  },
+  {
+    outlet: "Advertising Industry Review",
+    title: "What If Kindness Went Viral on November 11? German Conscious Community Pledges 11 Million Acts Toward 1B Act Moonshot",
+    url: "https://advertisingindustryreview.com/article/953735410-what-if-kindness-went-viral-on-november-11-german-conscious-community-pledges-11-million-acts-toward-1b-act-moonshot",
+    type: "article",
+    imageUrl: "https://img.einpresswire.com/medium/1239209/yoga-vidya-1b-acts-with-sukadev.jpeg",
+    event: MEDIA_EVENTS.yogaVidya,
+  },
+  {
+    outlet: "EIN Presswire",
+    title: "LA Fashion Closet and Pass Kindness Forward Unite Global Fashion Industry to Make Kindness Fashionable",
+    url: "https://www.einpresswire.com/article/953698811/la-fashion-closet-and-pass-kindness-forward-unite-global-fashion-industry-to-make-kindness-fashionable",
+    type: "article",
+    imageUrl: "https://img.einpresswire.com/medium/1239200/lafc-kindness-is-fashionable.jpeg",
+    event: MEDIA_EVENTS.laFashionCloset,
+  },
+  {
+    outlet: "EIN Presswire",
+    title: "SHRM and Pass Kindness Forward Launch the Global Workplace Kindness & Civility Challenge",
+    url: "https://www.einpresswire.com/article/953495643/shrm-and-pass-kindness-forward-launch-the-global-workplace-kindness-civility-challenge",
+    type: "article",
+    imageUrl: "https://img.einpresswire.com/medium/1238938/pass-kindness-forward-2.jpeg",
+    event: MEDIA_EVENTS.shrm,
+  },
+  {
+    outlet: "Correio Braziliense",
+    title: "Crônica da Revista: Começa hoje a Temporada Global de Gentileza",
+    url: "https://www.correiobraziliense.com.br/revista-do-correio/2026/11/7528368-cronica-da-revista-comeca-hoje-a-temporada-global-de-gentileza.html",
+    type: "article",
+    imageUrl: "https://midias.correiobraziliense.com.br/_midias/jpg/2026/10/29/675x450/1_rev-0111-maria-paula-68097268.jpg",
+    event: MEDIA_EVENTS.seasonLaunch,
+  },
+  {
+    outlet: "Business Times Journal",
+    title: "Pass Kindness Forward Calls the World to Pass Over 1 Billion Acts of Kindness Forward From November 2026 to January 2027",
+    url: "https://www.businesstimesjournal.com/article/953174575-pass-kindness-forward-calls-the-world-to-pass-over-1-billion-acts-of-kindness-forward-from-november-2026-to-january-2027",
+    type: "article",
+    imageUrl: "https://img.einpresswire.com/medium/1237580/what-if-kindness-went-viral.jpeg",
+    event: MEDIA_EVENTS.seasonLaunch,
+  },
   {
     outlet: "AP News",
     title: "Kindness Forward Launches Global Kindness Season, Calling on 195 Countries to Inspire One Billion Acts of Kindness",
     url: "https://apnews.com/press-release/globenewswire-mobile/press-release-64188d83a9632e258dcca86c4dd37fd5",
     type: "article",
+    event: MEDIA_EVENTS.seasonLaunch,
     imageUrl: "/press/ap-news.webp",
   },
   {
@@ -60,6 +152,7 @@ export const articles: MediaItem[] = [
     title: "Kindness Forward Launches Global Kindness Season, Calling on 195 Countries to Inspire One Billion Acts of Kindness",
     url: "https://finance.yahoo.com/media-advertising/articles/kindness-forward-launches-global-kindness-120000728.html",
     type: "article",
+    event: MEDIA_EVENTS.seasonLaunch,
     imageUrl: "/press/yahoo-finance.webp",
   },
   {
@@ -67,6 +160,7 @@ export const articles: MediaItem[] = [
     title: "Kindness Forward Launches Global Kindness Season, Calling on 195 Countries to Inspire One Billion Acts of Kindness",
     url: "https://markets.businessinsider.com/news/stocks/kindness-forward-launches-global-kindness-season-calling-on-195-countries-to-inspire-one-billion-acts-of-kindness-1036616317",
     type: "article",
+    event: MEDIA_EVENTS.seasonLaunch,
     imageUrl: "/press/business-insider.webp",
   },
   {
@@ -74,6 +168,7 @@ export const articles: MediaItem[] = [
     title: "Kindness Forward Launches Global Kindness Season, Calling on 195 Countries to Inspire One Billion Acts of Kindness",
     url: "https://www.benzinga.com/pressreleases/26/10/g62295537/kindness-forward-launches-global-kindness-season-calling-195-countries-inspire-one-billion-acts-kind",
     type: "article",
+    event: MEDIA_EVENTS.seasonLaunch,
     imageUrl: "/press/benzinga.webp",
   },
   {
@@ -81,6 +176,7 @@ export const articles: MediaItem[] = [
     title: "Kindness Forward Launches Global Kindness Season, Calling on 195 Countries to Inspire One Billion Acts of Kindness",
     url: "https://ktla.com/business/press-releases/globenewswire/9843808/kindness-forward-launches-global-kindness-season-calling-on-195-countries-to-inspire-one-billion-acts-of-kindness/",
     type: "article",
+    event: MEDIA_EVENTS.seasonLaunch,
     imageUrl: "/press/ktla.webp",
   },
   {
@@ -88,6 +184,7 @@ export const articles: MediaItem[] = [
     title: "Kindness Forward Launches Global Kindness Season, Calling on 195 Countries to Inspire One Billion Acts of Kindness",
     url: "https://fox8.com/business/press-releases/globenewswire/9843808/kindness-forward-launches-global-kindness-season-calling-on-195-countries-to-inspire-one-billion-acts-of-kindness/",
     type: "article",
+    event: MEDIA_EVENTS.seasonLaunch,
     imageUrl: "/press/fox8.webp",
   },
   {
@@ -95,6 +192,7 @@ export const articles: MediaItem[] = [
     title: "Kindness Forward Launches Global Kindness Season, Calling on 195 Countries to Inspire One Billion Acts of Kindness",
     url: "https://pix11.com/business/press-releases/globenewswire/9843808/kindness-forward-launches-global-kindness-season-calling-on-195-countries-to-inspire-one-billion-acts-of-kindness/",
     type: "article",
+    event: MEDIA_EVENTS.seasonLaunch,
     imageUrl: "/press/pix11.webp",
   },
   {
@@ -102,6 +200,7 @@ export const articles: MediaItem[] = [
     title: "Kindness Forward Launches Global Kindness Season, Calling on 195 Countries to Inspire One Billion Acts of Kindness",
     url: "https://www.wfla.com/business/press-releases/globenewswire/9843808/kindness-forward-launches-global-kindness-season-calling-on-195-countries-to-inspire-one-billion-acts-of-kindness/",
     type: "article",
+    event: MEDIA_EVENTS.seasonLaunch,
     imageUrl: "/press/wfla.webp",
   },
   {
@@ -109,6 +208,7 @@ export const articles: MediaItem[] = [
     title: "Kindness Forward Launches Global Kindness Season, Calling on 195 Countries to Inspire One Billion Acts of Kindness",
     url: "https://www.kxan.com/business/press-releases/globenewswire/9843808/kindness-forward-launches-global-kindness-season-calling-on-195-countries-to-inspire-one-billion-acts-of-kindness/",
     type: "article",
+    event: MEDIA_EVENTS.seasonLaunch,
     imageUrl: "/press/kxan.webp",
   },
   {
@@ -116,7 +216,23 @@ export const articles: MediaItem[] = [
     title: "Kindness Forward Launches Global Kindness Season, Calling on 195 Countries to Inspire One Billion Acts of Kindness",
     url: "https://www.wavy.com/business/press-releases/globenewswire/9843808/kindness-forward-launches-global-kindness-season-calling-on-195-countries-to-inspire-one-billion-acts-of-kindness/",
     type: "article",
+    event: MEDIA_EVENTS.seasonLaunch,
     imageUrl: "/press/wavy.webp",
+  },
+  {
+    outlet: "OneJA",
+    title: "Pass Kindness Forward 2026",
+    url: "https://www.oneja.org/pass-kindness-forward",
+    type: "article",
+    imageUrl: "https://images.squarespace-cdn.com/content/v1/591a776237c581efdb725344/f76fa003-caf1-44dd-b46d-0866841a2fef/Pass+Kindness+Foward+Social+Media+Graphics-03.png",
+    event: MEDIA_EVENTS.jaNetwork,
+  },
+  {
+    outlet: "Entertainment Daily Puerto Rico",
+    title: "Los Angeles Tribune Is Official Media Partner for Pásalo Pa'lante Global Kindness Movement 2026",
+    url: "https://www.entertainmentdailypuertorico.com/article/935178461-los-angeles-tribune-is-official-media-partner-for-p-salo-pa-lante-global-kindness-movement-2026",
+    type: "article",
+    event: MEDIA_EVENTS.laTribune,
   },
 ];
 
@@ -130,6 +246,7 @@ export const digitalNews: MediaItem[] = [
     },
     url: "https://wipr.pr/puerto-rico-logra-un-record-mundial-con-mas-de-1-millon-de-actos-de-bondad/",
     type: "article",
+    event: MEDIA_EVENTS.record2025,
     imageUrl: "/press/wipr-notiseis.webp",
   },
   {
@@ -142,6 +259,7 @@ export const digitalNews: MediaItem[] = [
     },
     url: "https://www.metro.pr/entretenimiento/2025/10/21/ola-de-amor-y-bondad-recorrera-toda-la-isla/",
     type: "article",
+    event: MEDIA_EVENTS.record2025,
     imageUrl: "/press/metro.webp",
   },
   {
@@ -153,6 +271,7 @@ export const digitalNews: MediaItem[] = [
     },
     url: "https://wapa.tv/programas/pegate/tommy-ramos-presenta-la-campa-a-p-salo-pa-lante/article_af1de326-c453-46b6-8385-bc55d27e6c5b.html",
     type: "article",
+    event: MEDIA_EVENTS.record2025,
     imageUrl: "/press/wapa-tv.webp",
   },
   {
@@ -166,6 +285,7 @@ export const digitalNews: MediaItem[] = [
     },
     url: "https://www.notiuno.com/noticias/ultimo-minuto/buscan-r-cord-mundial-con-actos-de-bondad/article_3a4de192-87ff-11e9-8974-7bff0c71c5ff.html",
     type: "article",
+    event: MEDIA_EVENTS.record2025,
     imageUrl: "/press/notiuno.webp",
   },
   {
@@ -178,6 +298,7 @@ export const digitalNews: MediaItem[] = [
     },
     url: "https://teleonce.com/programas/uncategorized/te-amo-pr-convoca-a-puerto-rico-a-unirse-en-un-dia-historico-de-bondad/",
     type: "article",
+    event: MEDIA_EVENTS.record2025,
     imageUrl: "/press/teleonce.webp",
   },
 ];

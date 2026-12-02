@@ -1373,6 +1373,12 @@ const translations = {
       joinGlobalKindnessSeason: "Join Global Kindness Season and help create the next record — or cover it yourself.",
       recordedPrefix: "Puerto Rico recorded",
       recordedSuffix: "acts of kindness in 5 days.",
+      allCoverage: "All",
+      moreCoverage: "More coverage",
+      storyOne: "1 story",
+      storyMany: "{count} stories",
+      seeAllStories: "See all {count} stories",
+      filterByEvent: "Filter coverage by event",
     },
     ambassadorsPage: {
       ourAmbassadorsTheKindness: "OUR AMBASSADORS · THE KINDNESS COALITION",

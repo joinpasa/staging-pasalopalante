@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -85,7 +85,7 @@ function MediaCard({ item }: { item: MediaItem }) {
  * expected to already have the outlet's own branding baked in (team
  * supplies these), so unlike MediaCard this never falls back to an
  * icon+outlet header when there's no image. */
-function PressCard({ item }: { item: MediaItem }) {
+function PressCard({ item, className = "" }: { item: MediaItem; className?: string }) {
   const { lang } = useLanguage();
   const domain = (() => {
     try {
@@ -99,7 +99,7 @@ function PressCard({ item }: { item: MediaItem }) {
       href={item.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md"
+      className={`group flex flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md ${className}`}
     >
       <div className="aspect-video w-full overflow-hidden bg-foreground/5">
         {item.imageUrl ? (
@@ -118,11 +118,11 @@ function PressCard({ item }: { item: MediaItem }) {
         )}
       </div>
       <div className="flex flex-col gap-1.5 p-5">
-        {item.title && (
-          <p className="text-base font-semibold leading-snug text-[#0079A8] group-hover:underline">
-            {item.title}
-          </p>
-        )}
+        {/* No headline on the row (a sheet field left blank) shows the outlet
+            name instead, so a card never looks empty. */}
+        <p className="text-base font-semibold leading-snug text-[#0079A8] group-hover:underline">
+          {item.title || item.outlet}
+        </p>
         <p className="text-xs font-medium text-foreground/50">{domain}</p>
         {item.description && (
           <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-foreground/65">
@@ -358,6 +358,155 @@ function Section({
   );
 }
 
+/** One event (or "More coverage") with its stories, in the order they came. */
+interface CoverageGroup {
+  key: string;
+  label: string;
+  items: MediaItem[];
+}
+
+const MORE_KEY = "__more";
+const ALL_KEY = "__all";
+/** Cards per event in the "All" view before "See all": one row of three on
+ * wider screens, a single card on phones so the page stays short. */
+const PREVIEW_COUNT = 3;
+
+/**
+ * Articles and Digital Press, grouped by event (Argie, 2 Dec 2026: "collate
+ * all the articles by event title", with a tab per event). A row of tabs —
+ * "All" plus one per event with its story count — filters the cards. "All"
+ * shows every event as its own block with its first few stories and a
+ * "See all" button that opens that event's tab, so the list no longer grows
+ * into one long scroll. Event order follows the stories' own order (the
+ * sheet's Sort Order, Articles before Digital Press): an event sits where its
+ * first story sits. Stories without an event go last, under "More coverage".
+ */
+function NewsCoverage({ items }: { items: MediaItem[] }) {
+  const { lang, t } = useLanguage();
+  const tx = t.mediaPage;
+  const [active, setActive] = useState(ALL_KEY);
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  const groups = useMemo<CoverageGroup[]>(() => {
+    const byKey = new Map<string, CoverageGroup>();
+    for (const item of items) {
+      const key = item.event?.en ?? MORE_KEY;
+      const label = item.event ? (lang === "es" ? item.event.es : item.event.en) : tx.moreCoverage;
+      if (!byKey.has(key)) byKey.set(key, { key, label, items: [] });
+      byKey.get(key)!.items.push(item);
+    }
+    const list = [...byKey.values()];
+    // "More coverage" always last.
+    return [...list.filter((g) => g.key !== MORE_KEY), ...list.filter((g) => g.key === MORE_KEY)];
+  }, [items, lang, tx.moreCoverage]);
+
+  // A tab can vanish if the sheet changes while the page is open.
+  const selected = groups.find((g) => g.key === active);
+  const showAll = active === ALL_KEY || !selected;
+
+  const count = (n: number) => (n === 1 ? tx.storyOne : tx.storyMany.replace("{count}", String(n)));
+
+  const openGroup = (key: string) => {
+    setActive(key);
+    sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  if (items.length === 0) return null;
+
+  // Only one group (e.g. nothing tagged yet): no tabs, just the cards.
+  const showTabs = groups.length > 1;
+  const tabs = [{ key: ALL_KEY, label: tx.allCoverage, n: items.length }, ...groups.map((g) => ({ key: g.key, label: g.label, n: g.items.length }))];
+
+  const grid = (list: MediaItem[], preview = false) => (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {list.map((item, i) => (
+        <PressCard
+          key={`${item.url}-${i}`}
+          item={item}
+          // In the "All" preview, phones show only the first card.
+          className={preview && i > 0 ? "hidden sm:flex" : ""}
+        />
+      ))}
+    </div>
+  );
+  const seeAllButton = (g: CoverageGroup, visibility: string) => (
+    <button
+      type="button"
+      onClick={() => openGroup(g.key)}
+      className={`mt-5 h-11 items-center justify-center rounded-full border-[1.5px] border-foreground/20 px-6 text-sm font-bold text-foreground transition-colors duration-200 hover:border-foreground/50 ${visibility}`}
+    >
+      {tx.seeAllStories.replace("{count}", String(g.items.length))}
+    </button>
+  );
+
+  return (
+    <div id="articles" ref={sectionRef} className="mb-14 scroll-mt-28">
+      <p className="eyebrow mb-5">{t.navbar.mediaArticles}</p>
+
+      {showTabs && (
+        <div
+          role="tablist"
+          aria-label={tx.filterByEvent}
+          className="-mx-6 mb-8 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
+        >
+          {tabs.map((tab) => {
+            const isActive = tab.key === ALL_KEY ? showAll : tab.key === active;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActive(tab.key)}
+                className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] px-4 py-2 text-sm font-bold transition-colors duration-200 ${
+                  isActive
+                    ? "border-foreground bg-foreground text-white"
+                    : "border-border bg-white text-foreground/75 hover:border-foreground/40 hover:text-foreground"
+                }`}
+              >
+                {tab.label}
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                    isActive ? "bg-white/20 text-white" : "bg-foreground/5 text-foreground/55"
+                  }`}
+                >
+                  {tab.n}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {showAll || !selected ? (
+        <div className="flex flex-col gap-12">
+          {groups.map((g) => (
+            <div key={g.key}>
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border pb-3">
+                <h3 className="font-display text-xl leading-snug text-foreground md:text-2xl">{g.label}</h3>
+                <span className="text-xs font-semibold text-foreground/50">{count(g.items.length)}</span>
+              </div>
+              {showTabs ? grid(g.items.slice(0, PREVIEW_COUNT), true) : grid(g.items)}
+              {/* Phones: "See all" once there's more than the one card shown;
+                  wider screens: once there's more than a row of three. */}
+              {showTabs && g.items.length > 1 && seeAllButton(g, "inline-flex sm:hidden")}
+              {showTabs && g.items.length > PREVIEW_COUNT && seeAllButton(g, "hidden sm:inline-flex")}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div>
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border pb-3">
+            <h3 className="font-display text-xl leading-snug text-foreground md:text-2xl">{selected.label}</h3>
+            <span className="text-xs font-semibold text-foreground/50">{count(selected.items.length)}</span>
+          </div>
+          {grid(selected.items)}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function OutletChips({ names }: { names: string[] }) {
   return (
     <div className="flex flex-wrap gap-2">
@@ -393,6 +542,7 @@ export default function MediaPage() {
     otherOutletsReached,
   } = live ?? staticMediaCoverage;
   const placementCount = digitalNews.length + videoAndPodcast.length + socialCoverage.length;
+  const newsItems = useMemo(() => [...articles, ...digitalNews], [articles, digitalNews]);
 
   return (
     <div className="min-h-screen bg-warm-cream">
@@ -497,18 +647,8 @@ export default function MediaPage() {
             CardComponent={RichEmbedCard}
             columns={2}
           />
-          <Section
-            id="articles"
-            eyebrow={t.navbar.mediaArticles}
-            items={articles}
-            CardComponent={PressCard}
-          />
-          <Section
-            id="digital-press"
-            eyebrow={tx.digitalNewsPress}
-            items={digitalNews}
-            CardComponent={PressCard}
-          />
+          {/* Articles and Digital Press together, grouped by event. */}
+          <NewsCoverage items={newsItems} />
           <Section
             id="videos"
             eyebrow={tx.videoPodcast}

@@ -1477,7 +1477,13 @@
     "puertoRicoProvedIt": "Porto Rico a prouvé que c'était possible. Au tour du monde maintenant.",
     "joinGlobalKindnessSeason": "Rejoins la Global Kindness Season et aide à établir le prochain record — ou couvre-le toi-même.",
     "recordedPrefix": "Porto Rico a enregistré",
-    "recordedSuffix": "actes de gentillesse en 5 jours."
+    "recordedSuffix": "actes de gentillesse en 5 jours.",
+    "allCoverage": "Tout",
+    "moreCoverage": "Autres articles",
+    "storyOne": "1 article",
+    "storyMany": "{count} articles",
+    "seeAllStories": "Voir les {count} articles",
+    "filterByEvent": "Filtrer la couverture par événement"
   },
   "ambassadorsPage": {
     "ourAmbassadorsTheKindness": "NOS AMBASSADEURS · LA COALITION DE LA GENTILLESSE",

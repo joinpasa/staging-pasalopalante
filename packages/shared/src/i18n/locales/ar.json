@@ -1476,7 +1476,13 @@
   "puertoRicoProvedIt": "أثبتت بورتوريكو أن ذلك ممكن. الآن جاء دور العالم.",
   "joinGlobalKindnessSeason": "انضم إلى Global Kindness Season وساعد في تحقيق الرقم القياسي القادم — أو قم بتغطيته بنفسك.",
   "recordedPrefix": "سجّلت بورتوريكو",
-  "recordedSuffix": "عمل لطف في 5 أيام."
+  "recordedSuffix": "عمل لطف في 5 أيام.",
+  "allCoverage": "الكل",
+  "moreCoverage": "تغطية أخرى",
+  "storyOne": "قصة واحدة",
+  "storyMany": "عدد القصص: {count}",
+  "seeAllStories": "عرض كل القصص ({count})",
+  "filterByEvent": "تصفية التغطية حسب الحدث"
  },
  "ambassadorsPage": {
   "ourAmbassadorsTheKindness": "سفراؤنا · تحالف اللطف",

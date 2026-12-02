@@ -1477,7 +1477,13 @@
   "puertoRicoProvedIt": "Пуэрто-Рико доказал, что это возможно. Теперь очередь всего мира.",
   "joinGlobalKindnessSeason": "Присоединяйся к Global Kindness Season и помоги установить следующий рекорд — или расскажи о нём сам(а).",
   "recordedPrefix": "Пуэрто-Рико зафиксировал",
-  "recordedSuffix": "добрых дел за 5 дней."
+  "recordedSuffix": "добрых дел за 5 дней.",
+  "allCoverage": "Все",
+  "moreCoverage": "Другие публикации",
+  "storyOne": "1 публикация",
+  "storyMany": "Публикаций: {count}",
+  "seeAllStories": "Все публикации ({count})",
+  "filterByEvent": "Фильтр публикаций по событию"
  },
  "ambassadorsPage": {
   "ourAmbassadorsTheKindness": "НАШИ ПОСЛЫ · КОАЛИЦИЯ ДОБРОТЫ",

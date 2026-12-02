@@ -11,8 +11,10 @@ const CONFIG = {
 };
 
 // Column order: ID, Status, Featured?, Section, Outlet, Title, URL, Type,
-// Image URL, Description EN, Description ES, Note, Sort Order, Internal Notes
-// (0-based indexes, used when reading a whole row as an array)
+// Image URL, Description EN, Description ES, Note, Sort Order, Internal Notes,
+// Event, Event ES (0-based indexes, used when reading a whole row as an array).
+// Event and Event ES (O, P) were added on 2 Dec 2026 AFTER Internal Notes so
+// no older column moved; /media groups Articles and Digital Press by Event.
 const COLS = {
   ID: 0,
   STATUS: 1,
@@ -28,6 +30,8 @@ const COLS = {
   NOTE: 11,
   SORT_ORDER: 12,
   // INTERNAL_NOTES: 13 — never read.
+  EVENT: 14,    // Column O — English event label, e.g. "11/11: Pause for Love"
+  EVENT_ES: 15, // Column P — Spanish label; blank = the page uses the English one
 };
 
 // 1-based column numbers (what getRange() expects) — derived from COLS so the
@@ -72,6 +76,8 @@ function syncMedia() {
         descriptionEn: text(row, COLS.DESCRIPTION_EN) || undefined,
         descriptionEs: text(row, COLS.DESCRIPTION_ES) || undefined,
         note: text(row, COLS.NOTE) || undefined,
+        event: text(row, COLS.EVENT) || undefined,
+        eventEs: text(row, COLS.EVENT_ES) || undefined,
         sortOrder: row[COLS.SORT_ORDER] === "" || row[COLS.SORT_ORDER] == null
           ? undefined
           : Number(row[COLS.SORT_ORDER]),

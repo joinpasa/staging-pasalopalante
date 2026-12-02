@@ -85,6 +85,13 @@ into the sheet, keep the sheet's existing secret line.
 | L | Note | Small grey line under the title |
 | M | Sort Order | Number, lowest first within its section |
 | N | Internal Notes | Never synced |
+| O | Event | English name of the event or story this item belongs to, e.g. `11/11: Pause for Love`. Articles and Digital Press are grouped by it on `/media` (tabs plus one block per event). Use the exact same wording on every row of the same event. Blank = "More coverage" |
+| P | Event ES | Spanish name of the same event; if blank, the English one is shown |
+
+Event and Event ES were added on 2 Dec 2026 after Internal Notes, so no
+older column moved. **If `_Influencers` is ever taken live**, insert two
+blank columns at O–P on that tab first: its team-only Person Type and
+Instagram columns sit at O–P today and would otherwise be read as Event.
 
 ## Adding a logo / image
 
