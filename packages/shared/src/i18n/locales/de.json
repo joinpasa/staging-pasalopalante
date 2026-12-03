@@ -11,6 +11,7 @@
     "zoomOut": "Verkleinern",
     "acts": "Taten",
     "commitments": "Zusagen",
+    "actsPledgedWorldwide": "weltweit zugesagte Taten",
     "radiusNote": "160-km-Radius um deinen Standort"
   },
   "appJoin": {
@@ -797,7 +798,11 @@
     "orgTypeMunicipality": "Gemeinde / Behörde",
     "orgTypeFaith": "Religiöse / spirituelle Gruppe",
     "orgTypeOther": "Sonstige",
-    "statActsLogged": "Erfasste Akte"
+    "statActsLogged": "Erfasste Akte",
+    "statGoal": "Unser Ziel",
+    "statGoalValue": "1 Milliarde",
+    "bigPledges": "Große Zusagen",
+    "bigPledgesMore": "und mehr"
   },
   "story": {
     "eyebrow": "Wo alles begann",
@@ -880,7 +885,7 @@
   "twoPaths": {
     "eyebrow": "Dein Platz in der Welle",
     "heading": "Wie auch immer du dich einbringst, du gehörst hierher.",
-    "body": "Egal, ob du eine einzelne Person auf der Suche nach einer bedeutungsvollen Art der Verbindung bist oder eine Gruppe, die bereit ist, ihre Gemeinschaft zu mobilisieren – diese Bewegung wurde für dich gebaut.",
+    "body": "Ob du als Einzelperson nach einer sinnvollen Verbindung suchst, eine Stimme mit Reichweite hast oder als Gruppe deine Gemeinschaft mobilisieren willst: Diese Bewegung ist für dich gemacht.",
     "indTitle": "Für Einzelpersonen",
     "indSubtitle": "Du brauchst keine Erlaubnis, um jemandes Tag zu verändern.",
     "indBody": "Du brauchst kein Budget, keinen Plan und niemandes Zustimmung. Nur die Entscheidung, eine gute Tat zu vollbringen und sie weiterzugeben. Dein einzelner Akt schlägt Wellen und bedeutet mehr, als du denkst.",
@@ -891,22 +896,30 @@
     "indBullet4": "→ Bau eine tägliche Freundlichkeitsserie auf und verdiene Abzeichen",
     "indBullet5": "→ Schaffe Geschichten, die es wert sind, erzählt (und gelebt) zu werden",
     "indCta": "Zusage machen",
-    "ambTitle": "Für Botschafter & Organisationen",
-    "ambSubtitle": "Du hast bereits die Gemeinschaft. Wir haben das Toolkit gebaut.",
-    "ambBody": "Unternehmen, Glaubensgemeinschaften, gemeinnützige Organisationen und Kreative mit einer Plattform: Du musst kein neues Programm aufbauen. Pass Kindness Forward fügt sich in das ein, was du bereits tust.",
+    "ambTitle": "Für Botschafter(innen)",
+    "ambSubtitle": "Geh mit Freundlichkeit voran, wo du lebst.",
+    "ambBody": "Vertritt die Bewegung in deiner Stadt, Schule, an deinem Arbeitsplatz oder in deinem Land. Du bringst die Gemeinschaft mit; wir bringen das Toolkit, die Erfassung und ein weltweites Netzwerk hinter dir.",
     "ambBullet1": "→ Ein schlüsselfertiges Aktivierungs-Toolkit",
     "ambBullet2": "→ Messwerkzeuge, um deine Wirkung zu verfolgen",
-    "ambBullet3": "→ Zugang zu einem globalen Netzwerk gleichgesinnter Organisationen",
+    "ambBullet3": "→ Zugang zu einem weltweiten Netzwerk gleichgesinnter Führungspersonen",
     "ambBullet4": "→ Eine Geschichte, an die sich deine Leute erinnern werden",
     "ambCta": "Werde Botschafter(in) der Freundlichkeit",
-    "grpTitle": "Für Partner & Gruppen",
+    "grpTitle": "Für Organisationen",
     "grpSubtitle": "Mobilisieren Sie Ihre Schule, Ihr Unternehmen oder Ihre Gemeinde in großem Maßstab.",
     "grpBody": "Schulen, Unternehmen, Gemeinden und Glaubensgemeinschaften, die sich als Gruppe verpflichten möchten, nicht nur einzeln. Registrieren Sie Ihre Organisation und vereinen Sie alle hinter einem gemeinsamen Ziel.",
     "grpBullet1": "→ Ein eigenes Portal für Ihre Schule, Ihr Unternehmen oder Ihre Gemeinde",
     "grpBullet2": "→ Das Versprechen Ihrer Organisation zählt zur globalen Gesamtsumme",
     "grpBullet3": "→ Anerkennung als offizieller Pass Kindness Forward-Partner",
     "grpBullet4": "→ Eine direkte Verbindung zu unserem Partnerschaftsteam",
-    "grpCta": "Organisation Registrieren"
+    "grpCta": "Organisation Registrieren",
+    "champTitle": "Für Champions der Freundlichkeit",
+    "champSubtitle": "Deine Stimme kann Freundlichkeit viral machen.",
+    "champBody": "Promis, Sportler(innen), Künstler(innen), Creator und Influencer: Nutze deine Plattform, um die Bewegung zu verbreiten. Ob tausend Follower oder eine Million, deine Zusage lädt deine Community ein, Freundlichkeit weiterzugeben.",
+    "champBullet1": "→ Sag mit deiner Community Taten der Freundlichkeit zu, die zur 1 Milliarde zählen",
+    "champBullet2": "→ Inhalte zum Teilen und Freundlichkeits-Challenges",
+    "champBullet3": "→ Anerkennung als offizieller Champion der Freundlichkeit",
+    "champBullet4": "→ Ein direkter Draht zu unserem Team",
+    "champCta": "Werde Champion der Freundlichkeit"
   },
   "partnersMarquee": {
     "heading": "Vertraut und Unterstützt von"

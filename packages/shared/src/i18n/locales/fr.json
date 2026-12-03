@@ -11,6 +11,7 @@
     "zoomOut": "Zoom arrière",
     "acts": "actes",
     "commitments": "engagements",
+    "actsPledgedWorldwide": "actes promis dans le monde",
     "radiusNote": "Rayon de 160 km autour de ta position"
   },
   "navbar": {
@@ -342,7 +343,11 @@
     "individualPledgeHint": "Seulement 2 actes de gentillesse par jour et tu dépasseras 180 d'ici le 31 janvier — chaque acte fait des vagues.",
     "phoneLabel": "Numéro de téléphone (avec l'indicatif du pays)",
     "phonePlaceholder": "+1 787 555 0123",
-    "statActsLogged": "Actes enregistrés"
+    "statActsLogged": "Actes enregistrés",
+    "statGoal": "Notre objectif",
+    "statGoalValue": "1 milliard",
+    "bigPledges": "Grandes promesses",
+    "bigPledgesMore": "et plus encore"
   },
   "story": {
     "eyebrow": "Là où tout a commencé",
@@ -425,7 +430,7 @@
   "twoPaths": {
     "eyebrow": "Ta place dans la vague",
     "heading": "Quelle que soit la manière dont tu te manifestes, tu as ta place ici.",
-    "body": "Que tu sois une personne cherchant un moyen significatif de te connecter, ou un groupe prêt à mobiliser ta communauté, ce mouvement a été conçu pour toi.",
+    "body": "Que tu sois une personne qui cherche une façon sincère de créer du lien, une voix suivie par une communauté ou un groupe prêt à mobiliser les siens, ce mouvement a été pensé pour toi.",
     "indTitle": "Pour les particuliers",
     "indSubtitle": "Tu n'as pas besoin de permission pour changer la journée de quelqu'un.",
     "indBody": "Tu n'as pas besoin de budget, de plan, ou de l'approbation de qui que ce soit. Juste la décision de faire une bonne action et de la faire passer. Ton simple acte crée des ondes et a plus d'importance que tu ne le penses.",
@@ -436,22 +441,30 @@
     "indBullet4": "→ Développe une série quotidienne de gentillesse et gagne des badges",
     "indBullet5": "→ Crée des histoires dignes d'être racontées (et dignes d'être vécues)",
     "indCta": "Partager un acte de gentillesse",
-    "ambTitle": "Pour les ambassadeurs & les organisations",
-    "ambSubtitle": "Tu as déjà la communauté. Nous avons créé la boîte à outils.",
-    "ambBody": "Entreprises, communautés religieuses, organisations à but non lucratif et créateurs avec une plateforme : tu n'as pas besoin de construire un nouveau programme. Pass Kindness Forward se superpose à ce que tu fais déjà.",
+    "ambTitle": "Pour les ambassadeurs",
+    "ambSubtitle": "Fais rayonner la gentillesse là où tu vis.",
+    "ambBody": "Représente le mouvement dans ta ville, ton école, ton lieu de travail ou ton pays. Tu apportes la communauté ; nous apportons la boîte à outils, le suivi et un réseau mondial à tes côtés.",
     "ambBullet1": "→ Une boîte à outils d'activation clé en main",
     "ambBullet2": "→ Des outils de mesure pour suivre ton impact",
-    "ambBullet3": "→ Accès à un réseau mondial d'organisations alignées",
+    "ambBullet3": "→ L'accès à un réseau mondial de leaders engagés",
     "ambBullet4": "→ Une histoire dont tes gens se souviendront",
     "ambCta": "Devenir Ambassadeur de la Gentillesse",
-    "grpTitle": "Pour les Partenaires et Groupes",
+    "grpTitle": "Pour les organisations",
     "grpSubtitle": "Mobilisez votre école, entreprise ou congrégation à grande échelle.",
     "grpBody": "Écoles, entreprises, municipalités et communautés religieuses prêtes à s'engager en groupe, pas seulement une personne à la fois. Enregistrez votre organisation et rassemblez tout le monde autour d'un objectif commun.",
     "grpBullet1": "→ Un portail dédié pour votre école, entreprise ou municipalité",
     "grpBullet2": "→ L'engagement de votre organisation comptabilisé dans le total mondial",
     "grpBullet3": "→ Reconnaissance en tant que partenaire officiel de Pass Kindness Forward",
     "grpBullet4": "→ Une ligne directe avec notre équipe de partenariats",
-    "grpCta": "Enregistrez Votre Organisation"
+    "grpCta": "Enregistrez Votre Organisation",
+    "champTitle": "Pour les champions de la gentillesse",
+    "champSubtitle": "Ta voix peut rendre la gentillesse virale.",
+    "champBody": "Célébrités, athlètes, artistes, créateurs et influenceurs : utilise ta plateforme pour faire grandir le mouvement. Que tu aies mille abonnés ou un million, ta promesse invite ta communauté à transmettre la gentillesse.",
+    "champBullet1": "→ Promets des actes de gentillesse avec ta communauté, comptés dans le milliard",
+    "champBullet2": "→ Des contenus prêts à partager et des défis de gentillesse",
+    "champBullet3": "→ Une reconnaissance comme champion officiel de la gentillesse",
+    "champBullet4": "→ Une ligne directe avec notre équipe",
+    "champCta": "Devenir champion de la gentillesse"
   },
   "partnersMarquee": {
     "heading": "Avec la Confiance et le Soutien de"

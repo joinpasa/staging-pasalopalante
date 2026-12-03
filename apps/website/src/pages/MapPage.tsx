@@ -56,9 +56,12 @@ const normalize = (name: string) => {
 const milesToLatDeg = (miles: number) => miles / 69;
 
 const MapPage = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [rows, setRows] = useState<CountRow[]>([]);
   const [loading, setLoading] = useState(true);
+  // 3 Dec 2026 (team): the summary under the map shows only the big number, the acts
+  // pledged worldwide, not the small logged-acts and commitments counts.
+  const [pledged, setPledged] = useState<number | null>(null);
   const [centroids, setCentroids] = useState<Record<string, [number, number]>>({});
   const [allCountries, setAllCountries] = useState<{ name: string; coordinates: [number, number] }[]>([]);
   const [center, setCenter] = useState<[number, number]>([0, 20]);
@@ -73,9 +76,13 @@ const MapPage = () => {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data } = await supabasePublic.rpc("kindness_map_counts");
+      const [{ data }, { data: pledgeData }] = await Promise.all([
+        supabasePublic.rpc("kindness_map_counts"),
+        supabasePublic.from("pledge_totals").select("total_pledged_acts").maybeSingle(),
+      ]);
       if (!cancelled) {
         setRows(((data as CountRow[]) ?? []).filter((r) => r.country));
+        setPledged(Number(pledgeData?.total_pledged_acts ?? 0));
         setLoading(false);
       }
     })();
@@ -140,15 +147,6 @@ const MapPage = () => {
         };
       });
   }, [query, allCountries, rows]);
-
-  const totals = useMemo(
-    () =>
-      rows.reduce(
-        (acc, r) => ({ acts: acc.acts + Number(r.acts), commitments: acc.commitments + Number(r.commitments) }),
-        { acts: 0, commitments: 0 },
-      ),
-    [rows],
-  );
 
   const goToCountry = (p: Point) => {
     setCenter(p.coordinates);
@@ -330,10 +328,10 @@ const MapPage = () => {
 
           <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm text-muted-foreground">
             <span>
-              {loading ? "…" : totals.acts} {t.mapPage.acts}
-            </span>
-            <span>
-              {loading ? "…" : totals.commitments} {t.mapPage.commitments}
+              <strong className="text-foreground font-semibold">
+                {loading || pledged === null ? "…" : pledged.toLocaleString(lang === "es" ? "es-PR" : "en-US")}
+              </strong>{" "}
+              {t.mapPage.actsPledgedWorldwide}
             </span>
             <span>{t.mapPage.radiusNote}</span>
           </div>

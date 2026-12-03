@@ -137,7 +137,7 @@
   "twoPaths": {
     "eyebrow": "Tvoje mesto v valu",
     "heading": "Kakor koli se pojaviš, tu je tvoj prostor.",
-    "body": "Ne glede na to, ali si posameznik, ki išče smiseln način povezovanja, ali skupina, pripravljena mobilizirati svojo skupnost — to gibanje je bilo ustvarjeno zate.",
+    "body": "Ne glede na to, ali si posameznik, ki išče smiseln način povezovanja, glas s sledilci ali skupina, pripravljena spodbuditi svojo skupnost, je to gibanje ustvarjeno zate.",
     "indTitle": "Za posameznike",
     "indSubtitle": "Ne potrebuješ dovoljenja, da nekomu polepšaš dan.",
     "indBody": "Ne potrebuješ proračuna, načrta ali odobritve. Le odločitev, da storiš eno prijazno dejanje in ga predaš naprej. Tvoje eno dejanje ustvarja valove in šteje bolj, kot misliš.",
@@ -147,23 +147,31 @@
     "indBullet3": "→ Sodeluj v izzivih prijaznosti",
     "indBullet4": "→ Ustvari dnevni niz prijaznosti in si prisluži značke",
     "indBullet5": "→ Ustvarjaj zgodbe, vredne pripovedovanja (in življenja)",
-    "ambTitle": "Za ambasadorje in organizacije",
-    "ambSubtitle": "Skupnost že imaš. Mi smo pripravili orodja.",
-    "ambBody": "Podjetja, verske skupnosti, neprofitne organizacije in ustvarjalci s platformo: ni ti treba graditi novega programa. Pass Kindness Forward se poveže s tem, kar že počneš.",
+    "ambTitle": "Za ambasadorje",
+    "ambSubtitle": "Vodi prijaznost tam, kjer živiš.",
+    "ambBody": "Zastopaj gibanje v svojem mestu, šoli, na delovnem mestu ali v svoji državi. Ti prineseš skupnost, mi pa orodja, spremljanje in globalno mrežo, ki ti stoji ob strani.",
     "ambBullet1": "→ Celovit komplet za aktivacijo",
     "ambBullet2": "→ Orodja za merjenje tvojega vpliva",
-    "ambBullet3": "→ Dostop do globalne mreže sorodnih organizacij",
+    "ambBullet3": "→ Dostop do globalne mreže somišljenikov in voditeljev",
     "ambBullet4": "→ Zgodba, ki si jo bodo tvoji ljudje zapomnili",
     "ambCta": "Postani ambasador prijaznosti",
     "indCta": "Podaj zavezo",
-    "grpTitle": "Za Partnerje in Skupine",
+    "grpTitle": "Za organizacije",
     "grpSubtitle": "Mobilizirajte svojo šolo, podjetje ali skupnost v velikem obsegu.",
     "grpBody": "Šole, podjetja, občine in verske skupnosti, pripravljene na zavezo kot skupina, ne le posameznik naenkrat. Registrirajte svojo organizacijo in združite vse okoli skupnega cilja.",
     "grpBullet1": "→ Namenski portal za vašo šolo, podjetje ali občino",
     "grpBullet2": "→ Zaveza vaše organizacije šteje v svetovno skupno vsoto",
     "grpBullet3": "→ Priznanje kot uradni partner Pass Kindness Forward",
     "grpBullet4": "→ Neposredna linija z našo ekipo za partnerstva",
-    "grpCta": "Registrirajte Svojo Organizacijo"
+    "grpCta": "Registrirajte Svojo Organizacijo",
+    "champTitle": "Za zagovornike prijaznosti",
+    "champSubtitle": "Tvoj glas lahko prijaznost spremeni v viralni val.",
+    "champBody": "Zvezdniki, športniki, umetniki, ustvarjalci in vplivneži: uporabi svojo platformo za širjenje gibanja. Ne glede na to, ali imaš tisoč sledilcev ali milijon, tvoja obljuba povabi tvojo skupnost, da prijaznost poda naprej.",
+    "champBullet1": "→ S svojo skupnostjo obljubi dejanja prijaznosti, ki štejejo v milijardo",
+    "champBullet2": "→ Vsebine, pripravljene za deljenje, in izzivi prijaznosti",
+    "champBullet3": "→ Priznanje kot uradni zagovornik prijaznosti",
+    "champBullet4": "→ Neposredna povezava z našo ekipo",
+    "champCta": "Postani zagovornik prijaznosti"
   },
   "partnersMarquee": {
     "heading": "Nam zaupajo in nas podpirajo"
@@ -335,6 +343,7 @@
     "zoomOut": "Oddalji",
     "acts": "dejanj",
     "commitments": "zavez",
+    "actsPledgedWorldwide": "obljubljenih dejanj po vsem svetu",
     "radiusNote": "Prikazan je polmer 160 km okoli tvoje lokacije"
   },
   "joinWave": {
@@ -421,6 +430,10 @@
     "phoneLabel": "Telefonska številka (z mednarodno kodo)",
     "phonePlaceholder": "+1 787 555 0123",
     "statActsLogged": "Zabeležena dejanja",
+    "statGoal": "Naš cilj",
+    "statGoalValue": "1 milijarda",
+    "bigPledges": "Velike obljube",
+    "bigPledgesMore": "in še več",
     "orgTypeMunicipality": "Občina / javna uprava"
   },
   "share": {

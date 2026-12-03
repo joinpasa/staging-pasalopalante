@@ -8,6 +8,11 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ---
 
+## 2026-12-03 — sim1
+
+- **Big numbers only, no "acts logged".** The team asked to drop the logged-acts count because it looked small next to the acts pledged. The homepage pledge box now shows the acts pledged, the 1 billion goal, and a "Big pledges" row naming the organizations with the largest pledges (it reads them live, so new big pledges appear by themselves). The map page's summary now shows the acts pledged worldwide instead of the logged acts and commitment counts. The app and account pages are unchanged for now.
+- **Four ways to join on the homepage: Individuals, Ambassadors, Organizations and Kindness Champions.** The new Kindness Champions card is for celebrities, athletes, artists, creators and influencers; its button opens the pledge form with "Champion" already chosen. Ambassadors and Organizations now have their own cards and wording. All 10 languages updated.
+
 ## 2026-12-02 — sim1
 
 - **In the Press (/media): news coverage is grouped by event.** Argie asked to collate the articles by event title, because the list kept growing downward. The Articles and Digital Press area now has a row of event tabs with story counts (All, 11/11: Pause for Love, Global Kindness Season launch, SHRM, LA Fashion Closet, Yoga Vidya, JA network, Los Angeles Tribune, Pásalo Pa'lante 2025 world record). A tab shows just that event's stories; "All" shows each event as its own block with three stories and a "See all" button, so the page stays short. The tabs scroll sideways on phones. The event comes from two new columns in the PKF_Media sheet, "Event" and "Event ES" (O and P, after Internal Notes, so nothing else moved). Stories with no event show under "More coverage". A card with no headline now shows the outlet name instead of an empty space. The separate "Digital press" link in the /media menu is gone, since it's all one area now.

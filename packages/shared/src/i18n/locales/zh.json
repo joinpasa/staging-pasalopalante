@@ -295,6 +295,7 @@
   "zoomOut": "缩小",
   "acts": "行动",
   "commitments": "承诺",
+  "actsPledgedWorldwide": "项全球承诺的善举",
   "radiusNote": "显示你位置周围100英里半径"
  },
  "navbar": {
@@ -433,7 +434,7 @@
  "twoPaths": {
   "eyebrow": "你在浪潮中的位置",
   "heading": "无论你以何种方式出现，你都属于这里。",
-  "body": "无论你是寻求有意义的连接方式的个人，还是准备动员社区的团体——这场运动都是为你而生。",
+  "body": "无论你是寻找有意义联结方式的个人、拥有众多关注者的发声者，还是准备动员社区的团体，这场运动都为你而生。",
   "indTitle": "致个人",
   "indSubtitle": "你无需许可即可改变他人的一天。",
   "indBody": "你不需要预算、计划或任何人的批准。只需决定做一件善事并传递下去。你的一个举动会产生涟漪，其意义远超你的想象。",
@@ -443,23 +444,31 @@
   "indBullet3": "→ 参与善意挑战",
   "indBullet4": "→ 建立每日善意连胜并赢得徽章",
   "indBullet5": "→ 创造值得讲述（和值得体验）的故事",
-  "ambTitle": "致大使和组织",
-  "ambSubtitle": "你已经拥有社区。我们已经构建了工具包。",
-  "ambBody": "企业、信仰社区、非营利组织和拥有平台的创作者：你无需建立新项目。Pass Kindness Forward 会在你现有工作的基础上锦上添花。",
+  "ambTitle": "致大使",
+  "ambSubtitle": "在你生活的地方引领善意。",
+  "ambBody": "在你的城市、学校、工作场所或国家代表这场运动。你带来社区，我们提供工具包、追踪工具，以及在你身后的全球网络。",
   "ambBullet1": "→ 一套即用型启动工具包",
   "ambBullet2": "→ 衡量工具以追踪你的影响力",
-  "ambBullet3": "→ 访问全球对齐组织的网络",
+  "ambBullet3": "→ 加入志同道合的全球领袖网络",
   "ambBullet4": "→ 一个你的员工会记住的故事",
   "ambCta": "成为善意大使",
   "indCta": "做出承诺",
-  "grpTitle": "合作伙伴与团体",
+  "grpTitle": "致组织",
   "grpSubtitle": "大规模动员您的学校、公司或团体。",
   "grpBody": "学校、公司、市政当局和信仰团体准备以团体形式作出承诺，而不仅仅是一个人。注册您的组织，团结大家实现共同目标。",
   "grpBullet1": "→ 为您的学校、公司或市政当局提供专属门户",
   "grpBullet2": "→ 您组织的承诺计入全球总数",
   "grpBullet3": "→ 获得 Pass Kindness Forward 官方合作伙伴的认可",
   "grpBullet4": "→ 与我们的合作团队直接联系",
-  "grpCta": "注册您的组织"
+  "grpCta": "注册您的组织",
+  "champTitle": "致善意倡导者",
+  "champSubtitle": "你的声音能让善意传遍网络。",
+  "champBody": "名人、运动员、艺术家、创作者和网红：用你的平台传播这场运动。无论你有一千位还是一百万位关注者，你的承诺都会邀请你的社区把善意传递下去。",
+  "champBullet1": "→ 与你的社区一起承诺善举，计入十亿目标",
+  "champBullet2": "→ 可直接分享的内容和善意挑战",
+  "champBullet3": "→ 获得官方善意倡导者认可",
+  "champBullet4": "→ 与我们团队的直接联系",
+  "champCta": "成为善意倡导者"
  },
  "partnersMarquee": {
   "heading": "值得信赖，获得支持方"
@@ -929,6 +938,10 @@
   "phoneLabel": "电话号码（含国家代码）",
   "phonePlaceholder": "+1 787 555 0123",
   "statActsLogged": "已记录善举",
+  "statGoal": "我们的目标",
+  "statGoalValue": "十亿",
+  "bigPledges": "大额承诺",
+  "bigPledgesMore": "以及更多",
   "orgTypeMunicipality": "市政 / 政府"
  },
  "appJoin": {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Heart, Info, Check, ChevronsUpDown } from "lucide-react";
 
@@ -45,6 +45,7 @@ interface Props {
 
 type Mode = "individual" | "organization";
 type HelpRole = "do_acts" | "champion" | "ambassador" | "civic" | "volunteer";
+const HELP_ROLES: HelpRole[] = ["do_acts", "champion", "ambassador", "civic", "volunteer"];
 type OrgType = "school" | "company" | "nonprofit" | "ngo" | "municipality" | "faith" | "other";
 
 const GROUP_PRESETS = [100, 1000, 10000];
@@ -66,7 +67,12 @@ export default function CommitFlow({ onSuccess, compact = false, prefilledEmail,
     setPledgeCount(n);
     setPledgeText(String(n));
   };
-  const [helpRole, setHelpRole] = useState<HelpRole | "">("");
+  // ?role=champion (from the homepage's Kindness Champions card) preselects the role.
+  const [searchParams] = useSearchParams();
+  const [helpRole, setHelpRole] = useState<HelpRole | "">(() => {
+    const r = searchParams.get("role");
+    return r && HELP_ROLES.includes(r as HelpRole) ? (r as HelpRole) : "";
+  });
   const [country, setCountry] = useState<string>("");
   const [countryOpen, setCountryOpen] = useState(false);
   const [orgType, setOrgType] = useState<OrgType | "">("");
