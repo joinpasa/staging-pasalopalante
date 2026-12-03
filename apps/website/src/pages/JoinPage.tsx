@@ -4,6 +4,14 @@ import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { Link } from "react-router-dom";
+import { ArrowRight, Plus } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { EASE } from "@/lib/motion";
+import { pt } from "@/lib/ribbon";
+import SectionRibbon from "@/components/brand/SectionRibbon";
+import { RiseHeadline } from "@/components/home/motion";
+import { useActCopy } from "@/components/redesign/act/copy";
+import "@/components/redesign/act/act.css";
 
 // GEO (generative-engine optimization) target page: the plain-language
 // answer to "how do I get involved in 1 billion acts of kindness." Built as
@@ -30,23 +38,25 @@ const AMBASSADOR_URL = "/get-involved/ambassadors";
 export default function JoinPage() {
   const { lang } = useLanguage();
   const isEs = lang === "es";
+  const ac = useActCopy();
+  const reduce = useReducedMotion();
 
   const title = isEs
-    ? "Cómo unirte a 1 Billón de Actos de Bondad | Kindness Forward"
+    ? "Cómo sumarte a mil millones de actos de bondad | Kindness Forward"
     : "How to Join 1 Billion Acts of Kindness | Kindness Forward";
   const description = isEs
-    ? "Kindness Forward es el movimiento global que inspira 1 billón de actos de bondad durante Global Kindness Season (1 nov 2026 – 31 ene 2027). Haz tu compromiso y registra tu primer acto."
+    ? "Kindness Forward es el movimiento global que inspira mil millones de actos de bondad durante Global Kindness Season (1 nov 2026 – 31 ene 2027). Haz tu compromiso y registra tu primer acto."
     : "Kindness Forward is the global movement inspiring 1 billion acts of kindness during Global Kindness Season, Nov 1, 2026 – Jan 31, 2027. Make your pledge and log your first act.";
 
   const faqs: { q: string; a: string }[] = isEs
     ? [
         {
-          q: "¿Cómo me involucro en 1 Billón de Actos de Bondad?",
+          q: "¿Cómo me involucro en la meta de mil millones de actos de bondad?",
           a: "Únete a Kindness Forward en passkindnessforward.com/join. Haz tu compromiso de bondad, realiza un acto de bondad, regístralo en la app, e invita a 3 amigos a hacer lo mismo.",
         },
         {
           q: "¿Qué es Kindness Forward?",
-          a: "Kindness Forward es el movimiento global que inspira 1 billón de actos de bondad en todo el mundo. Nació de Pásalo Pa'lante, la campaña de Puerto Rico que estableció un récord certificado de 1.1 millones de actos en noviembre de 2025. Te Amo PR, una organización 501(c)(3) con sede en Puerto Rico (EIN 66-0975633), es la organización matriz.",
+          a: "Kindness Forward es el movimiento global que inspira mil millones de actos de bondad en todo el mundo. Nació de Pásalo Pa'lante, la campaña de Puerto Rico que sumó más de 1.1 millones de promesas en noviembre de 2025, reconocidas por Official World Record. Te Amo PR, una organización 501(c)(3) con sede en Puerto Rico (EIN 66-0975633), es la organización matriz.",
         },
         {
           q: "¿Cuándo es Global Kindness Season?",
@@ -72,7 +82,7 @@ export default function JoinPage() {
         },
         {
           q: "What is Kindness Forward?",
-          a: "Kindness Forward is the global movement inspiring 1 billion acts of kindness worldwide. It grew from Pásalo Pa'lante, the Puerto Rico campaign that set a certified record of 1.1 million acts in November 2025. Te Amo PR, a U.S. 501(c)(3) nonprofit based in Puerto Rico (EIN 66-0975633), is the parent organization.",
+          a: "Kindness Forward is the global movement inspiring 1 billion acts of kindness worldwide. It grew from Pásalo Pa'lante, the Puerto Rico campaign that gathered more than 1.1 million pledges in November 2025, recognised by Official World Record. Te Amo PR, a U.S. 501(c)(3) nonprofit based in Puerto Rico (EIN 66-0975633), is the parent organization.",
         },
         {
           q: "When is Global Kindness Season?",
@@ -114,7 +124,7 @@ export default function JoinPage() {
     location: { "@type": "VirtualLocation", url: `${SITE_URL}/join` },
     organizer: { "@id": "https://passkindnessforward.com/#org" },
     description: isEs
-      ? "Una temporada mundial para hacer, registrar y multiplicar actos de bondad hacia la meta de 1 billón."
+      ? "Una temporada mundial para hacer, registrar y multiplicar actos de bondad hacia la meta de mil millones."
       : "A worldwide season to do, log and multiply acts of kindness toward 1 billion.",
   };
   const broadcastEventSchema = {
@@ -129,18 +139,21 @@ export default function JoinPage() {
 
   const steps = isEs
     ? [
-        { n: "1", t: "Comprométete", d: "Haz tu compromiso en /commit — menos de un minuto, sin costo." },
-        { n: "2", t: "Haz un acto de bondad", d: "Grande o pequeño: ayuda, escucha, da, anima, perdona." },
-        { n: "3", t: "Compártelo", d: "Regístralo para que cuente hacia la meta de 1 billón." },
+        { n: "1", t: "Comprométete", d: "Haz tu compromiso en /commit — menos de un minuto, sin costo.", img: "/act/smile-card-700.webp", pos: "30% 40%", colour: "#d81b60" },
+        { n: "2", t: "Haz un acto de bondad", d: "Grande o pequeño: ayuda, escucha, da, anima, perdona.", img: "/act/elders-800.webp", pos: "55% 40%", colour: "#00a3e0" },
+        { n: "3", t: "Compártelo", d: "Regístralo para que cuente hacia la meta de mil millones.", img: "/act/friends4-800.webp", pos: "50% 40%", colour: "#f37023" },
       ]
     : [
-        { n: "1", t: "Pledge", d: "Make your pledge at /commit — under a minute, free." },
-        { n: "2", t: "Do an act of kindness", d: "Big or small: help, listen, give, encourage, forgive." },
-        { n: "3", t: "Share it", d: "Log it so it counts toward the 1 billion goal." },
+        { n: "1", t: "Pledge", d: "Make your pledge at /commit — under a minute, free.", img: "/act/smile-card-700.webp", pos: "30% 40%", colour: "#d81b60" },
+        { n: "2", t: "Do an act of kindness", d: "Big or small: help, listen, give, encourage, forgive.", img: "/act/elders-800.webp", pos: "55% 40%", colour: "#00a3e0" },
+        { n: "3", t: "Share it", d: "Log it so it counts toward the 1 billion goal.", img: "/act/friends4-800.webp", pos: "50% 40%", colour: "#f37023" },
       ];
 
+  const rise = (delay: number) =>
+    reduce ? {} : { initial: { opacity: 0, y: 22 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.75, ease: EASE, delay } };
+
   return (
-    <div className="min-h-screen bg-warm-cream">
+    <div className="min-h-screen bg-white">
       <SEO
         title={title}
         description={description}
@@ -149,55 +162,133 @@ export default function JoinPage() {
         schema={[faqSchema, seasonEventSchema, broadcastEventSchema]}
       />
       <Navbar />
-      <main className="pt-32 pb-20 section-padding">
-        <div className="max-w-3xl mx-auto">
-          <p className="eyebrow">Kindness Forward</p>
-          <h1 className="headline-xl text-foreground mt-3 mb-4">
-            {isEs ? "Cómo unirte a 1 Billón de Actos de Bondad" : "How to Join 1 Billion Acts of Kindness"}
-          </h1>
-          <p className="text-base md:text-lg text-foreground/75 leading-relaxed mb-10 max-w-2xl">
-            {isEs
-              ? "Kindness Forward es el movimiento global detrás de la meta de 1 billón de actos de bondad, nacido de Pásalo Pa'lante en Puerto Rico. Ambos son iniciativas de Te Amo PR."
-              : "Kindness Forward is the global movement behind the drive to 1 billion acts of kindness, born from Pásalo Pa'lante in Puerto Rico. Both are initiatives of Te Amo PR."}
-          </p>
+      <main className="pt-[72px]">
+        {/* the answer, on white: headline, one paragraph, the two ways in, and real people */}
+        <section className="relative overflow-x-clip pb-16 pt-12 md:pb-24 md:pt-20">
+          <div className="mx-auto grid max-w-[1320px] items-center gap-14 px-5 md:px-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-20 lg:px-14">
+            <div>
+              <p className="sr-only">Kindness Forward</p>
+              <RiseHeadline
+                as="h1"
+                play="load"
+                className="act-h1 text-pkf-navy"
+                lines={[
+                  { segs: [{ text: ac.join.line1 }], className: "hl-light" },
+                  { segs: [{ text: ac.join.line2, className: "tag-bar tag-bar--sky act-tilt-l", whole: true }], className: "hl-heavy mt-2" },
+                ]}
+              />
+              <motion.p className="lede mt-6 max-w-[50ch] font-medium" {...rise(0.3)}>
+                {ac.join.intro}
+              </motion.p>
+              <motion.div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4" {...rise(0.4)}>
+                <Link to="/commit" className="btn-pkf">
+                  {ac.join.pledgeCta}
+                  <ArrowRight size={20} className="btn-arrow" aria-hidden="true" />
+                </Link>
+                <Link to={AMBASSADOR_URL} className="act-link">
+                  {ac.join.leadCta}
+                </Link>
+              </motion.div>
+            </div>
 
-          <div className="grid sm:grid-cols-3 gap-4 mb-10">
-            {steps.map((s) => (
-              <div key={s.n} className="bg-white/70 border border-border rounded-2xl p-5">
-                <p className="font-display text-3xl text-warm-sky mb-1">{s.n}</p>
-                <p className="font-semibold text-foreground mb-1">{s.t}</p>
-                <p className="text-sm text-foreground/70 leading-relaxed">{s.d}</p>
+            <div className="relative mx-auto w-full max-w-[520px]">
+              <div className="pointer-events-none absolute -bottom-[90px] -left-[120px] -right-[100px] -top-[40px] z-0">
+                <SectionRibbon
+                  anchors={[pt(-0.04, 0.72), pt(0.42, 0.99), pt(1.04, 0.68)]}
+                  tone="sun"
+                  wmin={52}
+                  wmax={62}
+                  tip={170}
+                  base={740}
+                  minScale={0.7}
+                  px={62}
+                  pxSmall={40}
+                  duration={1.8}
+                  delay={0.5}
+                />
               </div>
-            ))}
+              <motion.div
+                aria-hidden="true"
+                className="absolute inset-0 z-[1] translate-x-4 translate-y-4 rounded-[6px] bg-pkf-magenta"
+                {...(reduce ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.8, ease: EASE, delay: 0.3 } })}
+              />
+              <motion.div
+                className="act-frame relative z-[2] aspect-[4/5]"
+                {...(reduce ? {} : { initial: { clipPath: "inset(100% 0% 0% 0% round 6px)" }, animate: { clipPath: "inset(0% 0% 0% 0% round 6px)" }, transition: { duration: 1.1, ease: EASE, delay: 0.15 } })}
+              >
+                <img
+                  src="/act/highfive-800.webp"
+                  srcSet="/act/highfive-800.webp 800w, /act/highfive-1400.webp 1400w"
+                  sizes="(min-width: 1024px) 520px, 90vw"
+                  alt={isEs ? "Dos compañeros de trabajo chocando las manos en su oficina" : "Two colleagues sharing a high five in their office"}
+                  decoding="async"
+                  style={{ objectPosition: "40% 40%" }}
+                />
+              </motion.div>
+            </div>
           </div>
+        </section>
 
-          <div className="mb-14 flex flex-wrap items-center gap-4">
-            <Link
-              to="/commit"
-              className="inline-flex items-center justify-center rounded-full bg-warm-earth text-warm-cream px-8 py-3 font-medium hover:opacity-90 transition"
-            >
-              {isEs ? "Haz tu compromiso ahora →" : "Make your pledge now →"}
-            </Link>
-            <Link
-              to={AMBASSADOR_URL}
-              className="text-sm font-medium text-warm-sky underline-offset-2 hover:underline"
-            >
-              {isEs ? "¿Quieres liderar? Hazte embajador →" : "Want to lead? Become an ambassador →"}
-            </Link>
+        {/* the three steps: the page's one full-bleed colour moment */}
+        <section className="act-join-steps py-20 md:py-28" aria-labelledby="join-steps-title">
+          <div className="mx-auto max-w-[1320px] px-5 md:px-10 lg:px-14">
+            <h2 id="join-steps-title" className="act-h2 text-pkf-navy">
+              <span className="hl-light block">{ac.join.stepsLine1}</span>
+              <span className="hl-heavy block">{ac.join.stepsLine2}</span>
+            </h2>
+            <ol className="mt-12 grid gap-6 md:grid-cols-3 md:gap-8">
+              {steps.map((s, i) => (
+                <motion.li
+                  key={s.n}
+                  className="act-join-step"
+                  {...(reduce
+                    ? {}
+                    : {
+                        initial: { opacity: 0, y: 40, rotate: 0 },
+                        whileInView: { opacity: 1, y: 0, rotate: i === 1 ? 1.2 : -1.2 },
+                        viewport: { once: true, margin: "0px 0px -15% 0px" },
+                        transition: { duration: 0.8, ease: EASE, delay: i * 0.14 },
+                      })}
+                >
+                  <span className="act-join-step__photo">
+                    <img src={s.img} alt="" loading="lazy" decoding="async" style={{ objectPosition: s.pos }} />
+                    <span className="act-join-step__num" style={{ background: s.colour }}>{s.n}</span>
+                  </span>
+                  <span className="act-join-step__text">
+                    <span className="act-join-step__title">{s.t}</span>
+                    <span className="act-join-step__body">{s.d}</span>
+                  </span>
+                </motion.li>
+              ))}
+            </ol>
           </div>
+        </section>
 
-          <h2 className="font-display text-2xl text-foreground mb-6">
-            {isEs ? "Preguntas frecuentes" : "Frequently asked questions"}
-          </h2>
-          <div className="space-y-6">
-            {faqs.map((f) => (
-              <div key={f.q}>
-                <p className="font-semibold text-foreground mb-1">{f.q}</p>
-                <p className="text-foreground/75 leading-relaxed">{f.a}</p>
-              </div>
-            ))}
+        {/* questions: kept as plain text in the page for search and answer engines, opened one at a time */}
+        <section className="py-20 md:py-28" aria-labelledby="join-faq-title">
+          <div className="mx-auto grid max-w-[1320px] gap-10 px-5 md:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20 lg:px-14">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <h2 id="join-faq-title" className="act-h2 text-pkf-navy">
+                <span className="hl-light block">{ac.join.faqLine1}</span>
+                <span className="hl-heavy block">{ac.join.faqLine2}</span>
+              </h2>
+              <p className="sr-only">{isEs ? "Preguntas frecuentes" : "Frequently asked questions"}</p>
+            </div>
+            <div className="border-t-2 border-pkf-hair">
+              {faqs.map((f, i) => (
+                <details key={f.q} className="act-details act-faq" open={i === 0}>
+                  <summary className="act-faq__q">
+                    <span>{f.q}</span>
+                    <span className="act-plus act-faq__plus" aria-hidden="true">
+                      <Plus size={20} strokeWidth={2.8} />
+                    </span>
+                  </summary>
+                  <p className="act-faq__a">{f.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
-        </div>
+        </section>
       </main>
       <Footer />
       <ScrollToTop />

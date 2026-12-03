@@ -54,6 +54,10 @@ export interface RibbonOptions {
   /** loop drift and radius */
   loopA?: number;
   loopB?: number;
+  /** keep the full width at the start or end instead of a tapered tip (for a ribbon that runs off a section edge
+   * and carries on in the next section) */
+  capStart?: boolean;
+  capEnd?: boolean;
 }
 
 export interface RibbonGeometry {
@@ -81,8 +85,21 @@ export function centreline(anchors: Anchor[], loopA = 34, loopB = 110): Pt[] {
   return pts;
 }
 
+/**
+ * Keep every loop open. A loop whose radius is small next to the ribbon's width fills in and reads as a blob
+ * (the hero "Q" Simone flagged on 3 Dec 2026). So the radius is at least 2.6 x the widest width and the forward drift
+ * stays between 0.24 and 0.34 x the radius, which leaves a clear, round hole at any width (tested in
+ * D:/PKF/redesign-shots/ribbon-lab/lab2.svg).
+ */
+export function openLoop(wmax: number, loopA = 34, loopB = 110): { loopA: number; loopB: number } {
+  const b = Math.max(loopB, wmax * 2.6);
+  const a = Math.min(Math.max(loopA, b * 0.24), b * 0.34);
+  return { loopA: a, loopB: b };
+}
+
 export function ribbonGeometry(anchors: Anchor[], opts: RibbonOptions = {}): RibbonGeometry {
-  const { wmin = 66, wmax = 80, tip = 220, loopA = 34, loopB = 110 } = opts;
+  const { wmin = 66, wmax = 80, tip = 220, capStart = false, capEnd = false } = opts;
+  const { loopA, loopB } = openLoop(wmax, opts.loopA, opts.loopB);
   const pts = centreline(anchors, loopA, loopB);
   const acc = [0];
   for (let i = 1; i < pts.length; i++) {
@@ -101,7 +118,9 @@ export function ribbonGeometry(anchors: Anchor[], opts: RibbonOptions = {}): Rib
     const ny = dx / ln;
     // one swell over the whole ribbon (sin^2), then long tapered tips
     const w = wmin + (wmax - wmin) * Math.sin((Math.PI * acc[i]) / total) ** 2;
-    const taper = Math.max(0.06, Math.min(1, acc[i] / tip, (total - acc[i]) / tip)) ** 0.6;
+    const fromStart = capStart ? 1 : acc[i] / tip;
+    const fromEnd = capEnd ? 1 : (total - acc[i]) / tip;
+    const taper = Math.max(0.06, Math.min(1, fromStart, fromEnd)) ** 0.6;
     const hw = (w / 2) * taper;
     left.push([pts[i][0] + nx * hw, pts[i][1] + ny * hw]);
     right.push([pts[i][0] - nx * hw, pts[i][1] - ny * hw]);

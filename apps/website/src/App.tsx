@@ -21,6 +21,7 @@ import { UIProvider } from "@shared/contexts/UIContext";
 // of every page's code shipping in one bundle on every visit.
 import Index from "./pages/Index.tsx";
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
+const GlobeLab = lazy(() => import("./pages/_GlobeLab.tsx")); // TEMP globe lab, remove before commit
 const SharePage = lazy(() => import("./pages/SharePage.tsx"));
 const ShareThanks = lazy(() => import("./pages/ShareThanks.tsx"));
 const CommitPage = lazy(() => import("./pages/CommitPage.tsx"));
@@ -156,6 +157,7 @@ const App = () => (
               <Route path="/register" element={<Navigate to="/commit" replace />} />
               <Route path="/volunteer" element={<Navigate to="/commit" replace />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="/lab/globe" element={<GlobeLab />} />{/* TEMP */}
               <Route path="*" element={<NotFound />} />
             </Routes>
             </Suspense>

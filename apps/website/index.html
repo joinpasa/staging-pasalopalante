@@ -19,7 +19,7 @@
          the <img>. Preloading it here lets the browser fetch it starting
          at initial HTML parse, in parallel with the JS bundle, instead of
          after it.
-         Only on the pages that actually show the map, though: this shell is
+         Only on the page that actually shows the map (/partners; the home page preloads its hero photo instead): this shell is
          served for every route, and a high-priority 24 KB download nothing
          uses (e.g. /join, /wall) competes with that page's own content.
          Inline and kept above any stylesheet on purpose — a script after a
@@ -27,13 +27,22 @@
     <script>
       (function () {
         var path = location.pathname.replace(/\/+$/, "") || "/";
-        if (path !== "/" && path !== "/partners") return;
-        var link = document.createElement("link");
-        link.rel = "preload";
-        link.as = "image";
-        link.href = "/world-map.svg";
-        link.setAttribute("fetchpriority", "high");
-        document.head.appendChild(link);
+        function preload(href, extra) {
+          var link = document.createElement("link");
+          link.rel = "preload";
+          link.as = "image";
+          link.href = href;
+          for (var k in extra) link.setAttribute(k, extra[k]);
+          document.head.appendChild(link);
+        }
+        if (path === "/partners") preload("/world-map.svg", { fetchpriority: "high" });
+        // Dec 2026 home: the hero photo is the largest paint, and the cut-out of the volunteers sits right on top of it.
+        // Same srcsets and sizes as components/home/HomeHero.tsx, so the browser reuses these downloads.
+        if (path === "/") {
+          var sizes = "(min-width: 1024px) 56vw, 100vw";
+          preload("/home/hero-vol-1600.webp", { imagesrcset: "/home/hero-vol-1000.webp 1000w, /home/hero-vol-1600.webp 1600w, /home/hero-vol-2400.webp 2400w", imagesizes: sizes, fetchpriority: "high", type: "image/webp" });
+          preload("/home/hero-vol-cut-1600.webp", { imagesrcset: "/home/hero-vol-cut-1000.webp 1000w, /home/hero-vol-cut-1600.webp 1600w, /home/hero-vol-cut-2400.webp 2400w", imagesizes: sizes, type: "image/webp" });
+        }
       })();
     </script>
 

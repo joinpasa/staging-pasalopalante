@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
+import LegalLayout from "@/components/redesign/act/LegalLayout";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { useScrollToHash } from "@/hooks/useScrollToHash";
 
@@ -10,24 +11,18 @@ export default function TermsPage() {
   const es = lang === "es";
   useScrollToHash();
   return (
-    <div className="min-h-screen bg-warm-cream">
+    <div className="min-h-screen bg-white">
       <SEO
         title="Terms of Service — Kindness Forward"
         description="Review the Terms of Service for Pásalo Pa'lante and Te Amo PR's global kindness movement platform."
         path="/terms"
       />
       <Navbar />
-      <main className="pt-32 pb-20 section-padding">
-        <article className="max-w-3xl mx-auto prose prose-neutral">
-          <header className="mb-10 text-center">
-            <p className="eyebrow">Pásalo Pa'lante</p>
-            <h1 className="headline-xl text-foreground mt-3">
-              {lang === "es" ? "Términos de Servicio" : "Terms of Service"}
-            </h1>
-            <p className="text-sm text-foreground/60 mt-3">
-              {lang === "es" ? "Versión 1.0" : "Version 1.0"}
-            </p>
-          </header>
+      <LegalLayout
+        tone="sky"
+        title={lang === "es" ? "Términos de Servicio" : "Terms of Service"}
+        meta={lang === "es" ? "Versión 1.0" : "Version 1.0"}
+      >
 
           <section className="space-y-6 text-foreground/85 leading-relaxed text-base md:text-lg">
             <p>
@@ -173,8 +168,7 @@ export default function TermsPage() {
               <a href="mailto:info@passkindnessforward.com" className="text-warm-sky underline">info@passkindnessforward.com</a> · (787) 705-0778
             </p>
           </section>
-        </article>
-      </main>
+      </LegalLayout>
       <Footer />
       <ScrollToTop />
     </div>

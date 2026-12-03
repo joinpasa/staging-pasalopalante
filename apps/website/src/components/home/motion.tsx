@@ -1,0 +1,308 @@
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { motion, useInView, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { EASE, gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/motion";
+
+/**
+ * Small motion pieces for the homepage. Everything animates transform or opacity (or a clip-path on a few photos),
+ * and everything is skipped for people who ask for reduced motion.
+ */
+
+/* ---------------------------------------------------------------- headline */
+
+export type HeadSeg = { text: string; className?: string; whole?: boolean };
+export type HeadLine = { segs: HeadSeg[]; className?: string };
+
+/**
+ * A two-weight headline whose words rise out of a mask, one after another. A segment marked `whole` (a tag bar)
+ * rises as one piece. `play="load"` runs on mount (the hero); otherwise it runs when scrolled into view.
+ */
+export function RiseHeadline({
+  lines,
+  as: Tag = "h2",
+  className = "",
+  delay = 0,
+  stagger = 0.06,
+  play = "view",
+}: {
+  lines: HeadLine[];
+  as?: "h1" | "h2" | "h3" | "p";
+  className?: string;
+  delay?: number;
+  stagger?: number;
+  play?: "load" | "view";
+}) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const inView = useInView(ref, { once: true, margin: "0px 0px -12% 0px" });
+  const reduce = useReducedMotion();
+  const go = play === "load" || inView;
+  let i = 0;
+  const unit = (key: string, content: ReactNode, cls?: string) => {
+    const n = i++;
+    return (
+      <span key={key} className="rise-mask">
+        <motion.span
+          className={`rise-word ${cls ?? ""}`}
+          initial={reduce ? false : { y: "112%" }}
+          animate={go || reduce ? { y: "0%" } : undefined}
+          transition={{ duration: 0.85, ease: EASE, delay: delay + n * stagger }}
+        >
+          {content}
+        </motion.span>
+      </span>
+    );
+  };
+  return (
+    <Tag ref={ref} className={className}>
+      {lines.map((line, li) => (
+        <span key={li} className={`block ${line.className ?? ""}`}>
+          {line.segs.map((seg, si) => {
+            if (seg.whole) return [unit(`${li}-${si}`, seg.text, seg.className), " "];
+            const words = seg.text.split(" ").filter(Boolean);
+            return words.map((w, wi) => [unit(`${li}-${si}-${wi}`, w, seg.className), wi < words.length - 1 || si < line.segs.length - 1 ? " " : null]);
+          })}
+        </span>
+      ))}
+    </Tag>
+  );
+}
+
+/* ---------------------------------------------------------------- fade up */
+
+export function FadeUp({
+  children,
+  delay = 0,
+  className = "",
+  y = 28,
+  as = "div",
+  id,
+}: {
+  id?: string;
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+  y?: number;
+  as?: "div" | "li" | "p" | "section";
+}) {
+  const reduce = useReducedMotion();
+  const Comp = motion[as];
+  return (
+    <Comp
+      id={id}
+      className={className}
+      initial={reduce ? false : { opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+      transition={{ duration: 0.8, ease: EASE, delay }}
+    >
+      {children}
+    </Comp>
+  );
+}
+
+/* ---------------------------------------------------------------- count up */
+
+function format(n: number, locale: string, decimals: number) {
+  try {
+    return new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(n);
+  } catch {
+    return n.toFixed(decimals);
+  }
+}
+
+/**
+ * Counts up to `value` once it is in view (ease-out, about 1.8 s). Numbers use tabular figures so the width does not
+ * jump while counting. Shows `placeholder` until a value arrives.
+ */
+export function CountUp({
+  value,
+  locale = "en-US",
+  decimals = 0,
+  duration = 1.8,
+  from = 0,
+  className = "",
+  placeholder = " ",
+  suffix = "",
+}: {
+  value: number | null | undefined;
+  locale?: string;
+  decimals?: number;
+  duration?: number;
+  from?: number;
+  className?: string;
+  placeholder?: string;
+  suffix?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "0px 0px -8% 0px" });
+  const [shown, setShown] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (value == null || !inView) return;
+    if (prefersReducedMotion()) {
+      setShown(value);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / (duration * 1000));
+      const e = 1 - Math.pow(1 - t, 4);
+      setShown(from + (value - from) * e);
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value, inView, duration, from]);
+
+  return (
+    <span ref={ref} className={`tabular ${className}`}>
+      {shown == null ? placeholder : format(decimals ? shown : Math.round(shown), locale, decimals) + suffix}
+    </span>
+  );
+}
+
+/* ---------------------------------------------------------------- photos */
+
+/**
+ * A photo that wipes in (clip-path) when it scrolls into view, while the image inside settles from a slight zoom.
+ * With `parallax`, the image also drifts a little against the scroll (GSAP ScrollTrigger, scrubbed).
+ */
+export function PhotoReveal({
+  src,
+  alt,
+  className = "",
+  imgClassName = "",
+  from = "left",
+  delay = 0,
+  parallax = 0,
+  eager = false,
+  objectPosition,
+  style,
+  children,
+}: {
+  style?: CSSProperties;
+  src: string;
+  alt: string;
+  className?: string;
+  imgClassName?: string;
+  from?: "left" | "right" | "bottom" | "top";
+  delay?: number;
+  /** drift in percent of the frame height (0 = none) */
+  parallax?: number;
+  eager?: boolean;
+  objectPosition?: string;
+  children?: ReactNode;
+}) {
+  const reduce = useReducedMotion();
+  const imgRef = useRef<HTMLImageElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const hidden = {
+    left: "inset(0% 100% 0% 0%)",
+    right: "inset(0% 0% 0% 100%)",
+    bottom: "inset(100% 0% 0% 0%)",
+    top: "inset(0% 0% 100% 0%)",
+  }[from];
+
+  useEffect(() => {
+    if (!parallax || prefersReducedMotion() || !imgRef.current || !frameRef.current) return;
+    const tween = gsap.fromTo(
+      imgRef.current,
+      { yPercent: -parallax },
+      {
+        yPercent: parallax,
+        ease: "none",
+        scrollTrigger: { trigger: frameRef.current, start: "top bottom", end: "bottom top", scrub: true },
+      },
+    );
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [parallax]);
+
+  return (
+    <motion.div
+      ref={frameRef}
+      className={`photo-card ${className}`}
+      style={style}
+      initial={reduce ? false : { clipPath: hidden }}
+      whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
+      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+      transition={{ duration: 1.1, ease: [0.77, 0, 0.18, 1], delay }}
+    >
+      <motion.img
+        ref={imgRef}
+        src={src}
+        alt={alt}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        draggable={false}
+        className={`absolute inset-0 h-full w-full object-cover ${parallax ? "scale-[1.16]" : ""} ${imgClassName}`}
+        style={objectPosition ? { objectPosition } : undefined}
+        initial={reduce ? false : { scale: parallax ? 1.3 : 1.14 }}
+        whileInView={{ scale: parallax ? 1.16 : 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 1.5, ease: EASE, delay }}
+      />
+      {children}
+    </motion.div>
+  );
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+/**
+ * Magnetic press feedback: on a fine pointer the child leans a few pixels towards the cursor and springs back;
+ * a press squeezes it slightly. Pass the button or link as the only child.
+ */
+export function Magnetic({ children, strength = 0.22, className = "" }: { children: ReactNode; strength?: number; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const reduce = useReducedMotion();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 260, damping: 18, mass: 0.4 });
+  const sy = useSpring(y, { stiffness: 260, damping: 18, mass: 0.4 });
+  const [fine, setFine] = useState(false);
+
+  useEffect(() => {
+    setFine(typeof window !== "undefined" && !!window.matchMedia?.("(pointer: fine)").matches);
+  }, []);
+
+  if (reduce) return <span className={`inline-flex ${className}`}>{children}</span>;
+
+  return (
+    <motion.span
+      ref={ref}
+      className={`inline-flex ${className}`}
+      style={{ x: sx, y: sy }}
+      whileTap={{ scale: 0.96 }}
+      onPointerMove={(e) => {
+        if (!fine || !ref.current) return;
+        const r = ref.current.getBoundingClientRect();
+        x.set((e.clientX - (r.left + r.width / 2)) * strength);
+        y.set((e.clientY - (r.top + r.height / 2)) * strength);
+      }}
+      onPointerLeave={() => {
+        x.set(0);
+        y.set(0);
+      }}
+    >
+      {children}
+    </motion.span>
+  );
+}
+
+/** Refresh ScrollTrigger once fonts and late images have settled, so pinned and scrubbed parts measure right. */
+export function useScrollTriggerRefresh() {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const refresh = () => ScrollTrigger.refresh();
+    const id = window.setTimeout(refresh, 600);
+    window.addEventListener("load", refresh);
+    document.fonts?.ready.then(refresh).catch(() => {});
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener("load", refresh);
+    };
+  }, []);
+}

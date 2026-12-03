@@ -21,6 +21,10 @@ import { staticMediaCoverage, useMediaCoverage, type OutletRef } from "@/hooks/u
 import { outletLogo, splitOutlet } from "@/data/outletLogos";
 import { socialThumb } from "@/data/socialThumbs";
 import { loadFacebookSdk, loadInstagramEmbed, loadTwitterWidgets } from "@/lib/socialEmbeds";
+import { SmoothScroll } from "@/lib/motion";
+import { useScrollTriggerRefresh } from "@/components/home/motion";
+import { useStoryCopy } from "@/components/redesign/story/copy";
+import { MediaClose, MediaHero, MediaLogos, MediaNumbers, PressKit } from "@/components/redesign/story/media/MediaParts";
 
 // /media: 2025 Pásalo Pa'lante press coverage. Shown on both
 // pasalopalante.com and passkindnessforward.com (shared build — see
@@ -49,35 +53,31 @@ function MediaCard({ item }: { item: MediaItem }) {
       href={item.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md"
+      className="group flex flex-col overflow-hidden rounded-[6px] bg-white shadow-[0_0_0_1px_#dcecf5,0_20px_40px_-32px_rgba(14,35,75,0.5)] transition-shadow duration-300 hover:shadow-[0_0_0_2px_#0e234b,0_24px_44px_-30px_rgba(14,35,75,0.55)]"
     >
       {item.imageUrl && (
-        <div className="aspect-video w-full overflow-hidden bg-foreground/5">
-          <img
-            src={item.imageUrl}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
-          />
+        <div className="aspect-video w-full overflow-hidden bg-pkf-sky-wash">
+          {/* whole picture, never cropped (Simone, 3 Dec) */}
+          <img src={item.imageUrl} alt="" loading="lazy" className="h-full w-full object-contain" />
         </div>
       )}
       <div className="flex flex-col gap-2 p-5">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2 text-foreground/50">
+          <div className="flex items-center gap-2 text-pkf-navy">
             <Icon size={16} className="shrink-0" />
-            <span className="text-xs font-bold uppercase tracking-wide text-foreground/50">
+            <span className="text-xs font-bold text-pkf-orange">
               {item.outlet}
             </span>
           </div>
           <ExternalLink
             size={14}
-            className="shrink-0 text-foreground/30 transition-colors group-hover:text-warm-terracotta"
+            className="shrink-0 text-pkf-navy/50 transition-colors group-hover:text-pkf-magenta"
           />
         </div>
         {item.title && (
-          <p className="text-sm font-semibold leading-snug text-foreground">{item.title}</p>
+          <p className="text-[0.98rem] font-bold leading-snug text-pkf-navy">{item.title}</p>
         )}
-        {item.note && <p className="text-xs leading-snug text-foreground/60">{item.note}</p>}
+        {item.note && <p className="text-sm leading-snug text-pkf-navy/75">{item.note}</p>}
       </div>
     </a>
   );
@@ -102,33 +102,27 @@ function PressCard({ item, className = "" }: { item: MediaItem; className?: stri
       href={item.url}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group flex flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md ${className}`}
+      className={`group flex flex-col overflow-hidden rounded-[6px] bg-white shadow-[0_0_0_1px_#dcecf5,0_20px_40px_-32px_rgba(14,35,75,0.5)] transition-shadow duration-300 hover:shadow-[0_0_0_2px_#0e234b,0_24px_44px_-30px_rgba(14,35,75,0.55)] ${className}`}
     >
-      <div className="aspect-video w-full overflow-hidden bg-foreground/5">
+      <div className="aspect-video w-full overflow-hidden bg-pkf-sky-wash">
         {item.imageUrl ? (
-          <img
-            src={item.imageUrl}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
-          />
+          // whole picture, never cropped: the team's images carry the outlet's own branding
+          <img src={item.imageUrl} alt="" loading="lazy" className="h-full w-full object-contain" />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <span className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-foreground shadow-sm">
-              {item.outlet}
-            </span>
+            <span className="tag-bar tag-bar--gold -rotate-2 text-lg font-extrabold">{item.outlet}</span>
           </div>
         )}
       </div>
       <div className="flex flex-col gap-1.5 p-5">
         {/* No headline on the row (a sheet field left blank) shows the outlet
             name instead, so a card never looks empty. */}
-        <p className="text-base font-semibold leading-snug text-[#0079A8] group-hover:underline">
+        <p className="text-xs font-bold text-pkf-orange">{domain}</p>
+        <p className="text-[1.05rem] font-extrabold leading-snug text-pkf-navy decoration-pkf-magenta decoration-2 underline-offset-4 group-hover:underline">
           {item.title || item.outlet}
         </p>
-        <p className="text-xs font-medium text-foreground/50">{domain}</p>
         {item.description && (
-          <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-foreground/65">
+          <p className="mt-1 line-clamp-3 text-sm font-medium leading-relaxed text-pkf-navy/80">
             {lang === "es" ? item.description.es : item.description.en}
           </p>
         )}
@@ -162,32 +156,34 @@ function VideoEmbedCard({ item }: { item: MediaItem }) {
       href={item.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md"
+      className="group flex flex-col overflow-hidden rounded-[6px] bg-white shadow-[0_0_0_1px_#dcecf5,0_20px_40px_-32px_rgba(14,35,75,0.5)] transition-shadow duration-300 hover:shadow-[0_0_0_2px_#0e234b,0_24px_44px_-30px_rgba(14,35,75,0.55)]"
     >
-      <div className="relative aspect-video w-full overflow-hidden bg-[#f6fafc]">
+      <div className="relative aspect-video w-full overflow-hidden bg-pkf-sky-wash">
         {thumbnailUrl ? (
+          // YouTube's own hqdefault frame is 4:3 with black bars baked in, so only that one is trimmed to 16:9;
+          // a picture the team supplied is shown whole
           <img
             src={thumbnailUrl}
             alt=""
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            className={`h-full w-full ${item.imageUrl ? "object-contain" : "object-cover"}`}
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <Mic size={34} className="text-foreground/40" />
+            <Mic size={34} className="text-pkf-navy/60" />
           </div>
         )}
         <span className="absolute inset-0 flex items-center justify-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-md transition-transform duration-200 group-hover:scale-110">
-            <Play size={22} className="ms-1 fill-warm-terracotta text-warm-terracotta" />
+          <span className="flex h-14 w-14 items-center justify-center rounded-[4px] bg-pkf-magenta shadow-[0_12px_24px_-12px_rgba(14,35,75,0.7)] transition-transform duration-200 group-hover:scale-110">
+            <Play size={22} className="ms-0.5 fill-white text-white" />
           </span>
         </span>
       </div>
       <div className="flex min-w-0 flex-col gap-1 p-5">
-        <p className="text-xs font-bold tracking-wide text-foreground/50">{item.outlet}</p>
-        {item.title && <p className="text-base font-semibold leading-snug text-foreground">{item.title}</p>}
-        {description && <p className="line-clamp-3 text-sm leading-relaxed text-foreground/65">{description}</p>}
-        {!description && item.note && <p className="line-clamp-3 text-sm leading-relaxed text-foreground/65">{item.note}</p>}
+        <p className="text-xs font-bold text-pkf-orange">{item.outlet}</p>
+        {item.title && <p className="text-[1.05rem] font-extrabold leading-snug text-pkf-navy">{item.title}</p>}
+        {description && <p className="line-clamp-3 text-sm font-medium leading-relaxed text-pkf-navy/80">{description}</p>}
+        {!description && item.note && <p className="line-clamp-3 text-sm font-medium leading-relaxed text-pkf-navy/80">{item.note}</p>}
       </div>
     </a>
   );
@@ -215,11 +211,11 @@ function extractLinkedInUrn(url: string): string | null {
 function EmbedShell({ item, children }: { item: MediaItem; children: ReactNode }) {
   const Icon = ICONS[item.type];
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-border bg-white p-4 shadow-sm">
+    <div className="flex flex-col gap-2 rounded-[6px] bg-white p-4 shadow-[0_0_0_1px_#dcecf5,0_20px_40px_-32px_rgba(14,35,75,0.5)]">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2 text-foreground/50">
+        <div className="flex items-center gap-2 text-pkf-navy">
           <Icon size={16} className="shrink-0" />
-          <span className="text-xs font-bold uppercase tracking-wide text-foreground/50">{item.outlet}</span>
+          <span className="text-xs font-bold text-pkf-orange">{item.outlet}</span>
         </div>
         <a
           href={item.url}
@@ -227,12 +223,12 @@ function EmbedShell({ item, children }: { item: MediaItem; children: ReactNode }
           rel="noopener noreferrer"
           aria-label={`Open original post from ${item.outlet} (opens in a new tab)`}
         >
-          <ExternalLink size={14} className="shrink-0 text-foreground/30 transition-colors hover:text-warm-terracotta" />
+          <ExternalLink size={14} className="shrink-0 text-pkf-navy/50 transition-colors hover:text-pkf-magenta" />
         </a>
       </div>
-      {item.title && <p className="text-sm font-semibold leading-snug text-foreground">{item.title}</p>}
-      {item.note && <p className="text-xs leading-snug text-foreground/60">{item.note}</p>}
-      <div className="flex justify-center overflow-hidden rounded-xl">{children}</div>
+      {item.title && <p className="text-[0.98rem] font-bold leading-snug text-pkf-navy">{item.title}</p>}
+      {item.note && <p className="text-sm leading-snug text-pkf-navy/75">{item.note}</p>}
+      <div className="flex justify-center overflow-hidden rounded-[4px]">{children}</div>
     </div>
   );
 }
@@ -388,13 +384,13 @@ function PreviewPanel({ item }: { item: MediaItem }) {
       href={item.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex h-full min-h-[240px] w-full flex-col items-center justify-center gap-3 bg-[#f6fafc] p-6 text-center"
+      className="flex h-full min-h-[240px] w-full flex-col items-center justify-center gap-3 bg-pkf-sky-wash p-6 text-center"
     >
-      <span className="flex h-14 w-14 items-center justify-center rounded-md bg-white text-foreground shadow-sm">
+      <span className="flex h-14 w-14 items-center justify-center rounded-[4px] bg-pkf-sky text-pkf-navy">
         <Icon size={26} />
       </span>
-      <span className="text-sm font-bold text-foreground">{splitSocialLabel(item.outlet).account}</span>
-      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0079A8]">
+      <span className="text-base font-extrabold text-pkf-navy">{splitSocialLabel(item.outlet).account}</span>
+      <span className="inline-flex items-center gap-1.5 text-sm font-bold text-pkf-magenta">
         {PLATFORM_NAMES[item.type] ?? item.outlet}
         <ExternalLink size={12} />
       </span>
@@ -479,15 +475,15 @@ function SocialPreviewCard({ item }: { item: MediaItem }) {
   const platform = PLATFORM_NAMES[item.type];
   const thumb = item.imageUrl ?? socialThumb(item.url);
   return (
-    <article className="group mb-4 flex break-inside-avoid flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md">
-      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+    <article className="group mb-5 flex break-inside-avoid flex-col overflow-hidden rounded-[6px] bg-white shadow-[0_0_0_1px_#dcecf5,0_20px_40px_-32px_rgba(14,35,75,0.5)]">
+      <header className="flex items-center justify-between gap-3 border-b border-pkf-hair px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-foreground/5 text-foreground">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] bg-pkf-sky text-pkf-navy">
             <Icon size={16} />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold leading-tight text-foreground">{account}</p>
-            {kind && <p className="truncate text-xs leading-tight text-foreground/55">{kind}</p>}
+            <p className="truncate text-sm font-extrabold leading-tight text-pkf-navy">{account}</p>
+            {kind && <p className="truncate text-xs font-semibold leading-tight text-pkf-navy/70">{kind}</p>}
           </div>
         </div>
         <a
@@ -495,21 +491,21 @@ function SocialPreviewCard({ item }: { item: MediaItem }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Open the post from ${account} on ${platform ?? "the original site"} (opens in a new tab)`}
-          className="shrink-0 text-foreground/35 transition-colors hover:text-warm-terracotta"
+          className="shrink-0 text-pkf-navy/50 transition-colors hover:text-pkf-magenta"
         >
           <ExternalLink size={15} />
         </a>
       </header>
       {/* shown whole at its own shape: a picture at its natural size, or the full embed (Simone, 3 Dec: "make sure the
           thumbnail and the cards show properly and not cut off") */}
-      <div className="bg-[#f6fafc]">
+      <div className="bg-pkf-sky-wash">
         {thumb ? (
           <a href={item.url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden">
             <img
               src={thumb}
               alt={item.title ?? `${account} on ${platform ?? "social media"}`}
               loading="lazy"
-              className="block h-auto w-full transition-transform duration-300 group-hover:scale-[1.02]"
+              className="block h-auto w-full"
             />
           </a>
         ) : canEmbed(item) ? (
@@ -520,15 +516,15 @@ function SocialPreviewCard({ item }: { item: MediaItem }) {
       </div>
       {(item.title || item.note) && (
         <div className="px-4 pb-1 pt-3">
-          {item.title && <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">{item.title}</p>}
-          {item.note && <p className="line-clamp-2 text-xs leading-snug text-foreground/60">{item.note}</p>}
+          {item.title && <p className="line-clamp-2 text-[0.95rem] font-bold leading-snug text-pkf-navy">{item.title}</p>}
+          {item.note && <p className="line-clamp-2 text-sm leading-snug text-pkf-navy/75">{item.note}</p>}
         </div>
       )}
       <a
         href={item.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-auto flex items-center justify-between gap-2 px-4 py-3 text-sm font-bold text-[#0079A8] hover:underline"
+        className="mt-auto flex items-center justify-between gap-2 px-4 py-3 text-sm font-extrabold text-pkf-magenta hover:underline"
       >
         {platform ?? item.outlet}
         <ExternalLink size={14} className="shrink-0" />
@@ -551,32 +547,42 @@ function OutletWall({ outlets, columns }: { outlets: OutletRef[]; columns: strin
         return (
           <li
             key={name}
-            className="flex min-h-[132px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-border bg-white px-3 py-4 text-center"
+            className="flex min-h-[132px] flex-col items-center justify-center gap-2.5 rounded-[6px] bg-white px-3 py-4 text-center shadow-[0_0_0_1px_#dcecf5]"
           >
             {logo ? (
               <>
                 <img src={logo} alt={show} loading="lazy" className="h-14 w-auto max-w-[85%] object-contain" />
-                <span className="text-xs font-semibold leading-snug text-foreground/65">{name}</span>
+                <span className="text-xs font-semibold leading-snug text-pkf-navy/75">{name}</span>
               </>
             ) : network ? (
               // no logo yet: the name set in bold, with the network or town under it
               <>
-                <span className="text-base font-extrabold leading-tight text-foreground">{show}</span>
-                <span className="text-xs font-semibold leading-snug text-foreground/65">{network}</span>
+                <span className="text-base font-extrabold leading-tight text-pkf-navy">{show}</span>
+                <span className="text-xs font-semibold leading-snug text-pkf-navy/75">{network}</span>
               </>
             ) : name.length > 24 ? (
               // a description rather than a name ("Regional radio stations across the island")
               <>
-                <Radio size={26} className="text-foreground/60" aria-hidden="true" />
-                <span className="text-xs font-semibold leading-snug text-foreground/65">{name}</span>
+                <Radio size={26} className="text-pkf-navy/70" aria-hidden="true" />
+                <span className="text-xs font-semibold leading-snug text-pkf-navy/75">{name}</span>
               </>
             ) : (
-              <span className="text-base font-extrabold leading-tight text-foreground">{name}</span>
+              <span className="text-base font-extrabold leading-tight text-pkf-navy">{name}</span>
             )}
           </li>
         );
       })}
     </ul>
+  );
+}
+
+/** Section heading for the coverage blocks: a full-strength colour mark and the name, large and navy. */
+function CoverageHead({ children, colour }: { children: ReactNode; colour: string }) {
+  return (
+    <h3 className="mb-6 flex items-center gap-3 text-2xl font-extrabold tracking-[-0.02em] text-pkf-navy md:text-[2rem]">
+      <span className="h-[0.55em] w-[0.55em] shrink-0" style={{ background: colour, borderRadius: 2 }} aria-hidden="true" />
+      {children}
+    </h3>
   );
 }
 
@@ -608,17 +614,19 @@ function Section({
   items,
   CardComponent = MediaCard,
   columns = 3,
+  colour = "#00a3e0",
 }: {
   id?: string;
   eyebrow: string;
   items: MediaItem[];
   CardComponent?: typeof MediaCard;
   columns?: 2 | 3;
+  colour?: string;
 }) {
   if (items.length === 0) return null;
   return (
-    <div id={id} className="mb-12 scroll-mt-28">
-      <p className="eyebrow mb-5">{eyebrow}</p>
+    <div id={id} className="mb-16 scroll-mt-28">
+      <CoverageHead colour={colour}>{eyebrow}</CoverageHead>
       <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${columns === 3 ? "lg:grid-cols-3" : ""}`}>
         {items.map((item, i) => (
           <CardComponent key={`${item.url}-${i}`} item={item} />
@@ -703,15 +711,15 @@ function NewsCoverage({ items }: { items: MediaItem[] }) {
     <button
       type="button"
       onClick={() => openGroup(g.key)}
-      className={`mt-5 h-11 items-center justify-center rounded-full border-[1.5px] border-foreground/20 px-6 text-sm font-bold text-foreground transition-colors duration-200 hover:border-foreground/50 ${visibility}`}
+      className={`mt-5 h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-pkf-navy px-5 text-sm font-extrabold text-pkf-navy transition-colors duration-200 hover:bg-pkf-navy hover:text-white ${visibility}`}
     >
       {tx.seeAllStories.replace("{count}", String(g.items.length))}
     </button>
   );
 
   return (
-    <div id="articles" ref={sectionRef} className="mb-14 scroll-mt-28">
-      <p className="eyebrow mb-5">{t.navbar.mediaArticles}</p>
+    <div id="articles" ref={sectionRef} className="mb-16 scroll-mt-28">
+      <CoverageHead colour="#d81b60">{t.navbar.mediaArticles}</CoverageHead>
 
       {showTabs && (
         <div
@@ -728,16 +736,16 @@ function NewsCoverage({ items }: { items: MediaItem[] }) {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActive(tab.key)}
-                className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] px-4 py-2 text-sm font-bold transition-colors duration-200 ${
+                className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[4px] border-2 px-4 py-2 text-sm font-extrabold transition-colors duration-200 ${
                   isActive
-                    ? "border-foreground bg-foreground text-white"
-                    : "border-border bg-white text-foreground/75 hover:border-foreground/40 hover:text-foreground"
+                    ? "border-pkf-magenta bg-pkf-magenta text-white"
+                    : "border-pkf-navy/20 bg-white text-pkf-navy hover:border-pkf-navy"
                 }`}
               >
                 {tab.label}
                 <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                    isActive ? "bg-white/20 text-white" : "bg-foreground/5 text-foreground/55"
+                  className={`tabular rounded-[3px] px-1.5 py-0.5 text-xs font-extrabold ${
+                    isActive ? "bg-white text-pkf-magenta" : "bg-pkf-sky-wash text-pkf-navy"
                   }`}
                 >
                   {tab.n}
@@ -752,9 +760,9 @@ function NewsCoverage({ items }: { items: MediaItem[] }) {
         <div className="flex flex-col gap-12">
           {groups.map((g) => (
             <div key={g.key}>
-              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border pb-3">
-                <h3 className="font-display text-xl leading-snug text-foreground md:text-2xl">{g.label}</h3>
-                <span className="text-xs font-semibold text-foreground/50">{count(g.items.length)}</span>
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b-2 border-pkf-navy/15 pb-3">
+                <h4 className="text-xl font-extrabold leading-snug text-pkf-navy md:text-2xl">{g.label}</h4>
+                <span className="text-sm font-bold text-pkf-navy/75">{count(g.items.length)}</span>
               </div>
               {showTabs ? grid(g.items.slice(0, PREVIEW_COUNT), true) : grid(g.items)}
               {/* Phones: "See all" once there's more than the one card shown;
@@ -766,9 +774,9 @@ function NewsCoverage({ items }: { items: MediaItem[] }) {
         </div>
       ) : (
         <div>
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border pb-3">
-            <h3 className="font-display text-xl leading-snug text-foreground md:text-2xl">{selected.label}</h3>
-            <span className="text-xs font-semibold text-foreground/50">{count(selected.items.length)}</span>
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b-2 border-pkf-navy/15 pb-3">
+            <h4 className="text-xl font-extrabold leading-snug text-pkf-navy md:text-2xl">{selected.label}</h4>
+            <span className="text-sm font-bold text-pkf-navy/75">{count(selected.items.length)}</span>
           </div>
           {grid(selected.items)}
         </div>
@@ -777,14 +785,31 @@ function NewsCoverage({ items }: { items: MediaItem[] }) {
   );
 }
 
-function compactNumber(n: number, locale: string) {
-  return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(n);
+/** Three real clippings for the hero: Puerto Rico's own newsrooms first, each with a different picture. */
+const CLIPPING_PREFERENCE = [/metro/i, /wapa/i, /teleonce/i, /wipr/i, /notiuno/i];
+function pickClippings(items: MediaItem[]): MediaItem[] {
+  const withImage = items.filter((i) => !!i.imageUrl);
+  const out: MediaItem[] = [];
+  const seen = new Set<string>();
+  const take = (i?: MediaItem) => {
+    if (i && !seen.has(i.imageUrl!) && out.length < 3) {
+      out.push(i);
+      seen.add(i.imageUrl!);
+    }
+  };
+  for (const re of CLIPPING_PREFERENCE) take(withImage.find((i) => re.test(i.outlet)));
+  for (const i of withImage) take(i);
+  return out;
 }
 
+// /media, Dec 2026 redesign: a press room (hero with real clippings, the numbers, the networks' logos, a dated fact
+// sheet, logo kit and contacts) on top of the coverage the team keeps in the PKF_Media sheet, which is unchanged in
+// content and logic. Shown on both domains (shared build), so the copy stays brand-neutral.
 export default function MediaPage() {
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
   const tx = t.mediaPage;
-  const locale = lang;
+  const s = useStoryCopy();
+  useScrollTriggerRefresh();
 
   const { data: live } = useMediaCoverage();
   const {
@@ -798,176 +823,65 @@ export default function MediaPage() {
   } = live ?? staticMediaCoverage;
   const placementCount = digitalNews.length + videoAndPodcast.length + socialCoverage.length;
   const newsItems = useMemo(() => [...articles, ...digitalNews], [articles, digitalNews]);
+  const clippings = useMemo(() => pickClippings([...staticMediaCoverage.digitalNews, ...staticMediaCoverage.articles]), []);
 
   return (
-    <div className="min-h-screen bg-warm-cream">
-      <SEO
-        title="In the Press — Kindness Forward"
-        description="1,135,096 acts of kindness, every municipality, millions of impressions. See the coverage, then join the next wave."
-        path="/media"
-      />
-      <ScrollToTop />
-      <Navbar />
-      <main>
-        {/* Hero */}
-        <section className="relative overflow-hidden bg-cyan-900 text-warm-cream">
-          <div
-            className="section-padding relative mx-auto flex max-w-6xl flex-wrap items-end gap-12"
-            style={{ paddingTop: 160, paddingBottom: 80 }}
-          >
-            {/* Navbar is position:fixed (80px tall) and overlays this
-                section rather than pushing it down, so paddingTop here is
-                80px of navbar clearance + the requested 80px of actual
-                visible breathing room — a flat 80px would leave the
-                eyebrow line sitting almost right under the navbar. */}
-            <div className="flex flex-1 flex-col gap-4" style={{ flexBasis: "560px" }}>
-              <p className="text-xs font-bold tracking-[0.18em] text-warm-gold">
-                {tx.inThePress}
-              </p>
-              <h1 className="font-display text-3xl leading-[1.05] tracking-tight md:text-4xl lg:text-5xl">
-                {tx.aWorldRecordDoesn}
-              </h1>
-              <p className="max-w-xl text-sm leading-relaxed text-warm-cream/75 md:text-base">
-                {tx.inNovember2025The}
-              </p>
-              <div className="mt-1 flex flex-wrap gap-3">
-                <a
-                  href="/get-involved"
-                  className="inline-flex h-11 items-center justify-center rounded-full bg-warm-terracotta px-6 text-sm font-bold text-white transition-transform duration-200 hover:scale-105"
-                >
-                  {tx.joinTheMovement}
-                </a>
-                <a
-                  href="mailto:info@passkindnessforward.com?subject=Press%20inquiry"
-                  className="inline-flex h-11 items-center justify-center rounded-full border-[1.5px] border-warm-cream/40 px-6 text-sm font-bold text-warm-cream transition-colors duration-200 hover:border-warm-cream"
-                >
-                  {tx.pressInquiries}
-                </a>
-              </div>
-            </div>
-            {/* Same two-column stat layout as before, type sizes stepped
-                down ~20% per the requester's ask (one Tailwind size tier
-                smaller across the board). */}
-            <dl className="grid flex-1 grid-cols-2 gap-0 border-t border-warm-cream/20" style={{ flexBasis: "320px" }}>
-              <div className="flex flex-col gap-1.5 pe-4 pt-5">
-                <dd className="font-display text-lg leading-snug md:text-xl">
-                  <>
-                    {tx.recordedPrefix}{" "}
-                    <span className="text-2xl md:text-3xl">
-                      {new Intl.NumberFormat(locale).format(1135096)}
-                    </span>{" "}
-                    {tx.recordedSuffix}
-                  </>
-                </dd>
-              </div>
-              <div className="flex flex-col gap-1.5 border-l border-warm-cream/20 py-5 ps-4">
-                <dd className="font-display text-3xl leading-none text-warm-gold md:text-4xl">
-                  {compactNumber(mediaSummary.impressions, locale)}+
-                </dd>
-                <dt className="text-xs font-semibold leading-tight text-warm-cream/70">
-                  {tx.estimatedImpressions}
-                </dt>
-              </div>
-              <div className="flex flex-col gap-1.5 pe-4 pt-5">
-                <dd className="font-display text-3xl leading-none md:text-4xl">
-                  ${compactNumber(mediaSummary.earnedMediaValue, locale)}+
-                </dd>
-                <dt className="text-xs font-semibold leading-tight text-warm-cream/70">
-                  {tx.earnedMediaValue}
-                </dt>
-              </div>
-              <div className="flex flex-col gap-1.5 border-l border-warm-cream/20 py-5 ps-4">
-                <dd className="font-display text-3xl leading-none text-warm-gold md:text-4xl">
-                  {placementCount}+
-                </dd>
-                <dt className="text-xs font-semibold leading-tight text-warm-cream/70">
-                  {tx.mediaPlacements}
-                </dt>
-              </div>
-            </dl>
-          </div>
-          <div aria-hidden="true" className="flex h-1.5">
-            <span className="flex-1" style={{ background: "#00a3e0" }} />
-            <span className="flex-1 bg-warm-terracotta" />
-            <span className="flex-1 bg-warm-gold" />
-            <span className="flex-1" style={{ background: "#d81b60" }} />
-          </div>
-        </section>
+    <SmoothScroll>
+      <div className="min-h-screen bg-white">
+        <SEO title={`${s.media.kicker} | Kindness Forward`} description={s.media.seoDesc} path="/media" />
+        <ScrollToTop />
+        <Navbar />
+        <main>
+          <MediaHero clippings={clippings} />
+          <MediaNumbers placements={placementCount} impressions={mediaSummary.impressions} earned={mediaSummary.earnedMediaValue} />
+          <MediaLogos />
+          <PressKit />
 
-        <div className="section-padding mx-auto max-w-6xl py-14 md:py-16">
-          <Section
-            id="featured"
-            eyebrow={tx.featured}
-            items={featured}
-            CardComponent={RichEmbedCard}
-            columns={2}
-          />
-          {/* Articles and Digital Press together, grouped by event. */}
-          <NewsCoverage items={newsItems} />
-          <Section
-            id="videos"
-            eyebrow={tx.videoPodcast}
-            items={videoAndPodcast}
-            CardComponent={RichEmbedCard}
-            columns={2}
-          />
-          {socialCoverage.length > 0 && (
-            <div id="social" className="mb-12 scroll-mt-28">
-              <p className="eyebrow mb-5">{tx.socialMediaCoverage}</p>
-              {/* two columns at most: Instagram embeds are at least 326px wide and Facebook ones 340px, so three columns would clip them */}
-              <div className="columns-1 gap-4 lg:columns-2">
-                {socialCoverage.map((item, i) => (
-                  <SocialPreviewCard key={`${item.url}-${i}`} item={item} />
-                ))}
+          {/* the coverage itself, from the PKF_Media sheet */}
+          <section id="coverage" className="scroll-mt-20 bg-white py-20 md:py-28">
+            <div className="mx-auto max-w-[1320px] px-5 md:px-10 lg:px-14">
+              <h2 className="display-lg mb-14 max-w-[52rem] text-pkf-navy">
+                <span className="hl-light block text-[0.6em] leading-[1.15]">{s.media.coverageTitle1}</span>
+                <span className="hl-heavy block">
+                  <span className="tag-bar tag-bar--sky inline-block -rotate-1">{s.media.coverageTitle2}</span>
+                </span>
+              </h2>
+              <Section id="featured" eyebrow={tx.featured} items={featured} CardComponent={RichEmbedCard} columns={2} colour="#fdb813" />
+              {/* Articles and Digital Press together, grouped by event. */}
+              <NewsCoverage items={newsItems} />
+              <Section id="videos" eyebrow={tx.videoPodcast} items={videoAndPodcast} CardComponent={RichEmbedCard} columns={2} colour="#f37023" />
+              {socialCoverage.length > 0 && (
+                <div id="social" className="mb-16 scroll-mt-28">
+                  <CoverageHead colour="#39b54a">{tx.socialMediaCoverage}</CoverageHead>
+                  {/* two columns at most: Instagram embeds are at least 326px wide and Facebook ones 340px, so three columns would clip them */}
+                  <div className="columns-1 gap-5 lg:columns-2">
+                    {socialCoverage.map((item, i) => (
+                      <SocialPreviewCard key={`${item.url}-${i}`} item={item} />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="border-t-2 border-pkf-navy/10 bg-white py-16 md:py-24">
+            <div className="mx-auto flex max-w-[1320px] flex-col gap-14 px-5 md:px-10 lg:px-14">
+              <div id="broadcast" className="scroll-mt-28">
+                <CoverageHead colour="#00a3e0">{tx.broadcastRadio}</CoverageHead>
+                <OutletWall outlets={broadcastOutlets} columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" />
               </div>
+              <div id="outlets" className="scroll-mt-28">
+                <CoverageHead colour="#d81b60">{tx.otherOutletsReached}</CoverageHead>
+                <OutletWall outlets={otherOutletsReached} columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" />
+              </div>
+              <p className="max-w-2xl text-sm font-semibold leading-relaxed text-pkf-navy/80">{s.media.sampleNote}</p>
             </div>
-          )}
+          </section>
 
-          <div className="flex flex-col gap-10 border-t border-border pt-10">
-            <div id="broadcast" className="scroll-mt-28">
-              <p className="eyebrow mb-4">{tx.broadcastRadio}</p>
-              <OutletWall outlets={broadcastOutlets} columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" />
-            </div>
-            <div id="outlets" className="scroll-mt-28">
-              <p className="eyebrow mb-4">{tx.otherOutletsReached}</p>
-              <OutletWall outlets={otherOutletsReached} columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" />
-            </div>
-          </div>
-
-          <p className="mt-10 max-w-2xl text-xs leading-relaxed text-foreground/50">
-            {tx.thisIsASample}
-          </p>
-        </div>
-
-        {/* Closing CTA */}
-        <section className="bg-warm-sand py-16 md:py-20">
-          <div className="section-padding mx-auto flex max-w-4xl flex-col items-center gap-6 text-center">
-            <p className="eyebrow">{tx.theNextWave}</p>
-            <h2 className="font-display text-3xl leading-tight text-foreground md:text-4xl">
-              {tx.puertoRicoProvedIt}
-            </h2>
-            <p className="max-w-xl text-base leading-relaxed text-foreground/70">
-              {tx.joinGlobalKindnessSeason}
-            </p>
-            <div className="mt-2 flex flex-wrap justify-center gap-3">
-              <a
-                href="/get-involved"
-                className="inline-flex h-[52px] items-center justify-center rounded-full bg-warm-terracotta px-7 text-sm font-bold text-white transition-transform duration-200 hover:scale-105"
-              >
-                {tx.joinTheMovement}
-              </a>
-              <a
-                href="mailto:info@passkindnessforward.com?subject=Press%20inquiry"
-                className="inline-flex h-[52px] items-center justify-center rounded-full border-[1.5px] border-foreground/20 px-7 text-sm font-bold text-foreground transition-colors duration-200 hover:border-foreground/50"
-              >
-                {tx.pressInquiries}
-                <ExternalLink size={14} className="ms-1.5 shrink-0" />
-              </a>
-            </div>
-          </div>
-        </section>
-      </main>
-      <Footer />
-    </div>
+          <MediaClose />
+        </main>
+        <Footer />
+      </div>
+    </SmoothScroll>
   );
 }

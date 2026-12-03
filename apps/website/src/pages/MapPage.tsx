@@ -1,13 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup } from "react-simple-maps";
 import { geoCentroid } from "d3-geo";
-import { Loader2, LocateFixed, Minus, Plus, Search } from "lucide-react";
+import { Loader2, LocateFixed, Minus, Plus, Search, X } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
 import ScrollToTop from "@/components/ScrollToTop";
 import { supabasePublic } from "@shared/integrations/supabase/publicClient";
 import { useLanguage } from "@shared/contexts/LanguageContext";
+import { SmoothScroll } from "@/lib/motion";
+import { normalizeCountry } from "@/lib/countryNames";
+import { useStoryCopy } from "@/components/redesign/story/copy";
+import { FIELD } from "@/components/redesign/story/ui";
+import { GlobeField, MapHero, MissingCountry } from "@/components/redesign/story/map/MapParts";
 // Bundled locally instead of fetched from cdn.jsdelivr.net at runtime - that
 // CDN is blocked or unreliable on some networks, which made the map
 // silently fail to render any country shapes for anyone on such a network,
@@ -23,45 +28,19 @@ const LOCAL_ZOOM = 26;
 type CountRow = { country: string; acts: number; commitments: number };
 type Point = { country: string; coordinates: [number, number]; acts: number; commitments: number };
 
-const NAME_ALIASES: Record<string, string> = {
-  "united states of america": "united states",
-  "usa": "united states",
-  "russian federation": "russia",
-  "republic of korea": "south korea",
-  "korea, republic of": "south korea",
-  "dem. rep. korea": "north korea",
-  "united kingdom of great britain and northern ireland": "united kingdom",
-  "czech republic": "czechia",
-  "dominican rep.": "dominican republic",
-  "bosnia and herz.": "bosnia and herzegovina",
-  "central african rep.": "central african republic",
-  "dem. rep. congo": "democratic republic of the congo",
-  "eq. guinea": "equatorial guinea",
-  "s. sudan": "south sudan",
-  "solomon is.": "solomon islands",
-  "côte d'ivoire": "côte d'ivoire",
-  "cote d'ivoire": "côte d'ivoire",
-  "ivory coast": "côte d'ivoire",
-  "swaziland": "eswatini",
-  "cape verde": "cabo verde",
-  "burma": "myanmar",
-};
-
-const normalize = (name: string) => {
-  const key = name.trim().toLowerCase();
-  return NAME_ALIASES[key] ?? key;
-};
+const normalize = normalizeCountry;
 
 // Approximate degrees for a 100-mile radius (latitude degrees are ~69 miles).
 const milesToLatDeg = (miles: number) => miles / 69;
 
 const MapPage = () => {
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
+  const s = useStoryCopy();
+  const m = s.map;
   const [rows, setRows] = useState<CountRow[]>([]);
   const [loading, setLoading] = useState(true);
-  // 3 Dec 2026 (team): the summary under the map shows only the big number, the acts
-  // pledged worldwide, not the small logged-acts and commitments counts.
-  const [pledged, setPledged] = useState<number | null>(null);
+  // 3 Dec 2026 (team): the page shows the big live number, the acts pledged worldwide (in the globe field, from
+  // pledge_totals), never a logged-acts figure.
   const [centroids, setCentroids] = useState<Record<string, [number, number]>>({});
   const [allCountries, setAllCountries] = useState<{ name: string; coordinates: [number, number] }[]>([]);
   const [center, setCenter] = useState<[number, number]>([0, 20]);
@@ -76,13 +55,9 @@ const MapPage = () => {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [{ data }, { data: pledgeData }] = await Promise.all([
-        supabasePublic.rpc("kindness_map_counts"),
-        supabasePublic.from("pledge_totals").select("total_pledged_acts").maybeSingle(),
-      ]);
+      const { data } = await supabasePublic.rpc("kindness_map_counts");
       if (!cancelled) {
         setRows(((data as CountRow[]) ?? []).filter((r) => r.country));
-        setPledged(Number(pledgeData?.total_pledged_acts ?? 0));
         setLoading(false);
       }
     })();
@@ -156,191 +131,221 @@ const MapPage = () => {
   };
 
   const radiusDeg = milesToLatDeg(RADIUS_MILES);
+  const activeKeys = useMemo(() => new Set(rows.map((r) => normalize(r.country))), [rows]);
 
   return (
-    <div className="min-h-screen bg-background">
-      <SEO
-        title={`${t.mapPage.title} — Kindness Forward`}
-        description={t.mapPage.description}
-        path="/map"
-      />
-      <Navbar />
+    <SmoothScroll>
+      <div className="min-h-screen bg-white">
+        <SEO title={m.seoTitle} description={t.mapPage.description} path="/map" />
+        <Navbar />
 
-      <main className="pt-28 pb-20 section-padding">
-        <div className="max-w-6xl mx-auto">
-          <p className="eyebrow mb-3">{t.mapPage.eyebrow}</p>
-          <h1 className="headline-lg text-foreground mb-4">{t.mapPage.title}</h1>
-          <p className="body-lg text-muted-foreground max-w-2xl mb-8">{t.mapPage.description}</p>
+        <main>
+          <MapHero />
+          <GlobeField rows={rows} loading={loading} />
 
-          <div className="flex flex-col sm:flex-row gap-3 sm:items-center mb-6">
-            <div className="relative flex-1 max-w-md">
-              <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t.mapPage.searchPlaceholder}
-                aria-label={t.mapPage.searchPlaceholder}
-                className="w-full rounded-full border border-border bg-card ps-9 pe-4 py-3 text-sm text-foreground outline-none focus:border-primary"
-              />
-              {suggestions.length > 0 && (
-                <ul className="absolute z-20 mt-2 w-full rounded-2xl border border-border bg-card shadow-lg overflow-hidden">
-                  {suggestions.map((s) => (
-                    <li key={s.country}>
-                      <button
-                        onClick={() => goToCountry(s)}
-                        className="w-full text-left px-4 py-3 text-sm text-foreground hover:bg-muted transition-colors"
-                      >
-                        {s.country}
-                        <span className="text-muted-foreground"> · {s.acts + s.commitments}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            <button onClick={locate} className="btn-secondary !py-3 !px-5 !text-sm inline-flex items-center gap-2">
-              {locating ? <Loader2 size={16} className="animate-spin" /> : <LocateFixed size={16} />}
-              {t.mapPage.useMyLocation}
-            </button>
-          </div>
-
-          {locError && <p className="text-sm text-muted-foreground mb-4">{locError}</p>}
-
-          <div
-            className="relative rounded-2xl overflow-hidden border border-border"
-            style={{ background: "hsl(var(--warm-sand) / 0.3)" }}
-          >
-            <ComposableMap projection="geoMercator" projectionConfig={{ scale: 130 }} style={{ width: "100%", height: "auto" }}>
-              <ZoomableGroup
-                center={center}
-                zoom={zoom}
-                minZoom={MIN_ZOOM}
-                maxZoom={MAX_ZOOM}
-                onMoveEnd={({ coordinates, zoom: z }) => {
-                  setCenter(coordinates as [number, number]);
-                  setZoom(z);
-                }}
-              >
-                <Geographies geography={geoData}>
-                  {({ geographies }) => {
-                    if (Object.keys(centroids).length === 0 && geographies.length > 0) {
-                      const next: Record<string, [number, number]> = {};
-                      const named: { name: string; coordinates: [number, number] }[] = [];
-                      geographies.forEach((geo) => {
-                        const name = geo.properties?.name ?? geo.properties?.NAME;
-                        if (name) {
-                          const coords = geoCentroid(geo) as [number, number];
-                          next[normalize(String(name))] = coords;
-                          named.push({ name: String(name), coordinates: coords });
-                        }
-                      });
-                      setTimeout(() => {
-                        setCentroids(next);
-                        setAllCountries(named);
-                      }, 0);
-                    }
-                    return geographies.map((geo) => (
-                      <Geography
-                        key={geo.rsmKey}
-                        geography={geo}
-                        fill="hsl(15, 72%, 55%)"
-                        fillOpacity={0.12}
-                        stroke="hsl(15, 72%, 55%)"
-                        strokeWidth={0.4}
-                        strokeOpacity={0.35}
-                        style={{
-                          default: { outline: "none" },
-                          hover: { outline: "none", fillOpacity: 0.2 },
-                          pressed: { outline: "none" },
-                        }}
+          {/* the flat map: search, your location and zoom, and the fallback when the globe cannot run */}
+          <section id="explore" className="scroll-mt-20 bg-white pb-24 pt-20 md:pb-32 md:pt-28" aria-labelledby="explore-title">
+            <div className="mx-auto max-w-[1320px] px-5 md:px-10 lg:px-14">
+              <div className="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-end lg:gap-10">
+                <h2 id="explore-title" className="display-lg text-pkf-navy lg:col-span-6">
+                  <span className="hl-light block text-[0.62em] leading-[1.15]">{m.exploreTitle1}</span>
+                  <span className="hl-heavy mt-1 block">
+                    <span className="tag-bar tag-bar--sky inline-block -rotate-1 whitespace-nowrap">{m.exploreTitle2}</span>
+                  </span>
+                </h2>
+                <div className="lg:col-span-6">
+                  <p className="max-w-[46ch] text-[1.05rem] font-medium leading-[1.65] text-pkf-navy">{m.exploreBody}</p>
+                  <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div className="relative flex-1 sm:max-w-md">
+                      <Search size={18} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-pkf-navy" aria-hidden="true" />
+                      <input
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder={t.mapPage.searchPlaceholder}
+                        aria-label={t.mapPage.searchPlaceholder}
+                        className="h-[52px] w-full rounded-[4px] border-2 border-pkf-navy/20 bg-white pe-4 ps-11 text-base font-semibold text-pkf-navy outline-none transition-colors placeholder:font-medium placeholder:text-pkf-navy/60 focus:border-pkf-sky"
                       />
-                    ));
-                  }}
-                </Geographies>
-
-                {userLoc && (
-                  <>
-                    <Marker coordinates={userLoc}>
-                      <circle r={3 / zoom} fill="hsl(var(--primary))" />
-                    </Marker>
-                    <Marker coordinates={userLoc}>
-                      <ellipse
-                        rx={radiusDeg * 2.2}
-                        ry={radiusDeg * 2.2}
-                        fill="hsl(var(--primary))"
-                        fillOpacity={0.08}
-                        stroke="hsl(var(--primary))"
-                        strokeOpacity={0.4}
-                        strokeWidth={0.6 / zoom}
-                      />
-                    </Marker>
-                  </>
-                )}
-
-                {points.map((p) => {
-                  const total = p.acts + p.commitments;
-                  const r = Math.min(10, 3 + Math.log2(total + 1)) / zoom;
-                  return (
-                    <Marker
-                      key={p.country}
-                      coordinates={p.coordinates}
-                      onClick={() => setActive(p)}
-                      style={{ default: { cursor: "pointer" } }}
-                    >
-                      <circle r={r} fill="hsl(15, 72%, 55%)" fillOpacity={0.75} />
-                      <circle r={r} fill="none" stroke="hsl(15, 72%, 55%)" strokeWidth={0.6 / zoom}>
-                        <animate attributeName="r" from={r} to={r * 3} dur="2.4s" repeatCount="indefinite" />
-                        <animate attributeName="stroke-opacity" from="0.5" to="0" dur="2.4s" repeatCount="indefinite" />
-                      </circle>
-                    </Marker>
-                  );
-                })}
-              </ZoomableGroup>
-            </ComposableMap>
-
-            <div className="absolute top-4 end-4 flex flex-col gap-2">
-              <button
-                onClick={() => setZoom((z) => Math.min(MAX_ZOOM, z * 1.6))}
-                aria-label={t.mapPage.zoomIn}
-                className="w-10 h-10 rounded-full bg-card border border-border text-foreground flex items-center justify-center shadow-sm hover:bg-muted"
-              >
-                <Plus size={18} />
-              </button>
-              <button
-                onClick={() => setZoom((z) => Math.max(MIN_ZOOM, z / 1.6))}
-                aria-label={t.mapPage.zoomOut}
-                className="w-10 h-10 rounded-full bg-card border border-border text-foreground flex items-center justify-center shadow-sm hover:bg-muted"
-              >
-                <Minus size={18} />
-              </button>
-            </div>
-
-            {active && (
-              <div className="absolute bottom-4 start-4 rounded-2xl bg-card border border-border shadow-lg px-5 py-4">
-                <p className="font-semibold text-foreground">{active.country}</p>
-                <p className="text-sm text-muted-foreground">
-                  {active.acts} {t.mapPage.acts} · {active.commitments} {t.mapPage.commitments}
-                </p>
+                      {suggestions.length > 0 && (
+                        <ul className="absolute z-20 mt-2 w-full overflow-hidden rounded-[4px] bg-white shadow-[0_0_0_1px_#dcecf5,0_24px_40px_-22px_rgba(14,35,75,0.55)]">
+                          {suggestions.map((sg) => (
+                            <li key={sg.country}>
+                              <button
+                                onClick={() => goToCountry(sg)}
+                                className="flex w-full items-center gap-3 px-4 py-3 text-start text-[0.95rem] font-semibold text-pkf-navy transition-colors hover:bg-pkf-sky-wash"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="h-2.5 w-2.5 shrink-0"
+                                  style={{ background: activeKeys.has(normalize(sg.country)) ? FIELD.gold : "#dcecf5", borderRadius: 1 }}
+                                />
+                                {sg.country}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                    <button onClick={locate} className="btn-pkf-line !py-3.5 text-[0.95rem]">
+                      {locating ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <LocateFixed size={18} aria-hidden="true" />}
+                      {t.mapPage.useMyLocation}
+                    </button>
+                  </div>
+                  {locError && <p className="mt-3 text-sm font-semibold text-pkf-navy/80">{locError}</p>}
+                </div>
               </div>
-            )}
-          </div>
 
-          <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm text-muted-foreground">
-            <span>
-              <strong className="text-foreground font-semibold">
-                {loading || pledged === null ? "…" : pledged.toLocaleString(lang === "es" ? "es-PR" : "en-US")}
-              </strong>{" "}
-              {t.mapPage.actsPledgedWorldwide}
-            </span>
-            <span>{t.mapPage.radiusNote}</span>
-          </div>
-        </div>
-      </main>
+              <div
+                className="relative mt-10 overflow-hidden md:mt-12"
+                style={{ background: FIELD.skyWash, borderRadius: 6, boxShadow: "0 0 0 1px #cfe9f5" }}
+              >
+                <ComposableMap projection="geoMercator" projectionConfig={{ scale: 130 }} style={{ width: "100%", height: "auto" }}>
+                  <ZoomableGroup
+                    center={center}
+                    zoom={zoom}
+                    minZoom={MIN_ZOOM}
+                    maxZoom={MAX_ZOOM}
+                    onMoveEnd={({ coordinates, zoom: z }) => {
+                      setCenter(coordinates as [number, number]);
+                      setZoom(z);
+                    }}
+                  >
+                    <Geographies geography={geoData}>
+                      {({ geographies }) => {
+                        if (Object.keys(centroids).length === 0 && geographies.length > 0) {
+                          const next: Record<string, [number, number]> = {};
+                          const named: { name: string; coordinates: [number, number] }[] = [];
+                          geographies.forEach((geo) => {
+                            const name = geo.properties?.name ?? geo.properties?.NAME;
+                            if (name) {
+                              const coords = geoCentroid(geo) as [number, number];
+                              next[normalize(String(name))] = coords;
+                              named.push({ name: String(name), coordinates: coords });
+                            }
+                          });
+                          setTimeout(() => {
+                            setCentroids(next);
+                            setAllCountries(named);
+                          }, 0);
+                        }
+                        return geographies.map((geo) => {
+                          const key = normalize(String(geo.properties?.name ?? geo.properties?.NAME ?? ""));
+                          const fill = key === "puerto rico" ? FIELD.magenta : activeKeys.has(key) ? FIELD.gold : "#ffffff";
+                          return (
+                            <Geography
+                              key={geo.rsmKey}
+                              geography={geo}
+                              fill={fill}
+                              stroke="#9ad9f2"
+                              strokeWidth={0.5}
+                              style={{
+                                default: { outline: "none" },
+                                hover: { outline: "none", opacity: 0.82 },
+                                pressed: { outline: "none" },
+                              }}
+                            />
+                          );
+                        });
+                      }}
+                    </Geographies>
 
-      <Footer />
-      <ScrollToTop />
-    </div>
+                    {userLoc && (
+                      <>
+                        <Marker coordinates={userLoc}>
+                          <ellipse
+                            rx={radiusDeg * 2.2}
+                            ry={radiusDeg * 2.2}
+                            fill={FIELD.sky}
+                            fillOpacity={0.14}
+                            stroke={FIELD.sky}
+                            strokeWidth={1 / zoom}
+                          />
+                        </Marker>
+                        <Marker coordinates={userLoc}>
+                          <circle r={4 / zoom} fill={FIELD.sky} stroke="#fff" strokeWidth={1.2 / zoom} />
+                        </Marker>
+                      </>
+                    )}
+
+                    {points.map((p) => {
+                      const total = p.acts + p.commitments;
+                      const r = Math.min(10, 3 + Math.log2(total + 1)) / zoom;
+                      return (
+                        <Marker
+                          key={p.country}
+                          coordinates={p.coordinates}
+                          onClick={() => setActive(p)}
+                          style={{ default: { cursor: "pointer" } }}
+                        >
+                          <circle r={r} fill={FIELD.magenta} stroke="#fff" strokeWidth={1 / zoom} />
+                          <circle r={r} fill="none" stroke={FIELD.magenta} strokeWidth={0.8 / zoom}>
+                            <animate attributeName="r" from={r} to={r * 3} dur="2.4s" repeatCount="indefinite" />
+                            <animate attributeName="stroke-opacity" from="0.6" to="0" dur="2.4s" repeatCount="indefinite" />
+                          </circle>
+                        </Marker>
+                      );
+                    })}
+                  </ZoomableGroup>
+                </ComposableMap>
+
+                <div className="absolute end-3 top-3 flex flex-col gap-2 md:end-4 md:top-4">
+                  <button
+                    onClick={() => setZoom((z) => Math.min(MAX_ZOOM, z * 1.6))}
+                    aria-label={t.mapPage.zoomIn}
+                    className="flex h-11 w-11 items-center justify-center rounded-[4px] bg-pkf-navy text-white transition-transform hover:-translate-y-0.5"
+                  >
+                    <Plus size={20} aria-hidden="true" />
+                  </button>
+                  <button
+                    onClick={() => setZoom((z) => Math.max(MIN_ZOOM, z / 1.6))}
+                    aria-label={t.mapPage.zoomOut}
+                    className="flex h-11 w-11 items-center justify-center rounded-[4px] bg-white text-pkf-navy shadow-[inset_0_0_0_2px_#0e234b] transition-transform hover:translate-y-0.5"
+                  >
+                    <Minus size={20} aria-hidden="true" />
+                  </button>
+                </div>
+
+                {active && (
+                  <div className="absolute bottom-3 start-3 max-w-[calc(100%-1.5rem)] overflow-hidden bg-white shadow-[0_0_0_1px_#dcecf5,0_24px_40px_-24px_rgba(14,35,75,0.6)] md:bottom-4 md:start-4" style={{ borderRadius: 4 }} aria-live="polite">
+                    <span className="block h-1.5 w-full" style={{ background: FIELD.magenta }} aria-hidden="true" />
+                    <div className="flex items-start gap-4 px-5 py-4">
+                      <div>
+                        <p className="text-lg font-extrabold text-pkf-navy">{active.country}</p>
+                        <p className="mt-0.5 text-sm font-semibold text-pkf-navy/80">
+                          {active.acts + active.commitments > 0
+                            ? `${active.commitments} ${m.pledges} · ${active.acts} ${m.sharedActs}`
+                            : m.noActivity}
+                        </p>
+                      </div>
+                      <button onClick={() => setActive(null)} aria-label={m.close} className="-me-1 -mt-0.5 rounded-[3px] p-1 text-pkf-navy hover:bg-pkf-sky-wash">
+                        <X size={18} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-sm font-semibold text-pkf-navy/80">
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: FIELD.magenta }} />
+                  {m.dotsNote}
+                </span>
+                {userLoc && (
+                  <span className="inline-flex items-center gap-2">
+                    <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: FIELD.sky }} />
+                    {t.mapPage.radiusNote}
+                  </span>
+                )}
+              </div>
+
+              <MissingCountry />
+            </div>
+          </section>
+        </main>
+
+        <Footer />
+        <ScrollToTop />
+      </div>
+    </SmoothScroll>
   );
 };
 

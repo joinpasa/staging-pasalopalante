@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@shared/integrations/supabase/client";
 import { useLanguage } from "@shared/contexts/LanguageContext";
+import { CountUp } from "@/components/home/motion";
 
 interface Props {
   className?: string;
@@ -16,19 +17,11 @@ interface BigPledge {
 const BIG_PLEDGE_MIN = 250_000;
 const BIG_PLEDGES_SHOWN = 4;
 
-function formatNumber(n: number, locale: string) {
-  try {
-    return new Intl.NumberFormat(locale).format(n);
-  } catch {
-    return n.toLocaleString();
-  }
-}
-
 function compactNumber(n: number, locale: string) {
   try {
     return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(n);
   } catch {
-    return formatNumber(n, locale);
+    return n.toLocaleString();
   }
 }
 
@@ -44,6 +37,8 @@ function shortName(name: string) {
  * the acts pledged, the 1 billion goal, and the organizations that pledged big. Big
  * pledges are read live from published organization commitments, so new ones show up
  * on their own. Individuals are never named here.
+ *
+ * Dec 2026 redesign: light, navy numbers that count up when they come into view, square-ish chips.
  */
 export default function PledgeCounter({ className = "", refreshKey = 0 }: Props) {
   const { lang, t } = useLanguage();
@@ -77,36 +72,34 @@ export default function PledgeCounter({ className = "", refreshKey = 0 }: Props)
 
   return (
     <div className={className}>
-      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-center pledge-counter-stats">
+      <div className="pledge-counter-stats flex flex-wrap items-end gap-x-8 gap-y-4">
         <div>
-          <div className="font-display text-2xl sm:text-3xl md:text-4xl text-primary whitespace-nowrap">
-            {acts === null ? "—" : formatNumber(acts, locale)}
+          <div className="whitespace-nowrap text-3xl font-extrabold leading-none tracking-tight text-pkf-navy sm:text-4xl">
+            <CountUp value={acts} locale={locale} placeholder="—" />
           </div>
-          <div className="text-xs uppercase tracking-wider text-muted-foreground mt-1">{t.commit.statActs}</div>
+          <div className="mt-1.5 text-sm font-semibold text-pkf-navy">{t.commit.statActs}</div>
         </div>
-        <div className="hidden sm:block h-10 w-px bg-border" />
+        <div className="hidden h-12 w-px bg-pkf-hair sm:block" />
         <div>
-          <div className="font-display text-2xl sm:text-3xl md:text-4xl text-primary whitespace-nowrap">{t.commit.statGoalValue}</div>
-          <div className="text-xs uppercase tracking-wider text-muted-foreground mt-1">{t.commit.statGoal}</div>
+          <div className="whitespace-nowrap text-3xl font-extrabold leading-none tracking-tight text-pkf-magenta sm:text-4xl">{t.commit.statGoalValue}</div>
+          <div className="mt-1.5 text-sm font-semibold text-pkf-navy">{t.commit.statGoal}</div>
         </div>
       </div>
       {big.length > 0 && (
         <div className="mt-5 text-start">
-          <div className="text-sm font-semibold text-muted-foreground mb-2">{t.commit.bigPledges}</div>
+          <div className="mb-2 text-sm font-bold text-pkf-navy">{t.commit.bigPledges}</div>
           <ul className="flex flex-wrap gap-2">
             {big.map((p) => (
               <li
                 key={p.name}
-                className="pledge-chip inline-flex items-center gap-1.5 rounded-full border border-border text-foreground px-3 py-1 text-sm"
+                className="pledge-chip inline-flex items-center gap-1.5 rounded-[4px] bg-pkf-sky-wash px-3 py-1.5 text-sm text-pkf-navy"
               >
                 <span className="font-semibold">{p.name}</span>
-                <span className="text-primary font-bold">{compactNumber(p.count, locale)}</span>
+                <span className="font-extrabold text-pkf-magenta">{compactNumber(p.count, locale)}</span>
               </li>
             ))}
             {bigTotal > big.length && (
-              <li className="inline-flex items-center px-1 py-1 text-sm text-muted-foreground">
-                {t.commit.bigPledgesMore}
-              </li>
+              <li className="inline-flex items-center px-1 py-1 text-sm font-medium text-pkf-navy">{t.commit.bigPledgesMore}</li>
             )}
           </ul>
         </div>

@@ -14,32 +14,60 @@ const PinterestIcon = ({ size = 18 }: { size?: number }) => (
   </svg>
 );
 
+const SOCIALS = [
+  { icon: Instagram, href: "https://www.instagram.com/passkindnessforward/", label: "Instagram" },
+  { icon: Facebook, href: "https://www.facebook.com/passkindnessforward", label: "Facebook" },
+  { icon: TikTokIcon, href: "https://www.tiktok.com/@kindnessforward", label: "TikTok" },
+  { icon: Youtube, href: "https://youtube.com/@passkindnessforward", label: "YouTube" },
+  { icon: Linkedin, href: "https://www.linkedin.com/company/kindness-forward", label: "LinkedIn" },
+  { icon: PinterestIcon, href: "https://www.pinterest.com/kindnessforward", label: "Pinterest" },
+  { icon: Twitter, href: "https://x.com/kindnessfwd", label: "X (Twitter)" },
+];
+
+/**
+ * Site footer, light (Dec 2026 redesign): pale sky background, the four-colour brand strip, the official logos,
+ * navy type. Same links as before (join, explore, contact, socials and the legal row).
+ */
 const Footer = () => {
   const { t, lang } = useLanguage();
   const { openShareModal } = useUI();
 
+  const linkClass = "text-[0.94rem] font-medium text-pkf-navy transition-colors hover:text-pkf-magenta";
+  const headClass = "mb-4 text-sm font-extrabold text-pkf-navy";
+
   return (
-    <footer className="section-padding py-16 bg-cyan-900">
-      <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
-          <div className="md:col-span-1">
+    <footer className="bg-pkf-sky-wash">
+      <span className="brand-strip" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
+      </span>
+      <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-14 md:px-10 md:pt-16 lg:px-14">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-12">
+          <div className="col-span-2 md:col-span-5">
             <a
               href="#"
-              onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-              className="flex items-center gap-2 mb-3"
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="inline-flex items-center gap-3"
+              aria-label="Back to top"
             >
-              <img src="/logo-PPL.png" alt="Pásalo Pa'lante" className="h-10 brightness-0 invert cursor-pointer" loading="lazy" />
-              <span className="text-lg font-extralight text-warm-cream/30" aria-hidden="true">×</span>
               <img
-                src="/logo-PKF-horizontal-dark.webp"
-                alt="Pass Kindness Forward"
-                width={452}
-                height={132}
-                className="h-10 w-auto object-contain cursor-pointer"
+                src="/logo-PKF-horizontal-color.png"
+                srcSet="/logo-PKF-horizontal-color.png 1x, /logo-PKF-horizontal-color@2x.png 2x"
+                alt="Kindness Forward"
+                width={274}
+                height={80}
+                className="h-11 w-auto"
                 loading="lazy"
               />
+              <span className="h-8 w-px bg-pkf-navy/20" aria-hidden="true" />
+              <img src="/logo-PPL.png" alt="Pásalo Pa'lante" width={940} height={474} className="h-8 w-auto" loading="lazy" />
             </a>
-            <p className="text-warm-cream/50 text-sm leading-relaxed">
+            <p className="mt-5 max-w-md text-[0.95rem] leading-relaxed text-pkf-navy">
               {t.footer.brand}{" "}
               <span className="whitespace-nowrap">
                 {t.footer.poweredBy}{" "}
@@ -47,94 +75,82 @@ const Footer = () => {
                   href="https://teamopr.org/pasalo-palante/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-warm-cream/80 hover:text-warm-cream underline-offset-2 hover:underline transition-colors"
+                  className="font-bold underline-offset-2 hover:underline"
                 >
                   {t.footer.teAmoPR}
                 </a>
                 .
               </span>
             </p>
-            <p className="text-warm-cream/50 text-sm leading-relaxed mt-3">
-              {t.footer.passKindnessForward}
-            </p>
-            <p className="text-warm-cream/40 text-xs leading-relaxed mt-3">
-              Pásalo Pa'lante is a sister initiative of Te Amo PR, a U.S.
-              501(c)(3) nonprofit. EIN 66-0975633 · 550 Av. de la Constitución
-              #905, San Juan, PR.
-            </p>
-            <p className="text-warm-cream/40 text-xs leading-relaxed mt-1">
-              {lang === "es"
-                ? "Pass Kindness Forward es una iniciativa de Te Amo PR."
-                : "Pass Kindness Forward is an initiative of Te Amo PR."}
+            <p className="mt-3 max-w-md text-[0.95rem] leading-relaxed text-pkf-navy">{t.footer.passKindnessForward}</p>
+            <p className="mt-4 max-w-md text-xs leading-relaxed text-[#4a5a78]">
+              Pásalo Pa'lante is a sister initiative of Te Amo PR, a U.S. 501(c)(3) nonprofit. EIN 66-0975633 · 550 Av. de la Constitución #905, San Juan, PR.{" "}
+              {lang === "es" ? "Pass Kindness Forward es una iniciativa de Te Amo PR." : "Pass Kindness Forward is an initiative of Te Amo PR."}
             </p>
           </div>
 
-          <div>
-            <h4 className="text-sm font-bold tracking-widest uppercase text-warm-cream/40 mb-4">{t.footer.joinHeader}</h4>
-            <ul className="space-y-2">
-              <li><a href="/get-involved" className="text-warm-cream/70 hover:text-warm-cream transition-colors text-sm">{t.footer.getInvolved}</a></li>
-              <li><a href="/commit" className="text-warm-cream/70 hover:text-warm-cream transition-colors text-sm">Pledge</a></li>
+          <div className="md:col-span-2">
+            <h4 className={headClass}>{t.footer.joinHeader}</h4>
+            <ul className="space-y-2.5">
+              <li><a href="/get-involved" className={linkClass}>{t.footer.getInvolved}</a></li>
+              <li><a href="/commit" className={linkClass}>Pledge</a></li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => openShareModal()}
-                  className="text-warm-cream/70 hover:text-warm-cream transition-colors text-sm"
-                >
+                <button type="button" onClick={() => openShareModal()} className={`${linkClass} text-start`}>
                   {t.footer.shareAct}
                 </button>
               </li>
-              <li><a href="/donate" className="text-warm-cream/70 hover:text-warm-cream transition-colors text-sm">{t.footer.donateNow}</a></li>
+              <li><a href="/donate" className={linkClass}>{t.footer.donateNow}</a></li>
             </ul>
           </div>
 
-          <div>
-            <h4 className="text-sm font-bold tracking-widest uppercase text-warm-cream/40 mb-4">{t.footer.learnHeader}</h4>
-            <ul className="space-y-2">
-              <li><a href="/#story" className="text-warm-cream/70 hover:text-warm-cream transition-colors text-sm">{t.footer.ourStory}</a></li>
-              <li><a href="/programs" className="text-warm-cream/70 hover:text-warm-cream transition-colors text-sm">{t.footer.howItWorks}</a></li>
-              <li><a href="/about" className="text-warm-cream/70 hover:text-warm-cream transition-colors text-sm">About</a></li>
-              <li><a href="/partners" className="text-warm-cream/70 hover:text-warm-cream transition-colors text-sm">{t.navbar.partners}</a></li>
-              <li><a href="/ideas" className="text-warm-cream/70 hover:text-warm-cream transition-colors text-sm">{t.footer.ideas}</a></li>
-              <li><a href="/wall" className="text-warm-cream/70 hover:text-warm-cream transition-colors text-sm">{t.footer.wallOfKindness}</a></li>
+          <div className="md:col-span-2">
+            <h4 className={headClass}>{t.footer.learnHeader}</h4>
+            <ul className="space-y-2.5">
+              <li><a href="/#story" className={linkClass}>{t.footer.ourStory}</a></li>
+              <li><a href="/programs" className={linkClass}>{t.footer.howItWorks}</a></li>
+              <li><a href="/about" className={linkClass}>About</a></li>
+              <li><a href="/partners" className={linkClass}>{t.navbar.partners}</a></li>
+              <li><a href="/ideas" className={linkClass}>{t.footer.ideas}</a></li>
+              <li><a href="/wall" className={linkClass}>{t.footer.wallOfKindness}</a></li>
             </ul>
           </div>
 
-          <div>
-            <h4 className="text-sm font-bold tracking-widest uppercase text-warm-cream/40 mb-4">{t.footer.connectHeader}</h4>
-            <ul className="space-y-2 text-sm text-warm-cream/70">
-              <li><a href="mailto:info@passkindnessforward.com" className="hover:text-warm-cream transition-colors">info@passkindnessforward.com</a></li>
-              <li>(787) 705-0778</li>
+          <div className="col-span-2 md:col-span-3">
+            <h4 className={headClass}>{t.footer.connectHeader}</h4>
+            <ul className="space-y-2.5">
+              <li><a href="mailto:info@passkindnessforward.com" className={linkClass}>info@passkindnessforward.com</a></li>
+              <li className="text-[0.94rem] font-medium text-pkf-navy">(787) 705-0778</li>
             </ul>
-            <div className="flex items-center gap-3 mt-4">
-              {[
-                { icon: Facebook, href: "https://www.facebook.com/passkindnessforward", label: "Facebook" },
-                { icon: Instagram, href: "https://www.instagram.com/passkindnessforward/", label: "Instagram" },
-                { icon: Linkedin, href: "https://www.linkedin.com/company/kindness-forward", label: "LinkedIn" },
-                { icon: Youtube, href: "https://youtube.com/@passkindnessforward", label: "YouTube" },
-                { icon: TikTokIcon, href: "https://www.tiktok.com/@kindnessforward", label: "TikTok" },
-                { icon: PinterestIcon, href: "https://www.pinterest.com/kindnessforward", label: "Pinterest" },
-                { icon: Twitter, href: "https://x.com/kindnessfwd", label: "X (Twitter)" },
-              ].map(({ icon: Icon, href, label }) => (
-                <a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={`Kindness Forward on ${label} (opens in a new tab)`} className="text-warm-cream/70 hover:text-warm-cream transition-all duration-300 hover:scale-110">
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              {SOCIALS.map(({ icon: Icon, href, label }) => (
+                <a
+                  key={href}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Kindness Forward on ${label} (opens in a new tab)`}
+                  className="grid h-10 w-10 place-items-center rounded-[4px] bg-white text-pkf-navy shadow-[0_0_0_1px_#dcecf5] transition-[transform,color] duration-300 hover:-translate-y-0.5 hover:text-pkf-magenta"
+                >
                   <Icon size={18} />
                 </a>
               ))}
             </div>
+            <p className="mt-4 text-sm font-extrabold text-pkf-navy">#PassKindnessForward</p>
           </div>
         </div>
 
-        <div className="border-t border-warm-cream/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-warm-cream/30 text-xs">{t.footer.copyright}</p>
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
-            <a href="/terms" className="text-warm-cream/40 text-xs hover:text-warm-cream/70 transition-colors">{t.footer.termsOfService}</a>
-            <span className="text-warm-cream/20 text-xs">·</span>
-            <a href="/privacy" className="text-warm-cream/40 text-xs hover:text-warm-cream/70 transition-colors">{t.footer.privacyPolicy}</a>
-            <span className="text-warm-cream/20 text-xs">·</span>
-            <a href="/community-guidelines" className="text-warm-cream/40 text-xs hover:text-warm-cream/70 transition-colors">{t.footer.communityGuidelines}</a>
-            <span className="text-warm-cream/20 text-xs">·</span>
-            <a href="/contact" className="text-warm-cream/40 text-xs hover:text-warm-cream/70 transition-colors">{t.footer.contact}</a>
-            <span className="text-warm-cream/20 text-xs">·</span>
-            <a href="https://weandgoliath.com/" target="_blank" rel="noopener noreferrer" className="text-warm-cream/30 text-xs hover:text-warm-cream/50 transition-colors">{t.footer.madeBy}</a>
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-pkf-navy/10 pt-7 md:flex-row">
+          <p className="text-xs font-medium text-[#4a5a78]">{t.footer.copyright}</p>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs font-medium text-[#4a5a78]">
+            <a href="/terms" className="hover:text-pkf-navy">{t.footer.termsOfService}</a>
+            <span aria-hidden="true">·</span>
+            <a href="/privacy" className="hover:text-pkf-navy">{t.footer.privacyPolicy}</a>
+            <span aria-hidden="true">·</span>
+            <a href="/community-guidelines" className="hover:text-pkf-navy">{t.footer.communityGuidelines}</a>
+            <span aria-hidden="true">·</span>
+            <a href="/contact" className="hover:text-pkf-navy">{t.footer.contact}</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://weandgoliath.com/" target="_blank" rel="noopener noreferrer" className="hover:text-pkf-navy">{t.footer.madeBy}</a>
           </div>
         </div>
       </div>

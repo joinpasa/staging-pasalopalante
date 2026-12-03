@@ -25,8 +25,8 @@ const SIZER_PREFIX = "[iFrameSizer]";
 const NAVBAR_HEIGHT = 80;
 
 const BRAND_GRADIENT = "linear-gradient(90deg, #f37023 0%, #fdb813 34%, #00a3e0 68%, #d81b60 100%)";
-const TRAY_GRADIENT = "linear-gradient(180deg, #fff5ec 0%, #f4f8fc 45%, #eef4fa 100%)";
-const SHEET = "rounded-[20px] bg-white shadow-[0_2px_14px_rgba(14,35,75,0.10)]";
+const TRAY = "#ffffff";
+const SHEET = "rounded-[6px] bg-white shadow-[0_0_0_1px_#dcecf5]";
 
 export type GHLFormAudience = "nonprofits" | "schools" | "companies" | "municipalities" | "partners" | "ambassadors";
 
@@ -206,24 +206,13 @@ export default function GHLFormEmbed({ formId, title, audience }: GHLFormEmbedPr
 
   return (
     <div className="relative">
-      {/* soft brand glow behind the card */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-3 -inset-y-6 md:-inset-x-8 md:-inset-y-10 blur-2xl"
-        style={{
-          background:
-            "radial-gradient(42% 38% at 12% 8%, rgba(243,112,35,0.20), transparent 70%)," +
-            "radial-gradient(40% 40% at 92% 30%, rgba(0,163,224,0.18), transparent 70%)," +
-            "radial-gradient(45% 35% at 55% 100%, rgba(216,27,96,0.12), transparent 70%)",
-        }}
-      />
 
-      {/* A soft tinted tray; HighLevel draws the form as a white sheet on it,
-          and the thank-you card uses the same sheet look. */}
+      {/* A white sheet with the four-colour brand strip on top; HighLevel draws
+          the form inside it, and the thank-you card uses the same sheet look. */}
       <div
         ref={cardRef}
-        className="relative scroll-mt-24 md:scroll-mt-28 overflow-hidden rounded-[28px] ring-1 ring-[#0e234b]/[0.07] shadow-[0_28px_70px_-30px_rgba(14,35,75,0.40)]"
-        style={{ background: TRAY_GRADIENT }}
+        className="relative scroll-mt-24 md:scroll-mt-28 overflow-hidden rounded-[6px] shadow-[0_40px_80px_-40px_rgba(14,35,75,0.55)]"
+        style={{ background: TRAY }}
       >
         <div aria-hidden="true" className="h-1.5 w-full" style={{ background: BRAND_GRADIENT }} />
 
@@ -274,10 +263,10 @@ function LoadingState({ label }: { label: string }) {
       {[0.42, 0.3, 0.36].map((w, i) => (
         <div key={i} className="space-y-2.5">
           <div className="h-3 rounded-full bg-warm-sand motion-safe:animate-pulse" style={{ width: `${w * 100}%` }} />
-          <div className="h-12 w-full rounded-xl bg-warm-sand motion-safe:animate-pulse" />
+          <div className="h-12 w-full rounded-[4px] bg-warm-sand motion-safe:animate-pulse" />
         </div>
       ))}
-      <div className="mt-1 h-12 w-40 rounded-full bg-[#f37023]/15 motion-safe:animate-pulse" />
+      <div className="mt-1 h-12 w-40 rounded-[4px] bg-[#f37023]/15 motion-safe:animate-pulse" />
     </div>
   );
 }
@@ -368,13 +357,13 @@ function ThankYou({ copy, nextHeading, pledgeCta, shareCta, copied, headingRef }
       </h2>
       <p className="mt-4 text-base leading-relaxed text-foreground/75 md:text-lg">{copy.body}</p>
 
-      <div className="mt-7 rounded-2xl bg-warm-sand p-5 md:p-6">
+      <div className="mt-7 rounded-[6px] bg-warm-sand p-5 md:p-6">
         <p className="text-sm font-semibold text-foreground">{nextHeading}</p>
         <ol className="mt-4 space-y-4">
           {copy.next.map((step, i) => (
             <li key={step} className="flex gap-3.5">
               <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${stepColors[i % stepColors.length]}`}
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] text-sm font-bold ${stepColors[i % stepColors.length]}`}
               >
                 {i + 1}
               </span>
@@ -384,14 +373,14 @@ function ThankYou({ copy, nextHeading, pledgeCta, shareCta, copied, headingRef }
         </ol>
       </div>
 
-      <p className="mt-7 text-lg italic text-foreground/80" style={{ fontFamily: "'DM Serif Display', serif" }}>
+      <p className="mt-7 text-lg font-semibold text-foreground/80">
         {copy.signOff}
       </p>
 
       <div className="mt-7 flex flex-wrap gap-3">
         <Link
           to="/#get-involved-inline"
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.04]"
+          className="btn-pkf !px-6 !py-3 text-sm"
         >
           <Heart className="h-4 w-4" fill="currentColor" aria-hidden="true" />
           {pledgeCta}
@@ -399,7 +388,7 @@ function ThankYou({ copy, nextHeading, pledgeCta, shareCta, copied, headingRef }
         <button
           type="button"
           onClick={share}
-          className="inline-flex items-center gap-2 rounded-full border-2 border-[#0e234b]/15 px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-[#00a3e0] hover:text-[#0e234b]"
+          className="btn-pkf-line !px-6 !py-3 text-sm"
         >
           {didCopy ? <Check className="h-4 w-4 text-[#00a3e0]" aria-hidden="true" /> : <Share2 className="h-4 w-4" aria-hidden="true" />}
           <span aria-live="polite">{didCopy ? copied : shareCta}</span>

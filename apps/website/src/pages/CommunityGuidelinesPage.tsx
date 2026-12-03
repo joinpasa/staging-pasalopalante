@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
+import LegalLayout from "@/components/redesign/act/LegalLayout";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 
 export default function CommunityGuidelinesPage() {
@@ -9,24 +10,14 @@ export default function CommunityGuidelinesPage() {
   const tx = t.guidelinesPage;
 
   return (
-    <div className="min-h-screen bg-warm-cream">
+    <div className="min-h-screen bg-white">
       <SEO
         title="Community Guidelines — Kindness Forward"
         description="Our community guidelines help keep Pásalo Pa'lante a safe, welcoming, and respectful space for sharing acts of kindness."
         path="/community-guidelines"
       />
       <Navbar />
-      <main className="pt-32 pb-20 section-padding">
-        <article className="max-w-3xl mx-auto">
-          <header className="mb-10 text-center">
-            <p className="eyebrow">Pásalo Pa'lante</p>
-            <h1 className="headline-xl text-foreground mt-3">
-              {tx.communityGuidelines}
-            </h1>
-            <p className="text-sm text-foreground/60 mt-3">
-              {tx.version}
-            </p>
-          </header>
+      <LegalLayout tone="gold" title={tx.communityGuidelines} meta={tx.version}>
 
           <section className="space-y-5 text-foreground/85 leading-relaxed text-base md:text-lg">
             <p>
@@ -89,8 +80,7 @@ export default function CommunityGuidelinesPage() {
               {tx.footerNote}
             </p>
           </section>
-        </article>
-      </main>
+      </LegalLayout>
       <Footer />
       <ScrollToTop />
     </div>

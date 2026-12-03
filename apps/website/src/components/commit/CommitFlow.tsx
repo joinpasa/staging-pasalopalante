@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { Heart, Info, Check, ChevronsUpDown } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Heart, Info, Check, ChevronsUpDown } from "lucide-react";
 
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { useAuth } from "@shared/contexts/AuthContext";
@@ -10,15 +11,7 @@ import { isRateLimitedError, pickRateLimitCheer } from "@shared/lib/rateLimitChe
 import { Button } from "@shared/components/ui/button";
 import { Input } from "@shared/components/ui/input";
 import { Label } from "@shared/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@shared/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@shared/components/ui/tooltip";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@shared/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@shared/components/ui/popover";
 import {
   Command,
@@ -34,6 +27,10 @@ import { submitPPLForm } from "@shared/lib/pplForm";
 import { getAuthErrorMessage } from "@shared/lib/authErrors";
 import { arrival } from "@/lib/attribution";
 import { trackEvent } from "@/lib/analytics";
+import { EASE } from "@/lib/motion";
+import ProgressRibbon from "@/components/redesign/act/ProgressRibbon";
+import { noBang, sentence, useActCopy, useCurated } from "@/components/redesign/act/copy";
+import "@/components/redesign/act/act.css";
 
 interface Props {
   onSuccess?: () => void;
@@ -49,11 +46,22 @@ const HELP_ROLES: HelpRole[] = ["do_acts", "champion", "ambassador", "civic", "v
 type OrgType = "school" | "company" | "nonprofit" | "ngo" | "municipality" | "faith" | "other";
 
 const GROUP_PRESETS = [100, 1000, 10000];
+const LAST_STEP = 2;
 
+/*
+ * Dec 2026 redesign: the same pledge form, now in three steps (choose, about you, confirm) with a ribbon for a
+ * progress bar. Every field, its id, its limits, the validation, the payload, the calls and the redirect are
+ * exactly as before; the steps only change what is on screen at once. "Next" checks the fields on screen with the
+ * browser's own validation (the same `required`, `type` and `min` rules the single form had), and the last step
+ * submits through the unchanged handleSubmit.
+ */
 export default function CommitFlow({ onSuccess, compact = false, prefilledEmail, onClearPrefilledEmail, initialMode = "individual" }: Props) {
   const { t, lang } = useLanguage();
   const { user, signInWithMagicLink } = useAuth();
   const navigate = useNavigate();
+  const ac = useActCopy();
+  const curated = useCurated();
+  const reduce = useReducedMotion();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -80,11 +88,69 @@ export default function CommitFlow({ onSuccess, compact = false, prefilledEmail,
   const [done, setDone] = useState(false);
   const [termsAgreed, setTermsAgreed] = useState(false);
 
+  // the steps (presentation only)
+  const [step, setStep] = useState(0);
+  const [dir, setDir] = useState(1);
+  const stepRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+
   // Sync email when prefilledEmail arrives or changes after mount
   // (e.g. ShareThanks loads it from sessionStorage in an effect).
   useEffect(() => {
     if (prefilledEmail) setEmail(prefilledEmail);
   }, [prefilledEmail]);
+
+  // after a step change: bring the top of the form into view and put focus on the new step's heading
+  useEffect(() => {
+    if (!moved.current) return;
+    const top = topRef.current;
+    if (top) {
+      const y = top.getBoundingClientRect().top;
+      if (y < 72 || y > window.innerHeight * 0.6) {
+        window.scrollTo({ top: window.scrollY + y - 96, behavior: reduce ? "auto" : "smooth" });
+      }
+    }
+    const id = window.setTimeout(() => headingRef.current?.focus({ preventScroll: true }), reduce ? 0 : 380);
+    return () => window.clearTimeout(id);
+  }, [step, reduce]);
+
+  function changeMode(v: string) {
+    const nextMode = v as Mode;
+    setMode(nextMode);
+    if (nextMode === "organization" && pledgeCount < 100) setPledge(100);
+  }
+
+  /** The browser's own checks on the fields of the step on screen, plus the country check handleSubmit makes. */
+  function stepIsValid(): boolean {
+    const root = stepRef.current;
+    if (root) {
+      const fields = Array.from(root.querySelectorAll<HTMLInputElement>("input, textarea, select"));
+      for (const f of fields) {
+        if (!f.checkValidity()) {
+          f.reportValidity();
+          return false;
+        }
+      }
+    }
+    if (step === 1 && !country) {
+      toast.error(t.commit.countryRequired);
+      return false;
+    }
+    return true;
+  }
+
+  function goTo(i: number) {
+    moved.current = true;
+    setDir(i > step ? 1 : -1);
+    setStep(Math.max(0, Math.min(LAST_STEP, i)));
+  }
+
+  function next() {
+    if (!stepIsValid()) return;
+    goTo(step + 1);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -176,37 +242,41 @@ export default function CommitFlow({ onSuccess, compact = false, prefilledEmail,
   if (done) {
     return (
       <div className="text-center py-8">
-        <Heart className="mx-auto mb-4 text-primary fill-current" size={32} />
-        <h3 className="font-display text-2xl text-foreground mb-2">{t.commit.thanks}</h3>
-        <p className="text-muted-foreground">{t.commit.thanksBody}</p>
+        <Heart className="mx-auto mb-4 text-pkf-magenta fill-current" size={32} />
+        <h3 className="text-2xl font-extrabold text-pkf-navy mb-2">{noBang(t.commit.thanks)}</h3>
+        <p className="text-pkf-navy">{t.commit.thanksBody}</p>
       </div>
     );
   }
 
+  // sentence case for the curated languages (the shared strings are in Title Case)
+  const show = (s: string) => (curated ? sentence(s) : s);
   const helpRoleOptions: { value: HelpRole; label: string }[] = [
-    { value: "do_acts", label: t.commit.helpRoleDoActs },
-    { value: "champion", label: t.commit.helpRoleChampion },
-    { value: "ambassador", label: t.commit.helpRoleAmbassador },
-    { value: "civic", label: t.commit.helpRoleCivic },
-    { value: "volunteer", label: t.commit.helpRoleVolunteer },
+    { value: "do_acts", label: show(t.commit.helpRoleDoActs) },
+    { value: "champion", label: show(t.commit.helpRoleChampion) },
+    { value: "ambassador", label: show(t.commit.helpRoleAmbassador) },
+    { value: "civic", label: show(t.commit.helpRoleCivic) },
+    { value: "volunteer", label: show(t.commit.helpRoleVolunteer) },
   ];
 
   const orgTypeOptions: { value: OrgType; label: string }[] = [
-    { value: "school", label: t.commit.orgTypeSchool },
-    { value: "company", label: t.commit.orgTypeCompany },
-    { value: "nonprofit", label: t.commit.orgTypeNonprofit },
-    { value: "ngo", label: t.commit.orgTypeNgo },
-    { value: "municipality", label: t.commit.orgTypeMunicipality },
-    { value: "faith", label: t.commit.orgTypeFaith },
-    { value: "other", label: t.commit.orgTypeOther },
+    { value: "school", label: show(t.commit.orgTypeSchool) },
+    { value: "company", label: show(t.commit.orgTypeCompany) },
+    { value: "nonprofit", label: show(t.commit.orgTypeNonprofit) },
+    { value: "ngo", label: show(t.commit.orgTypeNgo) },
+    { value: "municipality", label: show(t.commit.orgTypeMunicipality) },
+    { value: "faith", label: show(t.commit.orgTypeFaith) },
+    { value: "other", label: show(t.commit.orgTypeOther) },
   ];
+
+  const emailHint = curated ? ac.steps.emailHint : noBang(t.commit.emailHint);
 
   const lastNameLabel = (idPrefix: string) => (
     <Label htmlFor={`${idPrefix}-last`} className="flex items-center gap-1.5 h-5">
       {t.commit.lastNameLabel}
       <Tooltip>
         <TooltipTrigger asChild>
-          <button type="button" aria-label={t.commit.publicNameHint} className="text-muted-foreground hover:text-foreground">
+          <button type="button" aria-label={t.commit.publicNameHint} className="text-pkf-navy/70 hover:text-pkf-navy">
             <Info size={14} />
           </button>
         </TooltipTrigger>
@@ -226,10 +296,10 @@ export default function CommitFlow({ onSuccess, compact = false, prefilledEmail,
             variant="outline"
             role="combobox"
             aria-expanded={countryOpen}
-            className="w-full justify-between font-normal"
+            className={cn("act-combobox w-full justify-between font-normal", country && "has-value")}
           >
             <span className="truncate">{country || t.commit.countryPlaceholder}</span>
-            <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
+            <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-60" />
           </Button>
         </PopoverTrigger>
         <PopoverContent
@@ -268,11 +338,11 @@ export default function CommitFlow({ onSuccess, compact = false, prefilledEmail,
         {t.commit.emailLabel}
         <Tooltip>
           <TooltipTrigger asChild>
-            <button type="button" aria-label={t.commit.emailHint} className="text-muted-foreground hover:text-foreground">
+            <button type="button" aria-label={emailHint} className="text-pkf-navy/70 hover:text-pkf-navy">
               <Info size={14} />
             </button>
           </TooltipTrigger>
-          <TooltipContent>{t.commit.emailHint}</TooltipContent>
+          <TooltipContent>{emailHint}</TooltipContent>
         </Tooltip>
       </Label>
       <Input
@@ -290,7 +360,7 @@ export default function CommitFlow({ onSuccess, compact = false, prefilledEmail,
         <button
           type="button"
           onClick={() => { onClearPrefilledEmail(); setEmail(""); }}
-          className="text-xs text-warm-sky hover:underline"
+          className="text-xs font-bold text-pkf-sky hover:underline"
         >
           {t.share.notYou}
         </button>
@@ -298,166 +368,118 @@ export default function CommitFlow({ onSuccess, compact = false, prefilledEmail,
     </div>
   );
 
+  const stepLabels = curated
+    ? ac.steps.labels
+    : [t.commit.helpRoleLabel, t.commit.firstNameLabel, t.commit.submit];
+  const stepOf = ac.steps.of.replace("{n}", String(step + 1));
+  const roleLabel = helpRoleOptions.find((o) => o.value === helpRole)?.label;
+  const orgTypeLabel = orgTypeOptions.find((o) => o.value === orgType)?.label;
+  const publicName =
+    mode === "organization"
+      ? orgName.trim()
+      : [firstName.trim(), lastName.trim() ? `${lastName.trim()[0]}.` : ""].filter(Boolean).join(" ");
 
-  return (
-    <TooltipProvider delayDuration={150}>
-    <Tabs
-      value={mode}
-      onValueChange={(v) => {
-        const nextMode = v as Mode;
-        setMode(nextMode);
-        if (nextMode === "organization" && pledgeCount < 100) setPledge(100);
-      }}
-      className="w-full"
-    >
-      <TabsList className="grid grid-cols-2 w-full mb-6">
-        <TabsTrigger value="individual">{t.commit.tabIndividual}</TabsTrigger>
-        <TabsTrigger value="organization">{t.commit.tabOrganization}</TabsTrigger>
-      </TabsList>
+  /* ---------------------------------------------------------------- step 1: choose */
+  const chooseStep = (
+    <div className="space-y-8">
+      <div>
+        <StepHeading ref={headingRef} eyebrow={stepOf} title={curated ? ac.steps.chooseTitle : t.commit.helpRoleLabel} />
+        {curated && <p className="act-step__body">{ac.steps.chooseBody}</p>}
+      </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <TabsContent value="individual" className="space-y-5 mt-0">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="ind-name" className="flex items-center gap-1.5 h-5">{t.commit.firstNameLabel}</Label>
-              <Input
-                id="ind-name"
-                required
-                maxLength={60}
-                placeholder={t.commit.firstNamePlaceholder}
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              {lastNameLabel("ind")}
-              <Input
-                id="ind-last"
-                required
-                maxLength={60}
-                placeholder={t.commit.lastNamePlaceholder}
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-              />
-            </div>
-            {emailField("ind")}
-            {countryField("ind")}
+      <div role="radiogroup" aria-label={curated ? ac.steps.chooseTitle : t.commit.helpRoleLabel} className="grid grid-cols-2 gap-3 sm:gap-4">
+        {(
+          [
+            { value: "individual", label: curated ? ac.steps.me : t.commit.tabIndividual, note: ac.steps.meNote, img: "/act/smile-card-700.webp", pos: "30% 40%" },
+            { value: "organization", label: curated ? ac.steps.group : t.commit.tabOrganization, note: ac.steps.groupNote, img: "/act/office-800.webp", pos: "60% 40%" },
+          ] as const
+        ).map((o) => {
+          const on = mode === o.value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => changeMode(o.value)}
+              className={`act-choice ${on ? "is-on" : ""}`}
+            >
+              <span className="act-choice__photo">
+                <img src={o.img} alt="" loading="lazy" decoding="async" style={{ objectPosition: o.pos }} />
+              </span>
+              <span className="act-choice__text">
+                <span className="act-choice__label">{o.label}</span>
+                {curated && <span className="act-choice__note">{o.note}</span>}
+              </span>
+              <span className="act-choice__tick" aria-hidden="true">
+                <Check size={18} strokeWidth={3.2} />
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {mode === "individual" ? (
+        <fieldset className="space-y-3">
+          <legend className="act-legend">
+            {curated ? ac.steps.roleTitle : t.commit.helpRoleLabel}
+            {curated && <span className="act-legend__note">{ac.steps.roleNote}</span>}
+          </legend>
+          <div id="ind-role" role="radiogroup" aria-label={t.commit.helpRoleLabel} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {helpRoleOptions.map((o, i) => {
+              const on = helpRole === o.value;
+              return (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setHelpRole(o.value)}
+                  className={`act-option ${on ? "is-on" : ""} ${i === helpRoleOptions.length - 1 ? "sm:col-span-2" : ""}`}
+                >
+                  <span className="act-option__box" aria-hidden="true">{on && <Check size={14} strokeWidth={3.4} />}</span>
+                  {o.label}
+                </button>
+              );
+            })}
           </div>
-          <p className="text-xs text-muted-foreground -mt-2">{t.commit.publicNameHint}</p>
-
-          <div className="space-y-2">
-            <Label htmlFor="ind-role" className="flex items-center gap-1.5 h-5">{t.commit.helpRoleLabel}</Label>
-            <Select value={helpRole} onValueChange={(v) => setHelpRole(v as HelpRole)}>
-              <SelectTrigger id="ind-role">
-                <SelectValue placeholder={t.commit.helpRolePlaceholder} />
-              </SelectTrigger>
-              <SelectContent>
-                {helpRoleOptions.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </TabsContent>
-
-
-        <TabsContent value="organization" className="space-y-5 mt-0">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-            <div className="space-y-2">
-              <Label htmlFor="org-name" className="flex items-center gap-1.5 h-5">{t.commit.orgNameLabel}</Label>
-              <Input
-                id="org-name"
-                required
-                maxLength={120}
-                placeholder={t.commit.orgNamePlaceholder}
-                value={orgName}
-                onChange={(e) => setOrgName(e.target.value)}
-              />
+        </fieldset>
+      ) : (
+        <>
+          <fieldset className="space-y-3">
+            <legend className="act-legend">{curated ? ac.steps.orgTypeTitle : t.commit.orgTypeLabel}</legend>
+            <div id="org-type" role="radiogroup" aria-label={t.commit.orgTypeLabel} className="flex flex-wrap gap-2">
+              {orgTypeOptions.map((o) => {
+                const on = orgType === o.value;
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => setOrgType(o.value)}
+                    className={`act-chip ${on ? "is-on" : ""}`}
+                  >
+                    {o.label}
+                  </button>
+                );
+              })}
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="org-type" className="flex items-center gap-1.5 h-5">{t.commit.orgTypeLabel}</Label>
-              <Select value={orgType} onValueChange={(v) => setOrgType(v as OrgType)}>
-                <SelectTrigger id="org-type">
-                  <SelectValue placeholder={t.commit.orgTypePlaceholder} />
-                </SelectTrigger>
-                <SelectContent>
-                  {orgTypeOptions.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="org-chapter" className="flex items-center gap-1.5 h-5">{t.commit.chapterLabel}</Label>
-              <Input
-                id="org-chapter"
-                maxLength={120}
-                placeholder={t.commit.chapterPlaceholder}
-                value={chapter}
-                onChange={(e) => setChapter(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="org-web" className="flex items-center gap-1.5 h-5">{t.commit.orgWebsiteLabel}</Label>
-              <Input
-                id="org-web"
-                type="text"
-                inputMode="url"
-                required
-                maxLength={300}
-                placeholder={t.commit.orgWebsitePlaceholder}
-                value={orgWebsite}
-                onChange={(e) => setOrgWebsite(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="org-name-contact" className="flex items-center gap-1.5 h-5">{t.commit.firstNameLabel}</Label>
-              <Input
-                id="org-name-contact"
-                maxLength={60}
-                placeholder={t.commit.firstNamePlaceholder}
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              {lastNameLabel("org")}
-              <Input
-                id="org-last"
-                required
-                maxLength={60}
-                placeholder={t.commit.lastNamePlaceholder}
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-              />
-            </div>
-            {emailField("org")}
-            {countryField("org")}
-          </div>
-          <p className="text-xs text-muted-foreground -mt-2">{t.commit.publicNameHint}</p>
+          </fieldset>
 
-
-
-        </TabsContent>
-
-        {mode === "organization" && (
           <div className="space-y-3">
-            <Label htmlFor="pledge" className="whitespace-pre-line">
+            <Label htmlFor="pledge" className="act-legend whitespace-pre-line">
               {t.commit.orgPledgeLabel}
             </Label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {GROUP_PRESETS.map((n) => (
                 <button
                   type="button"
                   key={n}
                   onClick={() => setPledge(n)}
-                  className={`px-4 py-2 rounded-full border text-sm font-medium transition-colors ${
-                    pledgeCount === n
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-background text-foreground border-border hover:border-primary"
-                  }`}
+                  className={`act-chip act-chip--num ${pledgeCount === n ? "is-on" : ""}`}
                 >
-                  {n}
+                  {n.toLocaleString(lang === "es" ? "es-PR" : "en-US")}
                 </button>
               ))}
               <Input
@@ -480,40 +502,263 @@ export default function CommitFlow({ onSuccess, compact = false, prefilledEmail,
                     : 100;
                   setPledge(next);
                 }}
-                className="w-28"
+                className="act-num w-36"
               />
             </div>
-            <p className="text-xs text-muted-foreground">{t.commit.pledgeHint}</p>
+            <p className="act-hint">{noBang(t.commit.pledgeHint)}</p>
           </div>
-        )}
+        </>
+      )}
+    </div>
+  );
 
-
-        {!user && (
-          <label className="flex items-start gap-2 text-xs text-foreground/80 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={termsAgreed}
-              onChange={(e) => setTermsAgreed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-primary cursor-pointer"
+  /* ---------------------------------------------------------------- step 2: about you */
+  const aboutStep =
+    mode === "individual" ? (
+      <div className="space-y-6">
+        <div>
+          <StepHeading ref={headingRef} eyebrow={stepOf} title={curated ? ac.steps.aboutTitle : t.commit.firstNameLabel} />
+          {curated && <p className="act-step__body">{ac.steps.aboutBody}</p>}
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-5">
+          <div className="space-y-2">
+            <Label htmlFor="ind-name" className="flex items-center gap-1.5 h-5">{t.commit.firstNameLabel}</Label>
+            <Input
+              id="ind-name"
+              required
+              maxLength={60}
+              placeholder={t.commit.firstNamePlaceholder}
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
             />
-            <span>
-              {t.share.termsAgreePrefix}{" "}
-              <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline text-warm-sky">
-                {t.share.termsLink}
-              </a>
-              .
-            </span>
-          </label>
-        )}
+          </div>
+          <div className="space-y-2">
+            {lastNameLabel("ind")}
+            <Input
+              id="ind-last"
+              required
+              maxLength={60}
+              placeholder={t.commit.lastNamePlaceholder}
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+            />
+          </div>
+          {emailField("ind")}
+          {countryField("ind")}
+        </div>
+        <p className="act-hint">{t.commit.publicNameHint}</p>
+      </div>
+    ) : (
+      <div className="space-y-6">
+        <div>
+          <StepHeading ref={headingRef} eyebrow={stepOf} title={curated ? ac.steps.aboutGroupTitle : t.commit.orgNameLabel} />
+          {curated && <p className="act-step__body">{ac.steps.aboutBody}</p>}
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-5 items-start">
+          <div className="space-y-2">
+            <Label htmlFor="org-name" className="flex items-center gap-1.5 h-5">{t.commit.orgNameLabel}</Label>
+            <Input
+              id="org-name"
+              required
+              maxLength={120}
+              placeholder={t.commit.orgNamePlaceholder}
+              value={orgName}
+              onChange={(e) => setOrgName(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="org-web" className="flex items-center gap-1.5 h-5">{t.commit.orgWebsiteLabel}</Label>
+            <Input
+              id="org-web"
+              type="text"
+              inputMode="url"
+              required
+              maxLength={300}
+              placeholder={t.commit.orgWebsitePlaceholder}
+              value={orgWebsite}
+              onChange={(e) => setOrgWebsite(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2 md:col-span-2">
+            <Label htmlFor="org-chapter" className="flex items-center gap-1.5 h-5">{t.commit.chapterLabel}</Label>
+            <Input
+              id="org-chapter"
+              maxLength={120}
+              placeholder={t.commit.chapterPlaceholder}
+              value={chapter}
+              onChange={(e) => setChapter(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="org-name-contact" className="flex items-center gap-1.5 h-5">{t.commit.firstNameLabel}</Label>
+            <Input
+              id="org-name-contact"
+              maxLength={60}
+              placeholder={t.commit.firstNamePlaceholder}
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            {lastNameLabel("org")}
+            <Input
+              id="org-last"
+              required
+              maxLength={60}
+              placeholder={t.commit.lastNamePlaceholder}
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+            />
+          </div>
+          {emailField("org")}
+          {countryField("org")}
+        </div>
+        <p className="act-hint">{t.commit.publicNameHint}</p>
+      </div>
+    );
 
-        <Button type="submit" disabled={submitting} className="w-full !py-6">
-          {submitting ? t.commit.submitting : mode === "organization" ? t.commit.submitOrg : t.commit.submit}
-        </Button>
-        {mode === "organization" && (
-          <p className="text-xs text-muted-foreground leading-relaxed">{t.commit.orgCertify}</p>
-        )}
-      </form>
-    </Tabs>
+  /* ---------------------------------------------------------------- step 3: confirm */
+  const confirmStep = (
+    <div className="space-y-6">
+      <div>
+        <StepHeading ref={headingRef} eyebrow={stepOf} title={curated ? ac.steps.confirmTitle : t.commit.submit} />
+        {curated && <p className="act-step__body">{ac.steps.confirmBody}</p>}
+      </div>
+
+      <motion.div
+        className="act-pledge-card"
+        initial={reduce ? false : { rotate: -4, y: 24, opacity: 0 }}
+        animate={{ rotate: -1.2, y: 0, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 120, damping: 14, delay: 0.15 }}
+      >
+        <span className="act-pledge-card__eyebrow">{curated ? ac.steps.cardEyebrow : t.commit.sectionEyebrow}</span>
+        <span className="act-pledge-card__name">{publicName || "…"}</span>
+        <span className="act-pledge-card__line">
+          {mode === "organization"
+            ? ac.steps.cardGroup.replace("{n}", pledgeCount.toLocaleString(lang === "es" ? "es-PR" : "en-US"))
+            : ac.steps.cardMe}
+        </span>
+        <span className="act-pledge-card__meta">
+          {mode === "organization" ? orgTypeLabel : roleLabel ? `${ac.steps.cardRole} ${roleLabel}` : null}
+          {country && (
+            <span>
+              {mode === "organization" && orgTypeLabel ? ", " : roleLabel ? ", " : ""}
+              {ac.steps.cardFrom.replace("{country}", country)}
+            </span>
+          )}
+        </span>
+        <span className="act-pledge-card__tag">#PassKindnessForward</span>
+        <img src="/logo-PPL.png" alt="" aria-hidden="true" className="act-pledge-card__logo" />
+      </motion.div>
+
+      <button type="button" onClick={() => goTo(1)} className="act-edit">
+        {ac.steps.edit}
+      </button>
+
+      {!user && (
+        <label className="act-terms">
+          <input
+            type="checkbox"
+            checked={termsAgreed}
+            onChange={(e) => setTermsAgreed(e.target.checked)}
+            className="act-check"
+          />
+          <span>
+            {t.share.termsAgreePrefix}{" "}
+            <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-bold text-pkf-navy underline decoration-pkf-sky decoration-2 underline-offset-2">
+              {t.share.termsLink}
+            </a>
+            .
+          </span>
+        </label>
+      )}
+    </div>
+  );
+
+  const steps = [chooseStep, aboutStep, confirmStep];
+  const slide = reduce
+    ? { initial: false as const, animate: { opacity: 1 }, exit: { opacity: 0 } }
+    : {
+        initial: { opacity: 0, x: dir * 56, clipPath: dir > 0 ? "inset(0% 0% 0% 12%)" : "inset(0% 12% 0% 0%)" },
+        animate: { opacity: 1, x: 0, clipPath: "inset(0% 0% 0% 0%)" },
+        exit: { opacity: 0, x: dir * -40, clipPath: dir > 0 ? "inset(0% 10% 0% 0%)" : "inset(0% 0% 0% 10%)" },
+      };
+
+  return (
+    <TooltipProvider delayDuration={150}>
+      <div ref={topRef} className={`act-form ${compact ? "is-compact" : ""}`}>
+        <ProgressRibbon step={step} labels={stepLabels} onJump={(i) => goTo(i)} ariaLabel={stepOf} />
+
+        <form
+          onSubmit={(e) => {
+            // Enter on an earlier step moves on rather than sending the pledge.
+            if (step < LAST_STEP) {
+              e.preventDefault();
+              next();
+              return;
+            }
+            // Only the pledge button itself sends the pledge, never a button that changed under the pointer.
+            const submitter = (e.nativeEvent as SubmitEvent).submitter;
+            if (submitter && !submitter.hasAttribute("data-send")) {
+              e.preventDefault();
+              return;
+            }
+            handleSubmit(e);
+          }}
+          className="mt-8"
+          noValidate={false}
+        >
+          <div className="relative">
+            <AnimatePresence mode="wait" initial={false} custom={dir}>
+              <motion.div
+                key={`${step}-${mode}`}
+                ref={stepRef}
+                {...slide}
+                transition={{ duration: reduce ? 0 : 0.42, ease: EASE }}
+              >
+                {steps[step]}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <div className="act-nav">
+            {step > 0 ? (
+              <button type="button" onClick={() => goTo(step - 1)} className="act-back">
+                <ArrowLeft size={18} aria-hidden="true" />
+                {ac.steps.back}
+              </button>
+            ) : (
+              <span />
+            )}
+            {step < LAST_STEP ? (
+              // separate keys: React must not turn the clicked Next button into the submit button mid-click
+              <button key="next" type="button" onClick={next} className="btn-pkf act-next">
+                {ac.steps.next}
+                <ArrowRight size={20} className="btn-arrow" aria-hidden="true" />
+              </button>
+            ) : (
+              <button key="send" type="submit" data-send="" disabled={submitting} className="btn-pkf act-next act-submit">
+                {submitting ? t.commit.submitting : mode === "organization" ? t.commit.submitOrg : t.commit.submit}
+                {!submitting && <ArrowRight size={20} className="btn-arrow" aria-hidden="true" />}
+              </button>
+            )}
+          </div>
+          {step === LAST_STEP && mode === "organization" && (
+            <p className="act-hint mt-4">{t.commit.orgCertify}</p>
+          )}
+        </form>
+      </div>
     </TooltipProvider>
   );
 }
+
+const StepHeading = forwardRef<HTMLHeadingElement, { eyebrow: string; title: string }>(function StepHeading({ eyebrow, title }, ref) {
+  return (
+    <>
+      <p className="act-step__eyebrow">{eyebrow}</p>
+      <h2 ref={ref} tabIndex={-1} className="act-step__title">
+        {title}
+      </h2>
+    </>
+  );
+});

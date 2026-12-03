@@ -1,53 +1,56 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Flame, Heart, Menu, User, X } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { ArrowRight, ChevronDown, Flame, Heart, Menu, User, X } from "lucide-react";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { useAuth } from "@shared/contexts/AuthContext";
 import { useUI } from "@shared/contexts/UIContext";
 import { smoothScrollTo } from "@shared/lib/smoothScrollTo";
 import SubNav from "@/components/SubNav";
-import LanguageSwitcher from "@shared/components/LanguageSwitcher";
+import LanguageMenu from "@/components/home/LanguageMenu";
+import { useHomeCopy } from "@/components/home/copy";
 import { supabase } from "@shared/integrations/supabase/client";
 import { isSatelliteDomain } from "@shared/lib/canonicalDomain";
+import { EASE } from "@/lib/motion";
 
-const SCROLL_THRESHOLD = 80;
+const SCROLL_THRESHOLD = 24;
+const HIDE_AFTER = 480;
 
+type NavItem = { label: string; href?: string; anchor?: string; onClick?: () => void };
+
+/**
+ * Site navbar, light on every page (Dec 2026 redesign): white bar, navy type, the official Kindness Forward and
+ * Pásalo Pa'lante logos, three grouped menus and one clear "Make a pledge" button. On the homepage it starts
+ * transparent over the white hero and gains its hairline once you scroll; it tucks away while you scroll down and
+ * comes back as soon as you scroll up. On phones the menu opens as a full-height light sheet.
+ */
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const [mobileExploreOpen, setMobileExploreOpen] = useState(false);
+  const [mobileGroup, setMobileGroup] = useState<string | null>("involved");
   const { t } = useLanguage();
+  const nav = useHomeCopy().nav;
   const { user } = useAuth();
-  // On a satellite marketing domain (e.g. passkindnessforward.com), the
-  // session cookie is scoped to pasalopalante.com and never reaches here, so
-  // `user` is always null regardless of whether the visitor is actually
-  // signed in elsewhere. "Sign in" would misleadingly claim they're signed
-  // out; "My Account" makes no claim either way and still links through to
-  // the real account/login page on the canonical domain (via
-  // CanonicalDomainGate), which resolves correctly either way.
+  const reduce = useReducedMotion();
+  // On a satellite marketing domain (e.g. passkindnessforward.com), the session cookie is scoped to
+  // pasalopalante.com and never reaches here, so `user` is always null. "My Account" makes no claim either way and
+  // still links through to the real account/login page on the canonical domain (via CanonicalDomainGate).
   const signedOutLabel = isSatelliteDomain() ? t.navbar.myAccount : t.navbar.signIn;
   const { anyShareFlowOpen, openShareModal, setNavbarMounted } = useUI();
   const [navStats, setNavStats] = useState<{ acts: number; streak: number }>({ acts: 0, streak: 0 });
   const location = useLocation();
   const navigate = useNavigate();
   const navLinksRef = useRef<HTMLDivElement>(null);
-  // Strip a trailing slash before comparing — "/media/" is the same page as
-  // "/media" to a visitor, but a strict === would treat it as a different
-  // route and silently skip the sub-nav for it.
+  const lastY = useRef(0);
+  // "/media/" is the same page as "/media" to a visitor.
   const pathname = location.pathname.length > 1 ? location.pathname.replace(/\/+$/, "") : location.pathname;
   const isHome = pathname === "/";
-  // The homepage carries its own "Choose Your Path" audience cards right
-  // below the hero now, so it no longer needs the second anchor-link bar —
-  // /ideas and /media still do, and keep theirs unchanged.
   const hasSubNav = pathname === "/ideas" || pathname === "/media";
-  const isSolid = !isHome || scrolled;
+  const isSolid = !isHome || scrolled || mobileOpen;
 
-  // Grouped by what the visitor is trying to do, replacing the old single
-  // "Explore" dropdown that mixed ten unrelated destinations together and
-  // buried Partners/Media/Ambassadors inside it.
-  const navGroups = [
+  const navGroups: { key: string; label: string; items: NavItem[] }[] = [
     {
       key: "involved",
       label: t.navbar.getInvolved,
@@ -86,11 +89,24 @@ const Navbar = () => {
   ];
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > SCROLL_THRESHOLD);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > SCROLL_THRESHOLD);
+      const down = y > lastY.current + 4;
+      const up = y < lastY.current - 4;
+      if (down && y > HIDE_AFTER) setHidden(true);
+      else if (up || y <= HIDE_AFTER) setHidden(false);
+      lastY.current = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Never tuck the bar away while a menu is open.
+  useEffect(() => {
+    if (openMenu || mobileOpen) setHidden(false);
+  }, [openMenu, mobileOpen]);
 
   useEffect(() => {
     setNavbarMounted(true);
@@ -102,9 +118,29 @@ const Navbar = () => {
     const onClick = (e: MouseEvent) => {
       if (navLinksRef.current && !navLinksRef.current.contains(e.target as Node)) setOpenMenu(null);
     };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenMenu(null);
     document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [openMenu]);
+
+  // Lock the page behind the open phone menu.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => setMobileOpen(false), [pathname]);
 
   useEffect(() => {
     if (!user) {
@@ -119,53 +155,51 @@ const Navbar = () => {
       ]);
       if (!cancelled) setNavStats({ acts: count || 0, streak: data?.[0]?.current_streak ?? 0 });
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
   function goToAnchor(id: string) {
-    if (isHome) {
-      smoothScrollTo(id);
-    } else {
-      navigate(`/#${id}`);
-    }
+    if (isHome) smoothScrollTo(id);
+    else navigate(`/#${id}`);
+  }
+
+  function runItem(item: NavItem, close: () => void) {
+    close();
+    if (item.onClick) item.onClick();
+    else if (item.anchor) goToAnchor(item.anchor);
   }
 
   if (anyShareFlowOpen) return null;
 
-  const linkClass = isSolid ? "text-foreground/70 hover:text-foreground" : "text-white/80 hover:text-white";
+  const itemClass = "block w-full rounded-[4px] px-3.5 py-2.5 text-start text-[0.94rem] font-medium text-pkf-navy transition-colors hover:bg-pkf-sky-wash";
 
   return (
     <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-        isSolid ? "bg-warm-cream/95 backdrop-blur-md border-b border-border shadow-sm" : "bg-transparent"
+      initial={reduce ? false : { y: -90 }}
+      animate={{ y: hidden ? -90 : 0 }}
+      transition={{ duration: 0.45, ease: EASE }}
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ${
+        isSolid ? "bg-white shadow-[0_1px_0_#dcecf5,0_10px_30px_-24px_rgba(14,35,75,0.4)]" : "bg-transparent"
       }`}
     >
-      <div className="section-padding flex items-center justify-between h-20 gap-4">
-        <Link to="/" className="shrink-0 flex items-center gap-2 md:gap-2.5">
+      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-5 md:px-10 lg:px-14">
+        <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="Kindness Forward, home">
           <img
-            src="/logo-PPL.png"
-            alt="Pásalo Pa'lante"
-            className={`h-10 transition-all duration-300 ${isSolid ? "" : "brightness-0 invert"}`}
+            src="/logo-PKF-horizontal-color.png"
+            srcSet="/logo-PKF-horizontal-color.png 1x, /logo-PKF-horizontal-color@2x.png 2x"
+            alt="Kindness Forward"
+            width={274}
+            height={80}
+            className="h-9 w-auto md:h-10"
           />
-          <span className={`text-lg font-extralight ${isSolid ? "text-foreground/30" : "text-white/40"}`} aria-hidden="true">×</span>
-          <img
-            src={isSolid ? "/logo-PKF-horizontal-color.png" : "/logo-PKF-white-horizontal.png"}
-            srcSet={
-              isSolid
-                ? "/logo-PKF-horizontal-color.png 1x, /logo-PKF-horizontal-color@2x.png 2x"
-                : "/logo-PKF-white-horizontal.png 1x, /logo-PKF-white-horizontal@2x.png 2x"
-            }
-            alt="Pass Kindness Forward"
-            title="Pass Kindness Forward"
-            className="h-10 w-auto object-contain"
-          />
+          <span className="h-7 w-px bg-pkf-hair" aria-hidden="true" />
+          <img src="/logo-PPL.png" alt="Pásalo Pa'lante" width={940} height={474} className="h-7 w-auto md:h-8" />
         </Link>
 
-        <div className="hidden md:flex items-center gap-8">
-          <div ref={navLinksRef} className="flex items-center gap-6">
+        <div className="hidden items-center gap-3 whitespace-nowrap xl:flex">
+          <div ref={navLinksRef} className="flex items-center gap-1">
             {navGroups.map((group) => (
               <div key={group.key} className="relative">
                 <button
@@ -173,95 +207,99 @@ const Navbar = () => {
                   onClick={() => setOpenMenu((v) => (v === group.key ? null : group.key))}
                   aria-haspopup="true"
                   aria-expanded={openMenu === group.key}
-                  className={`flex items-center gap-1.5 text-sm font-medium tracking-wide transition-colors duration-300 ${linkClass}`}
-                >
-                  {group.label}
-                  <ChevronDown size={14} className={`transition-transform duration-200 ${openMenu === group.key ? "rotate-180" : ""}`} />
-                </button>
-                <div
-                  className={`absolute end-0 top-[calc(100%+18px)] z-50 min-w-[220px] rounded-2xl border border-border bg-warm-cream p-2 shadow-2xl transition-all duration-200 ${
-                    openMenu === group.key
-                      ? "opacity-100 visible translate-y-0"
-                      : "opacity-0 invisible -translate-y-1.5 pointer-events-none"
+                  className={`flex items-center gap-1.5 rounded-[4px] px-3 py-2 text-[0.94rem] font-semibold text-pkf-navy transition-colors hover:bg-pkf-sky-wash ${
+                    openMenu === group.key ? "bg-pkf-sky-wash" : ""
                   }`}
                 >
-                  {group.items.map((item) => (
-                    item.onClick ? (
-                      <button
-                        key={item.label}
-                        type="button"
-                        onClick={() => { setOpenMenu(null); item.onClick(); }}
-                        className="block w-full text-start rounded-lg px-4 py-2.5 text-sm text-foreground/80 hover:bg-warm-sand transition-colors"
-                      >
-                        {item.label}
-                      </button>
-                    ) : item.anchor ? (
-                      <button
-                        key={item.label}
-                        type="button"
-                        onClick={() => { setOpenMenu(null); goToAnchor(item.anchor); }}
-                        className="block w-full text-start rounded-lg px-4 py-2.5 text-sm text-foreground/80 hover:bg-warm-sand transition-colors"
-                      >
-                        {item.label}
-                      </button>
-                    ) : (
-                      <Link
-                        key={item.label}
-                        to={item.href!}
-                        onClick={() => setOpenMenu(null)}
-                        className="block rounded-lg px-4 py-2.5 text-sm text-foreground/80 hover:bg-warm-sand transition-colors"
-                      >
-                        {item.label}
-                      </Link>
-                    )
-                  ))}
-                </div>
+                  {group.label}
+                  <ChevronDown size={14} className={`transition-transform duration-200 ${openMenu === group.key ? "rotate-180" : ""}`} aria-hidden="true" />
+                </button>
+                <AnimatePresence>
+                  {openMenu === group.key && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2, ease: EASE }}
+                      className="absolute start-0 top-[calc(100%+12px)] z-50 min-w-[250px] rounded-[6px] bg-white p-2 shadow-[0_0_0_1px_#dcecf5,0_28px_56px_-28px_rgba(14,35,75,0.5)]"
+                    >
+                      <span className="brand-strip mb-2 h-[3px] overflow-hidden rounded-[2px]" aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
+                        <span />
+                      </span>
+                      {group.items.map((item) =>
+                        item.href ? (
+                          <Link key={item.label} to={item.href} onClick={() => setOpenMenu(null)} className={itemClass}>
+                            {item.label}
+                          </Link>
+                        ) : (
+                          <button key={item.label} type="button" onClick={() => runItem(item, () => setOpenMenu(null))} className={itemClass}>
+                            {item.label}
+                          </button>
+                        ),
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             ))}
           </div>
 
-          <LanguageSwitcher variant="inline" triggerClassName={linkClass} />
-
-          <span className={`h-5 w-px ${isSolid ? "bg-border" : "bg-white/25"}`} aria-hidden="true" />
+          <LanguageMenu />
 
           {user ? (
             <Link
               to="/account"
               aria-label={t.navbar.myAccount}
-              className={`flex items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-colors ${
-                isSolid
-                  ? "bg-foreground/5 text-foreground hover:bg-foreground/10"
-                  : "bg-white/15 text-white hover:bg-white/25"
-              }`}
+              className="flex items-center gap-2 rounded-[4px] px-2.5 py-2 text-xs font-bold text-pkf-navy transition-colors hover:bg-pkf-sky-wash"
             >
-              <User size={18} />
-              <span className="inline-flex items-center gap-1"><Heart size={13} className="fill-current" />{navStats.acts}</span>
-              {navStats.streak > 0 && <span className="inline-flex items-center gap-1"><Flame size={13} className="fill-current" />{navStats.streak}</span>}
+              <User size={18} aria-hidden="true" />
+              <span className="inline-flex items-center gap-1">
+                <Heart size={13} className="fill-pkf-magenta text-pkf-magenta" aria-hidden="true" />
+                {navStats.acts}
+              </span>
+              {navStats.streak > 0 && (
+                <span className="inline-flex items-center gap-1">
+                  <Flame size={13} className="fill-pkf-orange text-pkf-orange" aria-hidden="true" />
+                  {navStats.streak}
+                </span>
+              )}
             </Link>
           ) : (
-            <Link to="/auth" className={`text-sm font-medium tracking-wide transition-colors duration-300 ${linkClass}`}>
+            <Link to="/auth" className="rounded-[4px] px-3 py-2 text-[0.94rem] font-semibold text-pkf-navy transition-colors hover:bg-pkf-sky-wash">
               {signedOutLabel}
             </Link>
           )}
 
-          <button
-            type="button"
-            onClick={() => goToAnchor("get-involved-inline")}
-            className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.04]"
-          >
+          <button type="button" onClick={() => goToAnchor("get-involved-inline")} className="btn-pkf !px-5 !py-3 text-[0.94rem]">
             {t.navbar.makePledge}
           </button>
         </div>
 
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-menu"
-          className={`md:hidden p-2 transition-colors ${isSolid ? "text-foreground" : "text-white"}`}
-        >
-          {mobileOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        <div className="flex items-center gap-2 xl:hidden">
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              goToAnchor("get-involved-inline");
+            }}
+            className="btn-pkf hidden whitespace-nowrap !px-4 !py-2.5 text-sm sm:inline-flex"
+          >
+            {t.navbar.makePledge}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label={mobileOpen ? nav.close : nav.open}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+            className="grid h-11 w-11 place-items-center rounded-[4px] text-pkf-navy transition-colors hover:bg-pkf-sky-wash"
+          >
+            {mobileOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </div>
 
       {hasSubNav && isSolid && <SubNav />}
@@ -269,89 +307,107 @@ const Navbar = () => {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
             id="mobile-menu"
-            className="md:hidden max-h-[calc(100vh-5rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain bg-warm-cream border-t border-border [-webkit-overflow-scrolling:touch]"
+            data-lenis-prevent
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.3, ease: EASE }}
+            // absolute under the bar (the bar itself is transformed, so `fixed` would not reach the viewport)
+            className="absolute inset-x-0 top-full overflow-y-auto overscroll-contain bg-white xl:hidden"
+            style={{ height: "calc(100dvh - 72px)" }}
           >
-            <div className="section-padding py-6 pb-28 flex flex-col gap-4">
-              <LanguageSwitcher variant="inline" align="left" triggerClassName="text-lg font-medium text-foreground/80" />
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setMobileExploreOpen((v) => !v)}
-                  aria-expanded={mobileExploreOpen}
-                  className="flex items-center gap-1.5 text-lg font-medium text-foreground/80"
-                >
-                  {t.navbar.more}
-                  <ChevronDown size={16} className={`transition-transform duration-200 ${mobileExploreOpen ? "rotate-180" : ""}`} />
-                </button>
-                <AnimatePresence>
-                  {mobileExploreOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="overflow-hidden"
-                    >
-                      <div className="flex flex-col gap-5 ps-4 pt-4">
-                        {navGroups.map((group) => (
-                          <div key={group.key} className="flex flex-col gap-3">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-foreground/40">{group.label}</p>
-                            {group.items.map((item) => (
-                              item.onClick ? (
-                                <button
-                                  key={item.label}
-                                  type="button"
-                                  onClick={() => { setMobileOpen(false); item.onClick(); }}
-                                  className="text-base font-medium text-foreground/70 text-start"
-                                >
-                                  {item.label}
-                                </button>
-                              ) : item.anchor ? (
-                                <button
-                                  key={item.label}
-                                  type="button"
-                                  onClick={() => { setMobileOpen(false); goToAnchor(item.anchor); }}
-                                  className="text-base font-medium text-foreground/70 text-start"
-                                >
-                                  {item.label}
-                                </button>
-                              ) : (
-                                <Link
-                                  key={item.label}
-                                  to={item.href!}
-                                  onClick={() => setMobileOpen(false)}
-                                  className="text-base font-medium text-foreground/70"
-                                >
-                                  {item.label}
-                                </Link>
-                              )
-                            ))}
-                          </div>
-                        ))}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+            <span className="brand-strip" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+            </span>
+            <div className="flex min-h-full flex-col gap-2 px-5 pb-10 pt-6">
               <button
                 type="button"
-                onClick={() => { setMobileOpen(false); goToAnchor("get-involved-inline"); }}
-                className="btn-primary text-center mt-2"
+                onClick={() => {
+                  setMobileOpen(false);
+                  goToAnchor("get-involved-inline");
+                }}
+                className="btn-pkf w-full !py-4 text-base"
               >
                 {t.navbar.makePledge}
+                <ArrowRight size={18} className="btn-arrow" aria-hidden="true" />
               </button>
-              {user ? (
-                <Link to="/account" onClick={() => setMobileOpen(false)} className="text-center text-foreground/70 text-sm flex items-center justify-center gap-2">
-                  <User size={16} /> {t.navbar.myAccount} · {navStats.acts} {t.account.acts}{navStats.streak > 0 ? ` · ${navStats.streak} ${t.account.dayStreak}` : ""}
-                </Link>
-              ) : (
-                <Link to="/auth" onClick={() => setMobileOpen(false)} className="text-center text-foreground/70 text-sm">
-                  {signedOutLabel}
-                </Link>
-              )}
+
+              <div className="mt-4 divide-y divide-pkf-hair border-y border-pkf-hair">
+                {navGroups.map((group, gi) => {
+                  const open = mobileGroup === group.key;
+                  return (
+                    <motion.div
+                      key={group.key}
+                      initial={reduce ? false : { opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.4, ease: EASE, delay: 0.05 + gi * 0.06 }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setMobileGroup(open ? null : group.key)}
+                        aria-expanded={open}
+                        className="flex w-full items-center justify-between py-4 text-start text-lg font-bold text-pkf-navy"
+                      >
+                        {group.label}
+                        <ChevronDown size={18} className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+                      </button>
+                      <AnimatePresence initial={false}>
+                        {open && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.28, ease: EASE }}
+                            className="overflow-hidden"
+                          >
+                            <div className="flex flex-col pb-4">
+                              {group.items.map((item) =>
+                                item.href ? (
+                                  <Link
+                                    key={item.label}
+                                    to={item.href}
+                                    onClick={() => setMobileOpen(false)}
+                                    className="py-2.5 text-base font-medium text-pkf-navy"
+                                  >
+                                    {item.label}
+                                  </Link>
+                                ) : (
+                                  <button
+                                    key={item.label}
+                                    type="button"
+                                    onClick={() => runItem(item, () => setMobileOpen(false))}
+                                    className="py-2.5 text-start text-base font-medium text-pkf-navy"
+                                  >
+                                    {item.label}
+                                  </button>
+                                ),
+                              )}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-4 flex items-center justify-between gap-4">
+                <LanguageMenu align="left" />
+                {user ? (
+                  <Link to="/account" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 text-sm font-semibold text-pkf-navy">
+                    <User size={16} aria-hidden="true" /> {t.navbar.myAccount} · {navStats.acts} {t.account.acts}
+                    {navStats.streak > 0 ? ` · ${navStats.streak} ${t.account.dayStreak}` : ""}
+                  </Link>
+                ) : (
+                  <Link to="/auth" onClick={() => setMobileOpen(false)} className="text-sm font-semibold text-pkf-navy underline underline-offset-4">
+                    {signedOutLabel}
+                  </Link>
+                )}
+              </div>
             </div>
           </motion.div>
         )}
