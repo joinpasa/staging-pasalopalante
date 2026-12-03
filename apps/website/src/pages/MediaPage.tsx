@@ -19,6 +19,7 @@ import {
 import { mediaSummary, type MediaItem } from "@/data/mediaCoverage";
 import { staticMediaCoverage, useMediaCoverage, type OutletRef } from "@/hooks/useMediaCoverage";
 import { outletLogo, splitOutlet } from "@/data/outletLogos";
+import { socialThumb } from "@/data/socialThumbs";
 import { loadFacebookSdk, loadInstagramEmbed, loadTwitterWidgets } from "@/lib/socialEmbeds";
 
 // /media: 2025 Pásalo Pa'lante press coverage. Shown on both
@@ -145,54 +146,48 @@ function extractYouTubeId(url: string): string | null {
   return null;
 }
 
-/** Compact horizontal card — square thumbnail with a play icon on the
- * left, outlet/title/description on the right. Matches the podcast-card
- * reference the requester sent; links straight out to the video/episode
- * rather than playing inline, since that reference is clearly a "go
- * listen/watch at the source" link card, not an embedded player. */
+/**
+ * A video or podcast card: the full 16:9 thumbnail on top with a play button, then outlet, title and summary. Links out
+ * to the source rather than playing inline. YouTube's hqdefault is 4:3 with black bars, so it sits in a 16:9 frame that
+ * trims exactly the bars and nothing of the picture (Simone, 3 Dec: thumbnails "show properly and not cut off").
+ */
 function VideoEmbedCard({ item }: { item: MediaItem }) {
   const { lang } = useLanguage();
   const description = item.description ? (lang === "es" ? item.description.es : item.description.en) : undefined;
   const videoId = item.type === "youtube" ? extractYouTubeId(item.url) : null;
-  const thumbnailUrl = videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null;
+  const thumbnailUrl = item.imageUrl ?? (videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null);
 
   return (
     <a
       href={item.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex items-center gap-4 rounded-2xl border border-border bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md"
     >
-      <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-foreground/10">
+      <div className="relative aspect-video w-full overflow-hidden bg-[#f6fafc]">
         {thumbnailUrl ? (
           <img
             src={thumbnailUrl}
             alt=""
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <Mic size={22} className="text-foreground/40" />
+            <Mic size={34} className="text-foreground/40" />
           </div>
         )}
-        <span className="absolute inset-0 flex items-center justify-center bg-black/10 transition-colors group-hover:bg-black/20">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow">
-            <Play size={14} className="ms-0.5 fill-warm-terracotta text-warm-terracotta" />
+        <span className="absolute inset-0 flex items-center justify-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-md transition-transform duration-200 group-hover:scale-110">
+            <Play size={22} className="ms-1 fill-warm-terracotta text-warm-terracotta" />
           </span>
         </span>
       </div>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="text-xs font-bold uppercase tracking-wide text-foreground/50">{item.outlet}</p>
-        {item.title && (
-          <p className="text-sm font-semibold leading-snug text-foreground">{item.title}</p>
-        )}
-        {description && (
-          <p className="line-clamp-2 text-xs leading-snug text-foreground/60">{description}</p>
-        )}
-        {!description && item.note && (
-          <p className="line-clamp-2 text-xs leading-snug text-foreground/60">{item.note}</p>
-        )}
+      <div className="flex min-w-0 flex-col gap-1 p-5">
+        <p className="text-xs font-bold tracking-wide text-foreground/50">{item.outlet}</p>
+        {item.title && <p className="text-base font-semibold leading-snug text-foreground">{item.title}</p>}
+        {description && <p className="line-clamp-3 text-sm leading-relaxed text-foreground/65">{description}</p>}
+        {!description && item.note && <p className="line-clamp-3 text-sm leading-relaxed text-foreground/65">{item.note}</p>}
       </div>
     </a>
   );
@@ -354,7 +349,8 @@ function EmbedBody({ item }: { item: MediaItem }) {
         />
       )}
       {item.type === "x" && (
-        <blockquote className="twitter-tweet" data-dnt="true">
+        // hidden until X's script swaps it for the real post (its raw text would otherwise sit on the panel)
+        <blockquote className="twitter-tweet" data-dnt="true" style={{ visibility: "hidden", margin: 0 }}>
           <a href={item.url}>{item.outlet}</a>
         </blockquote>
       )}
@@ -373,14 +369,48 @@ function EmbedBody({ item }: { item: MediaItem }) {
 }
 
 /**
+ * Facebook's embed can only read a post's full address (facebook.com/<page>/posts/<number>, /reel/<number>,
+ * /videos/<number>). Short "share" links and slug-style post links show its dark "Video unavailable" box instead, so
+ * those go straight to the plain panel; the fix is the post's full link, or a screenshot in the sheet's Image URL.
+ */
+function canEmbed(item: MediaItem): boolean {
+  if (item.type !== "facebook") return true;
+  if (/facebook\.com\/share\//.test(item.url)) return false;
+  if (/\/posts\/(?!\d+\/?$)/.test(item.url)) return false;
+  return true;
+}
+
+/** The plain branded panel: the account, the platform and a link out. Used when there's no preview to show. */
+function PreviewPanel({ item }: { item: MediaItem }) {
+  const Icon = ICONS[item.type];
+  return (
+    <a
+      href={item.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex h-full min-h-[240px] w-full flex-col items-center justify-center gap-3 bg-[#f6fafc] p-6 text-center"
+    >
+      <span className="flex h-14 w-14 items-center justify-center rounded-md bg-white text-foreground shadow-sm">
+        <Icon size={26} />
+      </span>
+      <span className="text-sm font-bold text-foreground">{splitSocialLabel(item.outlet).account}</span>
+      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0079A8]">
+        {PLATFORM_NAMES[item.type] ?? item.outlet}
+        <ExternalLink size={12} />
+      </span>
+    </a>
+  );
+}
+
+/**
  * Loads a post's official embed only when its card comes near the screen, so fifteen social posts don't load fifteen
- * players up front. If nothing has rendered a few seconds after loading (an ad blocker, a private or deleted post),
- * it shows a plain branded panel that still links to the post, never an empty box.
+ * players up front. The embed shows at its own full height (never cropped). Until it has rendered, or if an ad blocker
+ * or a removed post stops it, the plain linked panel shows instead, so a card is never an empty box.
  */
 function LazyEmbed({ item }: { item: MediaItem }) {
   const holder = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     const el = holder.current;
     if (!el) return;
@@ -401,37 +431,38 @@ function LazyEmbed({ item }: { item: MediaItem }) {
     return () => io.disconnect();
   }, []);
   useEffect(() => {
-    if (!near) return;
-    const timer = window.setTimeout(() => {
-      if (!holder.current?.querySelector("iframe")) setFailed(true);
-    }, 9000);
-    return () => window.clearTimeout(timer);
+    const el = holder.current;
+    if (!near || !el) return;
+    // ready while the platform's frame has real height; Instagram can grow a frame and then shrink it to 2px when a
+    // post won't load, so this is re-checked rather than latched
+    const check = () => {
+      const frame = el.querySelector("iframe");
+      setReady(!!frame && frame.getBoundingClientRect().height > 80);
+    };
+    const mo = new MutationObserver(check);
+    mo.observe(el, { childList: true, subtree: true, attributes: true });
+    const poll = window.setInterval(check, 800);
+    const stop = window.setTimeout(() => window.clearInterval(poll), 45000);
+    return () => {
+      mo.disconnect();
+      window.clearInterval(poll);
+      window.clearTimeout(stop);
+    };
   }, [near]);
 
-  const Icon = ICONS[item.type];
-  if (failed) {
-    return (
-      <a
-        href={item.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center"
-      >
-        <span className="flex h-14 w-14 items-center justify-center rounded-md bg-white text-foreground shadow-sm">
-          <Icon size={26} />
-        </span>
-        <span className="text-sm font-bold text-foreground">{splitSocialLabel(item.outlet).account}</span>
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0079A8]">
-          {PLATFORM_NAMES[item.type] ?? item.outlet}
-          <ExternalLink size={12} />
-        </span>
-      </a>
-    );
-  }
   return (
-    // centred in the frame: a short video player sits mid-card instead of leaving white space below it
-    <div ref={holder} className="flex h-full w-full items-center justify-center py-3">
-      {near && <EmbedBody item={item} />}
+    <div className="relative">
+      {!ready && (
+        <div className="absolute inset-0 z-0">
+          <PreviewPanel item={item} />
+        </div>
+      )}
+      <div
+        ref={holder}
+        className={`relative z-10 flex w-full justify-center ${ready ? "py-3" : "min-h-[240px] items-center opacity-0"}`}
+      >
+        {near && <EmbedBody item={item} />}
+      </div>
     </div>
   );
 }
@@ -439,15 +470,16 @@ function LazyEmbed({ item }: { item: MediaItem }) {
 /**
  * Social coverage as previews of the posts themselves (Argie, 3 Dec 2026: "put the preview of each coverage, not
  * just socmed icon and link so it will be more enticing"). A row's own Image URL (a screenshot the team adds in the
- * PKF_Media sheet) shows first; otherwise the platform's official embed, cropped to a fixed height so the grid stays
- * even, with a link out to the full post.
+ * PKF_Media sheet, or one we keep in data/socialThumbs.ts) shows first, whole; otherwise the platform's official embed at
+ * its full height. The cards sit in columns (masonry) so different heights never leave gaps or get cut.
  */
 function SocialPreviewCard({ item }: { item: MediaItem }) {
   const Icon = ICONS[item.type];
   const { account, kind } = splitSocialLabel(item.outlet);
   const platform = PLATFORM_NAMES[item.type];
+  const thumb = item.imageUrl ?? socialThumb(item.url);
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md">
+    <article className="group mb-4 flex break-inside-avoid flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md">
       <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-foreground/5 text-foreground">
@@ -468,21 +500,23 @@ function SocialPreviewCard({ item }: { item: MediaItem }) {
           <ExternalLink size={15} />
         </a>
       </header>
-      <div className="relative h-[460px] overflow-hidden bg-[#f6fafc]">
-        {item.imageUrl ? (
-          <a href={item.url} target="_blank" rel="noopener noreferrer" className="block h-full w-full">
+      {/* shown whole at its own shape: a picture at its natural size, or the full embed (Simone, 3 Dec: "make sure the
+          thumbnail and the cards show properly and not cut off") */}
+      <div className="bg-[#f6fafc]">
+        {thumb ? (
+          <a href={item.url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden">
             <img
-              src={item.imageUrl}
-              alt={item.title ?? account}
+              src={thumb}
+              alt={item.title ?? `${account} on ${platform ?? "social media"}`}
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              className="block h-auto w-full transition-transform duration-300 group-hover:scale-[1.02]"
             />
           </a>
-        ) : (
+        ) : canEmbed(item) ? (
           <LazyEmbed item={item} />
+        ) : (
+          <PreviewPanel item={item} />
         )}
-        {/* the crop: a short white fade so the cut at the bottom looks intended */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#f6fafc] to-[#f6fafc]/0" />
       </div>
       {(item.title || item.note) && (
         <div className="px-4 pb-1 pt-3">
@@ -514,20 +548,31 @@ function OutletWall({ outlets, columns }: { outlets: OutletRef[]; columns: strin
       {outlets.map(({ name, logoUrl }) => {
         const { show, network } = splitOutlet(name);
         const logo = logoUrl ?? outletLogo(name);
-        const station = network ?? show;
         return (
           <li
             key={name}
             className="flex min-h-[132px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-border bg-white px-3 py-4 text-center"
           >
             {logo ? (
-              <img src={logo} alt={station} loading="lazy" className="h-14 w-auto max-w-[85%] object-contain" />
+              <>
+                <img src={logo} alt={show} loading="lazy" className="h-14 w-auto max-w-[85%] object-contain" />
+                <span className="text-xs font-semibold leading-snug text-foreground/65">{name}</span>
+              </>
             ) : network ? (
-              <span className="text-lg font-extrabold leading-tight text-foreground">{station}</span>
+              // no logo yet: the name set in bold, with the network or town under it
+              <>
+                <span className="text-base font-extrabold leading-tight text-foreground">{show}</span>
+                <span className="text-xs font-semibold leading-snug text-foreground/65">{network}</span>
+              </>
+            ) : name.length > 24 ? (
+              // a description rather than a name ("Regional radio stations across the island")
+              <>
+                <Radio size={26} className="text-foreground/60" aria-hidden="true" />
+                <span className="text-xs font-semibold leading-snug text-foreground/65">{name}</span>
+              </>
             ) : (
-              <Radio size={26} className="text-foreground/60" aria-hidden="true" />
+              <span className="text-base font-extrabold leading-tight text-foreground">{name}</span>
             )}
-            <span className="text-xs font-semibold leading-snug text-foreground/65">{show}</span>
           </li>
         );
       })}
@@ -866,12 +911,17 @@ export default function MediaPage() {
             CardComponent={RichEmbedCard}
             columns={2}
           />
-          <Section
-            id="social"
-            eyebrow={tx.socialMediaCoverage}
-            items={socialCoverage}
-            CardComponent={SocialPreviewCard}
-          />
+          {socialCoverage.length > 0 && (
+            <div id="social" className="mb-12 scroll-mt-28">
+              <p className="eyebrow mb-5">{tx.socialMediaCoverage}</p>
+              {/* two columns at most: Instagram embeds are at least 326px wide and Facebook ones 340px, so three columns would clip them */}
+              <div className="columns-1 gap-4 lg:columns-2">
+                {socialCoverage.map((item, i) => (
+                  <SocialPreviewCard key={`${item.url}-${i}`} item={item} />
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="flex flex-col gap-10 border-t border-border pt-10">
             <div id="broadcast" className="scroll-mt-28">
