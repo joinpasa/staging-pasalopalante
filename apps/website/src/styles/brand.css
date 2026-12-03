@@ -1,0 +1,135 @@
+/*
+ * Kindness Forward brand layer for the website redesign (local only, Dec 2026).
+ * Loaded after @shared/styles/index.css, so it wins over the old DM Sans / DM Serif look without touching the app.
+ *
+ * Brand Kit: Montserrat only; navy #0e234b, sky #00a3e0, orange #f37023, gold #fdb813, magenta #d81b60.
+ * House rules: no all caps, no exclamation marks, square-ish corners ("rounded edge looks ai"), no dark panels
+ * (not even navy: light backgrounds with navy type), colours at full strength, official logos only.
+ */
+@import "@fontsource-variable/montserrat/wght.css";
+
+:root {
+  --pkf-navy: #0e234b;
+  --pkf-sky: #00a3e0;
+  --pkf-orange: #f37023;
+  --pkf-gold: #fdb813;
+  --pkf-magenta: #d81b60;
+  --pkf-hair: #dcecf5;
+  --pkf-canvas: #f6fafc;
+  --pkf-sky-wash: #e8f6fc;
+  --pkf-sun-wash: #fff6e0;
+
+  /* the shared tokens, re-pointed for the website only */
+  --foreground: 220 69% 17%; /* navy type */
+  --radius: 4px;
+  --border: 203 56% 91%; /* hair #dcecf5 */
+
+  --font-brand: "Montserrat Variable", "Montserrat", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-brand);
+  color: var(--pkf-navy);
+  background: #fff;
+}
+
+h1, h2, h3, h4, h5, h6,
+.font-display,
+.headline-xl,
+.headline-lg,
+.headline-md {
+  font-family: var(--font-brand);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.font-serif {
+  font-family: var(--font-brand);
+}
+
+/* House rule: no all caps. The old eyebrow was spaced capitals; now it is a small bold label with a colour tick. */
+.eyebrow {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-weight: 700;
+  color: var(--pkf-orange);
+}
+.uppercase {
+  text-transform: none;
+}
+
+::selection {
+  background: var(--pkf-gold);
+  color: var(--pkf-navy);
+}
+
+:focus-visible {
+  outline: 3px solid var(--pkf-sky);
+  outline-offset: 2px;
+}
+
+/* Two-weight headline: a SemiBold line, then an ExtraBold line (Brand Kit). */
+.hl-light {
+  font-weight: 600;
+}
+.hl-heavy {
+  font-weight: 850;
+}
+
+/* Tag bars: words on solid brand-colour bars, one bar per line, slightly tilted. */
+.tag-bar {
+  display: inline-block;
+  padding: 0.08em 0.32em 0.12em;
+  line-height: 1.1;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.tag-bar--gold { background: var(--pkf-gold); color: var(--pkf-navy); }
+.tag-bar--sky { background: var(--pkf-sky); color: #fff; }
+.tag-bar--magenta { background: var(--pkf-magenta); color: #fff; }
+.tag-bar--orange { background: var(--pkf-orange); color: #fff; }
+.tag-bar--white { background: #fff; color: var(--pkf-navy); }
+
+/* The one allowed pill: the magenta URL pill. */
+.url-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--pkf-magenta);
+  color: #fff;
+  font-weight: 800;
+  padding: 0.22em 0.7em 0.26em;
+}
+
+/* The four-colour strip from the Brand Kit. */
+.brand-strip {
+  display: flex;
+  height: 6px;
+}
+.brand-strip > span { flex: 1; }
+.brand-strip > span:nth-child(1) { background: var(--pkf-sky); }
+.brand-strip > span:nth-child(2) { background: var(--pkf-orange); }
+.brand-strip > span:nth-child(3) { background: var(--pkf-gold); }
+.brand-strip > span:nth-child(4) { background: var(--pkf-magenta); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Lenis smooth scroll (only active when the SmoothScroll provider mounts) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
