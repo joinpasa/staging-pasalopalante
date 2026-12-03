@@ -12,11 +12,13 @@ import {
   Mic,
   Newspaper,
   Play,
+  Radio,
   Twitter,
   Youtube,
 } from "lucide-react";
 import { mediaSummary, type MediaItem } from "@/data/mediaCoverage";
-import { staticMediaCoverage, useMediaCoverage } from "@/hooks/useMediaCoverage";
+import { staticMediaCoverage, useMediaCoverage, type OutletRef } from "@/hooks/useMediaCoverage";
+import { outletLogo, splitOutlet } from "@/data/outletLogos";
 import { loadFacebookSdk, loadInstagramEmbed, loadTwitterWidgets } from "@/lib/socialEmbeds";
 
 // /media: 2025 Pásalo Pa'lante press coverage. Shown on both
@@ -310,6 +312,229 @@ function LinkedInEmbed({ item }: { item: MediaItem }) {
   );
 }
 
+const PLATFORM_NAMES: Partial<Record<MediaItem["type"], string>> = {
+  facebook: "Facebook",
+  instagram: "Instagram",
+  x: "X",
+  linkedin: "LinkedIn",
+  youtube: "YouTube",
+  spotify: "Spotify",
+};
+
+/** "Pelota Dura (Instagram reel)" → account "Pelota Dura", kind "Instagram reel". */
+function splitSocialLabel(outlet: string): { account: string; kind?: string } {
+  const m = outlet.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  return m ? { account: m[1], kind: m[2] } : { account: outlet };
+}
+
+/** Just the platform's own embed markup, with no card around it, plus the call that renders it. */
+function EmbedBody({ item }: { item: MediaItem }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = ref.current ?? undefined;
+    if (item.type === "facebook") loadFacebookSdk().then(() => window.FB?.XFBML.parse(node));
+    else if (item.type === "instagram") loadInstagramEmbed().then(() => window.instgrm?.Embeds.process());
+    else if (item.type === "x") loadTwitterWidgets().then(() => window.twttr?.widgets.load(node));
+  }, [item.type]);
+  const urn = item.type === "linkedin" ? extractLinkedInUrn(item.url) : null;
+  return (
+    <div ref={ref} className="flex w-full justify-center">
+      {item.type === "facebook" &&
+        (isFacebookVideoUrl(item.url) ? (
+          <div className="fb-video" data-href={item.url} data-width={EMBED_WIDTH} data-show-text="false" />
+        ) : (
+          <div className="fb-post" data-href={item.url} data-width={EMBED_WIDTH} />
+        ))}
+      {item.type === "instagram" && (
+        <blockquote
+          className="instagram-media"
+          data-instgrm-permalink={item.url}
+          data-instgrm-version="14"
+          style={{ margin: 0, width: "100%", maxWidth: EMBED_WIDTH, minWidth: 0, border: 0 }}
+        />
+      )}
+      {item.type === "x" && (
+        <blockquote className="twitter-tweet" data-dnt="true">
+          <a href={item.url}>{item.outlet}</a>
+        </blockquote>
+      )}
+      {urn && (
+        <iframe
+          title={item.outlet}
+          src={`https://www.linkedin.com/embed/feed/update/${urn}`}
+          height={560}
+          width="100%"
+          loading="lazy"
+          style={{ border: 0, maxWidth: EMBED_WIDTH }}
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * Loads a post's official embed only when its card comes near the screen, so fifteen social posts don't load fifteen
+ * players up front. If nothing has rendered a few seconds after loading (an ad blocker, a private or deleted post),
+ * it shows a plain branded panel that still links to the post, never an empty box.
+ */
+function LazyEmbed({ item }: { item: MediaItem }) {
+  const holder = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const el = holder.current;
+    if (!el) return;
+    if (!("IntersectionObserver" in window)) {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!near) return;
+    const timer = window.setTimeout(() => {
+      if (!holder.current?.querySelector("iframe")) setFailed(true);
+    }, 9000);
+    return () => window.clearTimeout(timer);
+  }, [near]);
+
+  const Icon = ICONS[item.type];
+  if (failed) {
+    return (
+      <a
+        href={item.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center"
+      >
+        <span className="flex h-14 w-14 items-center justify-center rounded-md bg-white text-foreground shadow-sm">
+          <Icon size={26} />
+        </span>
+        <span className="text-sm font-bold text-foreground">{splitSocialLabel(item.outlet).account}</span>
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0079A8]">
+          {PLATFORM_NAMES[item.type] ?? item.outlet}
+          <ExternalLink size={12} />
+        </span>
+      </a>
+    );
+  }
+  return (
+    // centred in the frame: a short video player sits mid-card instead of leaving white space below it
+    <div ref={holder} className="flex h-full w-full items-center justify-center py-3">
+      {near && <EmbedBody item={item} />}
+    </div>
+  );
+}
+
+/**
+ * Social coverage as previews of the posts themselves (Argie, 3 Dec 2026: "put the preview of each coverage, not
+ * just socmed icon and link so it will be more enticing"). A row's own Image URL (a screenshot the team adds in the
+ * PKF_Media sheet) shows first; otherwise the platform's official embed, cropped to a fixed height so the grid stays
+ * even, with a link out to the full post.
+ */
+function SocialPreviewCard({ item }: { item: MediaItem }) {
+  const Icon = ICONS[item.type];
+  const { account, kind } = splitSocialLabel(item.outlet);
+  const platform = PLATFORM_NAMES[item.type];
+  return (
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md">
+      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-foreground/5 text-foreground">
+            <Icon size={16} />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold leading-tight text-foreground">{account}</p>
+            {kind && <p className="truncate text-xs leading-tight text-foreground/55">{kind}</p>}
+          </div>
+        </div>
+        <a
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open the post from ${account} on ${platform ?? "the original site"} (opens in a new tab)`}
+          className="shrink-0 text-foreground/35 transition-colors hover:text-warm-terracotta"
+        >
+          <ExternalLink size={15} />
+        </a>
+      </header>
+      <div className="relative h-[460px] overflow-hidden bg-[#f6fafc]">
+        {item.imageUrl ? (
+          <a href={item.url} target="_blank" rel="noopener noreferrer" className="block h-full w-full">
+            <img
+              src={item.imageUrl}
+              alt={item.title ?? account}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+          </a>
+        ) : (
+          <LazyEmbed item={item} />
+        )}
+        {/* the crop: a short white fade so the cut at the bottom looks intended */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#f6fafc] to-[#f6fafc]/0" />
+      </div>
+      {(item.title || item.note) && (
+        <div className="px-4 pb-1 pt-3">
+          {item.title && <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">{item.title}</p>}
+          {item.note && <p className="line-clamp-2 text-xs leading-snug text-foreground/60">{item.note}</p>}
+        </div>
+      )}
+      <a
+        href={item.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-auto flex items-center justify-between gap-2 px-4 py-3 text-sm font-bold text-[#0079A8] hover:underline"
+      >
+        {platform ?? item.outlet}
+        <ExternalLink size={14} className="shrink-0" />
+      </a>
+    </article>
+  );
+}
+
+/**
+ * Broadcast, radio and other outlets as a wall of logos (Argie, 3 Dec 2026). Each tile shows the network's official
+ * logo with the show's name under it; an outlet we have no logo for shows its name set in bold instead, in the same
+ * tile, so the wall stays even.
+ */
+function OutletWall({ outlets, columns }: { outlets: OutletRef[]; columns: string }) {
+  return (
+    <ul className={`grid gap-3 ${columns}`}>
+      {outlets.map(({ name, logoUrl }) => {
+        const { show, network } = splitOutlet(name);
+        const logo = logoUrl ?? outletLogo(name);
+        const station = network ?? show;
+        return (
+          <li
+            key={name}
+            className="flex min-h-[132px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-border bg-white px-3 py-4 text-center"
+          >
+            {logo ? (
+              <img src={logo} alt={station} loading="lazy" className="h-14 w-auto max-w-[85%] object-contain" />
+            ) : network ? (
+              <span className="text-lg font-extrabold leading-tight text-foreground">{station}</span>
+            ) : (
+              <Radio size={26} className="text-foreground/60" aria-hidden="true" />
+            )}
+            <span className="text-xs font-semibold leading-snug text-foreground/65">{show}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** Dispatches every embeddable item to its platform's real embed — YouTube
  * thumbnail+play, Spotify's own player, or each social platform's official
  * widget — falling back to a plain link card for anything without one
@@ -507,21 +732,6 @@ function NewsCoverage({ items }: { items: MediaItem[] }) {
   );
 }
 
-function OutletChips({ names }: { names: string[] }) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {names.map((name) => (
-        <span
-          key={name}
-          className="rounded-full border border-border bg-white px-3.5 py-1.5 text-xs font-medium text-foreground/70"
-        >
-          {name}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 function compactNumber(n: number, locale: string) {
   return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(n);
 }
@@ -660,20 +870,17 @@ export default function MediaPage() {
             id="social"
             eyebrow={tx.socialMediaCoverage}
             items={socialCoverage}
+            CardComponent={SocialPreviewCard}
           />
 
-          <div className="grid grid-cols-1 gap-10 border-t border-border pt-10 md:grid-cols-2">
-            <div>
-              <p className="eyebrow mb-4">
-                {tx.broadcastRadio}
-              </p>
-              <OutletChips names={broadcastOutlets} />
+          <div className="flex flex-col gap-10 border-t border-border pt-10">
+            <div id="broadcast" className="scroll-mt-28">
+              <p className="eyebrow mb-4">{tx.broadcastRadio}</p>
+              <OutletWall outlets={broadcastOutlets} columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" />
             </div>
-            <div>
-              <p className="eyebrow mb-4">
-                {tx.otherOutletsReached}
-              </p>
-              <OutletChips names={otherOutletsReached} />
+            <div id="outlets" className="scroll-mt-28">
+              <p className="eyebrow mb-4">{tx.otherOutletsReached}</p>
+              <OutletWall outlets={otherOutletsReached} columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" />
             </div>
           </div>
 
