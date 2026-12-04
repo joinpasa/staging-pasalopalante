@@ -8,6 +8,10 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ---
 
+## 2026-12-04 — sim1
+
+- **SHRM has its new logo on the Partners page.** SHRM asked, through PSol, for its partner logo to be updated to the new one with the "Better Workplaces Better World" line. The file is swapped in place, so both SHRM listings on /partners show it straight away and the PKF_Partners sheet needed no change. The SHRM Foundation listing is separate and stays as it was.
+
 ## 2026-12-02 — sim1
 
 - **In the Press (/media): news coverage is grouped by event.** Argie asked to collate the articles by event title, because the list kept growing downward. The Articles and Digital Press area now has a row of event tabs with story counts (All, 11/11: Pause for Love, Global Kindness Season launch, SHRM, LA Fashion Closet, Yoga Vidya, JA network, Los Angeles Tribune, Pásalo Pa'lante 2025 world record). A tab shows just that event's stories; "All" shows each event as its own block with three stories and a "See all" button, so the page stays short. The tabs scroll sideways on phones. The event comes from two new columns in the PKF_Media sheet, "Event" and "Event ES" (O and P, after Internal Notes, so nothing else moved). Stories with no event show under "More coverage". A card with no headline now shows the outlet name instead of an empty space. The separate "Digital press" link in the /media menu is gone, since it's all one area now.
