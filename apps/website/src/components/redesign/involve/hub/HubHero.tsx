@@ -7,6 +7,10 @@ import carePhoto from "@/assets/community-5.jpg";
 import { useInvolveCopy } from "../copy";
 import { MediaHeadline, WrappedPhoto } from "../ui";
 
+// look B's satin ribbon round the hero photo (RIBBON_LOOK in lib/ribbon.ts; ignored in look A): one visible twist as it
+// crosses the photo's lower corner (clear of the faces), with a light shadow under it on the photo
+const HERO_SATIN = { twists: [0.17], twistLength: 2.6 };
+
 /**
  * Get Involved hero, on white: a two-weight headline with real people set between the words (a photo and a short
  * clip from Puerto Rico grow open once the words are up), one short paragraph, one button down to the four ways, and
@@ -57,7 +61,7 @@ export default function HubHero() {
         </div>
 
         <div className="relative z-[2] lg:col-span-5">
-          <WrappedPhoto src={carePhoto} alt={h.heroAlt} aspect="4 / 5" position="58% 35%" tone="sky" play="load" eager block="#fdb813" className="max-w-[500px]" />
+          <WrappedPhoto src={carePhoto} alt={h.heroAlt} aspect="4 / 5" position="58% 35%" tone="sky" play="load" eager block="#fdb813" satin={HERO_SATIN} className="max-w-[500px]" />
         </div>
       </div>
     </section>

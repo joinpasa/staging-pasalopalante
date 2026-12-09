@@ -111,10 +111,10 @@ export default function LegalLayout({
         >
           <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
             <div className="absolute inset-0 hidden md:block">
-              <SectionRibbon anchors={[pt(0.5, 1.12), pt(0.78, 0.55), pt(1.06, 0.3)]} tone={look.ribbon} wmin={56} wmax={66} tip={180} base={1200} minScale={0.6} px={60} pxSmall={38} capStart capEnd duration={1.6} delay={0.5} />
+              <SectionRibbon anchors={[pt(0.56, 0.84), pt(0.78, 0.5), pt(0.96, 0.17)]} tone={look.ribbon} wmin={56} wmax={66} tip={180} base={1200} minScale={0.6} px={60} duration={1.6} delay={0.5} />
             </div>
-            <div className="absolute inset-0 md:hidden">
-              <SectionRibbon anchors={[pt(-0.1, 1.04), pt(0.5, 0.9), pt(1.1, 0.96)]} tone={look.ribbon} wmin={34} wmax={40} tip={90} base={390} minScale={1} px={40} pxSmall={36} capStart capEnd duration={1.6} delay={0.5} />
+            <div className="absolute inset-x-0 bottom-0 h-[96px] md:hidden">
+              <SectionRibbon anchors={[pt(0.07, 0.6), pt(0.5, 0.38), pt(0.93, 0.56)]} tone={look.ribbon} wmin={24} wmax={28} tip={90} base={390} minScale={1} px={40} pxSmall={28} duration={1.6} delay={0.5} />
             </div>
           </div>
           <div className="relative">

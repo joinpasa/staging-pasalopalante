@@ -58,6 +58,12 @@ export interface Ribbon3DShape {
   bank?: number;
   /** what the ribbon wraps round */
   wraps?: WrapSpec[];
+  /**
+   * Look B (satin, RIBBON_LOOK in lib/ribbon.ts): each visible twist dives a little in depth as it turns over, the way a
+   * real ribbon folds, so from the front it narrows to about half its width and shows its reverse face, instead of
+   * being stretched to keep the outline.
+   */
+  satin?: boolean;
 }
 
 export interface StripData {
@@ -79,6 +85,10 @@ export interface StripData {
   bounds: { x0: number; y0: number; x1: number; y1: number };
   /** the passes found over each wrap, for debugging: [wrap index, start arc, end arc, side] */
   passes: [number, number, number, Side][];
+  /** the widest width (viewBox units) */
+  wmax: number;
+  /** a ring round a globe turns about its own axis (ringStrip): the axis (unit) and a point on it, y up */
+  spin?: { axis: [number, number, number]; centre: [number, number, number] };
 }
 
 type V3 = [number, number, number];
@@ -307,6 +317,8 @@ export function ribbonStrip(
       z[i] += D * (2 * smooth01(u) - 1);
     }
   }
+  const satinTwists = !!shape.satin && !hiddenTwists;
+  if (satinTwists) for (const t of tw) diveAt(z, arc, t.s, t.half);
   // ---- 3D frame (y up) and the strip ----
   const centre = new Float32Array(n * 3);
   const half = new Float32Array(n * 3);
@@ -332,7 +344,7 @@ export function ribbonStrip(
     const N = norm(cross(T, W));
     // keep the outline as designed where the ribbon only banks: widen by 1 / cos(bank). A visible twist necks a little
     // less than a bare strip would (never under 40% of the width); a hidden one is left as it is.
-    const twistComp = hiddenTwists ? 1 : 1 / Math.max(0.4, Math.abs(Math.cos(roll[i] - bankA[i])));
+    const twistComp = hiddenTwists || satinTwists ? 1 : 1 / Math.max(0.4, Math.abs(Math.cos(roll[i] - bankA[i])));
     const comp = Math.max(1 / Math.max(0.6, Math.cos(bankA[i])), twistComp);
     const h = hw[i] * comp;
     centre.set([px[i], -py[i], z[i]], i * 3);
@@ -360,6 +372,173 @@ export function ribbonStrip(
     tip,
     bounds: { x0: bx0, y0: by0, x1: bx1, y1: by1 },
     passes: passes.map((p) => [p.wrap, arc[p.i0], arc[p.i1], p.side]),
+    wmax,
+  };
+}
+
+/**
+ * A satin twist's dive: an S in depth centred on the turn (back to level a little either side), steepest, about 40
+ * degrees, just where the ribbon is edge-on. Seen from the front, the fold then shows as a soft neck, never a pinch to a
+ * line. (Holding the width up through the turn was tried: on a dive this steep it smears the edge sideways into a bite.)
+ */
+const DIVE_SLOPE = 0.85;
+function diveAt(depth: Float64Array, arc: Float64Array, s0: number, half: number) {
+  const L = half * 0.55;
+  const A = DIVE_SLOPE * L;
+  for (let i = 0; i < depth.length; i++) {
+    const u = (arc[i] - s0) / L;
+    if (Math.abs(u) < 6) depth[i] += A * u * Math.exp(-(u * u) / 2);
+  }
+}
+
+/** A ring round a globe (look B on the homepage): see ringStrip. */
+export interface RingSpec {
+  /** the globe, viewBox units, y down */
+  cx: number;
+  cy: number;
+  r: number;
+  /** the ring's radius as a share of the globe's (default 1.22) */
+  radius?: number;
+  /** tilt about the horizontal axis, radians: the front half dips below the globe's middle (default 0.34) */
+  tilt?: number;
+  /** turn in the screen plane, radians, clockwise on screen (default -0.12) */
+  roll?: number;
+  /** how far round it goes, in turns (default 1.12: the two ends overlap a little, side by side) */
+  turns?: number;
+  /** where it starts round the ring, radians from the front, towards the right (default -2.3: low on the left, behind) */
+  start?: number;
+}
+
+/**
+ * The globe ring as a real 3D ring: a belt of ribbon slightly wider than the globe, tilted so its front half runs
+ * across the globe's lower half and its back half passes behind it, going round a little more than once (a slow helix,
+ * so the overlapping ends lie side by side), with tapered ends and the usual swell. The outer face is the front face;
+ * at the back the inner face shows, in the deeper shade. Visible twists (fractions of the length) dive outwards as they
+ * turn. The scene hides what passes behind the globe by depth, and turns the whole ring about its own axis (`spin`).
+ */
+export function ringStrip(spec: RingSpec, opts: RibbonOptions & { reverse?: boolean } = {}, shape: { twists?: number[]; twistLength?: number } = {}): StripData | null {
+  const { wmin = 54, wmax = 62, capStart = false, capEnd = false, reverse = false } = opts;
+  if (!(spec.r > 0)) return null;
+  const R0 = spec.r * (spec.radius ?? 1.22);
+  const tilt = spec.tilt ?? 0.34;
+  const roll = spec.roll ?? -0.12;
+  const turns = spec.turns ?? 1.12;
+  const th0 = spec.start ?? -2.3;
+  const sweep = 2 * Math.PI * turns;
+  // the axial rise per turn: the overlapping ends sit side by side with a small gap
+  const pitch = wmax * 1.18;
+  const ct = Math.cos(tilt);
+  const st = Math.sin(tilt);
+  const cr = Math.cos(-roll);
+  const sr = Math.sin(-roll);
+  // local frame: the ring lies in the x-z plane round the +y axis, angle 0 at the front (+z), growing towards +x;
+  // tilted about x (the front dips), then turned in the screen plane
+  const M = (v: V3): V3 => {
+    const y1 = v[1] * ct - v[2] * st;
+    const z1 = v[1] * st + v[2] * ct;
+    return [v[0] * cr - y1 * sr, v[0] * sr + y1 * cr, z1];
+  };
+  const C: V3 = [spec.cx, -spec.cy, 0];
+  const axis = M([0, 1, 0]);
+
+  // samples by angle (even enough: the radius hardly changes), then arc length in 3D
+  const approx = sweep * R0;
+  const n = Math.max(120, Math.min(2400, Math.round(approx / Math.max(1, wmax / 18)) + 1));
+  const ang = new Float64Array(n);
+  for (let i = 0; i < n; i++) ang[i] = th0 + (sweep * i) / (n - 1);
+  const arcLen = (rad: (i: number) => number) => {
+    const a = new Float64Array(n);
+    let prev: V3 | null = null;
+    for (let i = 0; i < n; i++) {
+      const p: V3 = [rad(i) * Math.sin(ang[i]), (pitch * (ang[i] - th0 - sweep / 2)) / (2 * Math.PI), rad(i) * Math.cos(ang[i])];
+      a[i] = prev ? a[i - 1] + Math.hypot(p[0] - prev[0], p[1] - prev[1], p[2] - prev[2]) : 0;
+      prev = p;
+    }
+    return a;
+  };
+  let arc = arcLen(() => R0);
+  let total = arc[n - 1];
+  // twists and their outward dives
+  const half = ((shape.twistLength ?? 3) * wmax) / 2;
+  const tws = (shape.twists ?? []).map((f) => f * total);
+  const dive = new Float64Array(n);
+  for (const s0 of tws) diveAt(dive, arc, s0, half);
+  arc = arcLen((i) => R0 + dive[i]);
+  total = arc[n - 1];
+
+  const tip = Math.min(opts.tip ?? 220, total * (opts.tipCap ?? 0.3));
+  const centre = new Float32Array(n * 3);
+  const halfV = new Float32Array(n * 3);
+  const tangent = new Float32Array(n * 3);
+  const normal = new Float32Array(n * 3);
+  const grad = new Float32Array(n);
+  const P: V3[] = [];
+  for (let i = 0; i < n; i++) {
+    const rr = R0 + dive[i];
+    const l = M([rr * Math.sin(ang[i]), (pitch * (ang[i] - th0 - sweep / 2)) / (2 * Math.PI), rr * Math.cos(ang[i])]);
+    P.push([C[0] + l[0], C[1] + l[1], C[2] + l[2]]);
+  }
+  for (let i = 0; i < n; i++) {
+    const a = P[Math.max(0, i - 1)];
+    const b = P[Math.min(n - 1, i + 1)];
+    const T = norm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
+    // the width runs along the ring's axis (a belt), square to the tangent
+    const d = T[0] * axis[0] + T[1] * axis[1] + T[2] * axis[2];
+    const W0 = norm([axis[0] - T[0] * d, axis[1] - T[1] * d, axis[2] - T[2] * d]);
+    const B0 = cross(T, W0); // outwards
+    let rho = 0;
+    for (const s0 of tws) rho += Math.PI * smooth01((arc[i] - (s0 - half)) / (2 * half));
+    const c = Math.cos(rho);
+    const sn = Math.sin(rho);
+    const W: V3 = [c * W0[0] + sn * B0[0], c * W0[1] + sn * B0[1], c * W0[2] + sn * B0[2]];
+    const N = norm(cross(T, W));
+    const w = wmin + (wmax - wmin) * Math.sin((Math.PI * arc[i]) / total) ** 2;
+    const fromStart = capStart ? 1 : arc[i] / tip;
+    const fromEnd = capEnd ? 1 : (total - arc[i]) / tip;
+    const t = Math.min(1, fromStart, fromEnd);
+    const h = (w / 2) * Math.max(0.008, Math.sin((t * Math.PI) / 2)) ** 0.75;
+    centre.set(P[i], i * 3);
+    halfV.set([W[0] * h, W[1] * h, W[2] * h], i * 3);
+    tangent.set(T, i * 3);
+    normal.set(N, i * 3);
+    const g = arc[i] / total;
+    grad[i] = reverse ? 1 - g : g;
+  }
+  // bounds for any turn of the ring about its axis: the whole band it sweeps
+  const rMax = R0 + 0.61 * DIVE_SLOPE * half * 0.55 + wmax / 2;
+  const aMax = (pitch * turns) / 2 + wmax / 2;
+  let bx0 = Infinity;
+  let by0 = Infinity;
+  let bx1 = -Infinity;
+  let by1 = -Infinity;
+  for (let k = 0; k < 96; k++) {
+    const f = (2 * Math.PI * k) / 96;
+    for (const ax of [-aMax, aMax]) {
+      for (const rr of [R0 - wmax / 2, rMax]) {
+        const l = M([rr * Math.sin(f), ax, rr * Math.cos(f)]);
+        const x = C[0] + l[0];
+        const y = -(C[1] + l[1]);
+        bx0 = Math.min(bx0, x);
+        bx1 = Math.max(bx1, x);
+        by0 = Math.min(by0, y);
+        by1 = Math.max(by1, y);
+      }
+    }
+  }
+  return {
+    n,
+    centre,
+    half: halfV,
+    tangent,
+    normal,
+    arc: Float32Array.from(arc),
+    grad,
+    length: total,
+    tip,
+    bounds: { x0: bx0, y0: by0, x1: bx1, y1: by1 },
+    passes: [],
+    wmax,
+    spin: { axis, centre: C },
   };
 }
 

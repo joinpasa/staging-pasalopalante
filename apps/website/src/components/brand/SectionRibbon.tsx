@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Ribbon, { type RibbonProps } from "@/components/brand/Ribbon";
 import type { RibbonWrap } from "@/components/brand/Ribbon3DLayer";
 import type { Anchor } from "@/lib/ribbon";
+import type { RingSpec } from "@/lib/ribbon3d/geometry";
 
 type Rect = { x: number; y: number; w: number; h: number };
 
@@ -16,6 +17,8 @@ export interface SectionRibbonProps
    * anchors (a circle's radius is a fraction of the box width).
    */
   wraps?: RibbonWrap[];
+  /** look B's globe ring (see Ribbon3D.tsx): the globe as fractions of this box (its radius a fraction of the width) */
+  ring?: RingSpec;
   /** body widths, tip length and loop size in px for a 1440 px wide box; scaled with the box */
   wmin?: number;
   wmax?: number;
@@ -47,6 +50,7 @@ export default function SectionRibbon({
   minScale = 0.42,
   className = "",
   style,
+  ring,
   ...rest
 }: SectionRibbonProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -81,6 +85,7 @@ export default function SectionRibbon({
             circle: w.circle && { cx: w.circle.cx * box.w, cy: w.circle.cy * box.h, r: w.circle.r * box.w },
             front: w.front?.map((r) => ({ x: r.x * box.w, y: r.y * box.h, w: r.w * box.w, h: r.h * box.h })),
           }))}
+          ring={ring && { ...ring, cx: ring.cx * box.w, cy: ring.cy * box.h, r: ring.r * box.w }}
           width={box.w}
           height={box.h}
           wmin={wmin * s}

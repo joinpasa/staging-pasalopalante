@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import SectionRibbon from "@/components/brand/SectionRibbon";
-import { useRibbon3D } from "@/components/brand/Ribbon3DLayer";
+import { useRibbon3D, type SatinOptions } from "@/components/brand/Ribbon3DLayer";
 import { pt, type Anchor, type RibbonTone } from "@/lib/ribbon";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import Navbar from "@/components/Navbar";
@@ -220,6 +220,7 @@ export function WrappedPhoto({
   play = "view",
   eager = false,
   block,
+  satin,
   className = "",
   children,
 }: {
@@ -228,6 +229,8 @@ export function WrappedPhoto({
   sizes?: string;
   alt: string;
   aspect: string;
+  /** look B's satin ribbon here (RIBBON_LOOK in lib/ribbon.ts; ignored in look A): the showcase hero sets it */
+  satin?: SatinOptions;
   position?: string;
   video?: { name: string; base?: string; mp4Only?: boolean };
   tone: RibbonTone;
@@ -295,7 +298,7 @@ export function WrappedPhoto({
         />
       )}
       {frame && <SectionRibbon {...ribbon} engine="svg" className="z-0" style={flatStyle} />}
-      {frame && in3D && <SectionRibbon {...ribbon} wraps={[{ el: cardRef, over: ["front", "behind"] }]} onLive={setLive3D} className="z-[2]" />}
+      {frame && in3D && <SectionRibbon {...ribbon} wraps={[{ el: cardRef, over: ["front", "behind"] }]} satin={satin} onLive={setLive3D} className="z-[2]" />}
       <motion.div
         ref={cardRef}
         className={`photo-card relative z-[1] w-full ${flip ? "rotate-[-1.2deg]" : "rotate-[1.2deg]"}`}

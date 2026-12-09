@@ -2,7 +2,7 @@ import { ArrowDown, ArrowRight, ExternalLink } from "lucide-react";
 import { motion, useMotionTemplate, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { useLayoutEffect, useRef, useState } from "react";
 import SectionRibbon from "@/components/brand/SectionRibbon";
-import { loop, pt } from "@/lib/ribbon";
+import { loop, pt, type Anchor } from "@/lib/ribbon";
 import { EASE } from "@/lib/motion";
 import { Magnetic } from "@/components/home/motion";
 import { useLanguage } from "@shared/contexts/LanguageContext";
@@ -24,9 +24,33 @@ import { countdown, pad2, phaseAt, useNow, useTimeFormat, useVisitorZone } from 
  * Reduced motion: no pin, the opening shows its end state as a still (the photo in its window with the headline on it).
  */
 
-// the ribbon in the space above the photo window (fractions of that space): it comes out from behind the window at the
-// left, loops once behind the date's letters and leaves past the top right
-const DATE_RIBBON = [pt(-0.06, 1.12), pt(0.2, 0.92), loop(0.47, 0.66), pt(0.75, 0.44), pt(1.06, 0.1)];
+// the ribbon in the space above the photo window (fractions of that space). On wide screens that space starts under the
+// fixed site header (RIBBON_TOP), and the loop is fitted to it, so the loop and the ends are never cut by the header's
+// edge (9 Dec: the loop's top and the tail used to run straight under it).
+const RIBBON_TOP = 72;
+/**
+ * Wide screens. With room between the lockup and the call to action (1200 px and up), the ribbon comes out from behind
+ * the window at the left, rises into one loop between them (flattened into a tilted ring if the space is short) and
+ * goes back behind the window on the right, a ribbon wrapped round the photo. Narrower, the loop sinks behind the date
+ * and peeks over the photo, and the ribbon leaves through the right edge under the call to action, as on phones.
+ */
+function dateRibbon(geo: Geo): Anchor[] {
+  const hBox = Math.max(120, geo.top - RIBBON_TOP);
+  // the ribbon's width and loop radius here: SectionRibbon px 64 held to the thickness rule, and openLoop's radius
+  const w = geo.w >= 1100 ? 64 : 60;
+  const b = Math.max(120 * Math.min(1.25, Math.max(0.42, geo.w / 1440)), 2.6 * w);
+  if (geo.w >= 1200) {
+    const k = Math.min(1, Math.max(0.45, (hBox + 4 - w) / (2 * b)));
+    const cy = 12 + w / 2 + b * k;
+    // the tail goes back in well inside the window's right edge (wide screens have a broad margin beside it)
+    const end = 1 - (geo.side + 150) / geo.w;
+    return [pt(-0.06, 1.16), pt(0.2, 0.92), loop(0.47, cy / hBox, k), pt(end - 0.13, 0.7), pt(end, 1.32)];
+  }
+  // the loop's top clears the lockup row (it ends about 82 px under the header)
+  const k = 0.55;
+  const cy = 90 + w / 2 + b * k;
+  return [pt(-0.08, 1.12), pt(0.2, 0.97), loop(0.5, cy / hBox, k), pt(0.76, 0.7), pt(1.08, 0.62)];
+}
 // phones: the lockup takes the top of this space, so the loop sinks to peek over the photo behind the giant date, and
 // the ribbon leaves through the free band between the lockup and "December"
 const DATE_RIBBON_PHONE = [pt(-0.08, 1.1), pt(0.2, 0.97), loop(0.5, 0.9), pt(0.76, 0.69), pt(1.1, 0.64)];
@@ -152,8 +176,8 @@ function Opening() {
         />
 
         {/* the ribbon, behind the date's letters and behind the photo window, leaving with the date */}
-        <motion.div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0" style={{ height: geo.top, y: still ? 0 : topY, opacity: still ? 1 : topFade }}>
-          <SectionRibbon key={small ? "phone" : "wide"} anchors={small ? DATE_RIBBON_PHONE : DATE_RIBBON} tone="sun" px={64} pxSmall={30} wmin={56} wmax={70} tip={220} duration={2.2} delay={0.7} viewAmount={0} />
+        <motion.div aria-hidden="true" className="pointer-events-none absolute inset-x-0" style={{ top: small ? 0 : RIBBON_TOP, height: small ? geo.top : geo.top - RIBBON_TOP, y: still ? 0 : topY, opacity: still ? 1 : topFade }}>
+          <SectionRibbon key={small ? "phone" : "wide"} anchors={small ? DATE_RIBBON_PHONE : dateRibbon(geo)} tone="sun" px={64} pxSmall={30} wmin={56} wmax={70} tip={220} duration={2.2} delay={0.7} viewAmount={0} />
         </motion.div>
 
         {/* the top: lockup, call to action, the date */}

@@ -30,6 +30,37 @@ export type Pt = [number, number];
 export const RIBBON_3D = true;
 export const RIBBON_DEPTH = false;
 
+/**
+ * RIBBON_LOOK (9 Dec 2026, Simone's choice between two looks for the 3D ribbons on the showcase spots: the homepage
+ * globe, the about hero, the homepage why-story loop and the get-involved hero; every other ribbon stays as it is).
+ * - "A": today's look. Matte brand colour with a very soft sheen, turns hidden out of sight, the globe ring drawn as a
+ *   tilted loop that passes in front of the globe and behind it.
+ * - "B": real satin ribbon. Visible twists that show the deeper reverse face, shading across the width that follows the
+ *   curl, a soft sheen line along the length that moves a little with the scroll, the globe ring as a true ring that
+ *   goes round the globe (behind on one side, in front on the other) and turns slowly, and one very light contact
+ *   shadow where the ribbon passes in front of a photo.
+ * Both keep the brand colours at full strength, the thickness and one-loop rules, and the flat fallback for reduced
+ * motion, low-powered devices and no WebGL. While developing, `?look=a` or `?look=b` overrides it for that visit.
+ */
+export const RIBBON_LOOK: "A" | "B" = "A";
+
+export function ribbonLook(): "A" | "B" {
+  if (import.meta.env?.DEV && typeof window !== "undefined") {
+    try {
+      const q = new URLSearchParams(window.location.search).get("look")?.toUpperCase();
+      if (q === "A" || q === "B") {
+        window.sessionStorage.setItem("ribbon-look", q);
+        return q;
+      }
+      const kept = window.sessionStorage.getItem("ribbon-look");
+      if (kept === "A" || kept === "B") return kept;
+    } catch {
+      // storage blocked: use the switch
+    }
+  }
+  return RIBBON_LOOK;
+}
+
 function devOverride(): string | null {
   if (!import.meta.env?.DEV || typeof window === "undefined") return null;
   try {

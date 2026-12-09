@@ -206,7 +206,7 @@ export function Finale() {
     <section className="relative isolate overflow-hidden bg-pkf-magenta text-white">
       <div className="pointer-events-none absolute inset-0 z-0 hidden lg:block">
         <SectionRibbon
-          anchors={[pt(0.5, 1.12), pt(0.66, 0.78), loop(0.82, 0.42), pt(1.06, 0.2)]}
+          anchors={[pt(0.57, 0.86), loop(0.8, 0.46), pt(1.06, 0.2)]}
           tone="sun"
           wmin={60}
           wmax={78}

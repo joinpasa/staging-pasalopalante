@@ -9,7 +9,7 @@ import LatestPledges, { type GlobePulse } from "./LatestPledges";
 import RollingNumber from "@/components/brand/RollingNumber";
 import SectionRibbon from "@/components/brand/SectionRibbon";
 import { useRibbon3D } from "@/components/brand/Ribbon3DLayer";
-import { loop, pt } from "@/lib/ribbon";
+import { loop, pt, ribbonLook } from "@/lib/ribbon";
 import { normalizeCountry } from "@/lib/countryNames";
 import { useHomeCopy } from "./copy";
 import { useCountryCounts } from "./data";
@@ -51,6 +51,12 @@ const ringProps = {
   scrubEnd: "top -30%",
 };
 
+// look B (RIBBON_LOOK in lib/ribbon.ts): the ring is a real ring round the globe, a little wider than it and tilted, so
+// its front half crosses the globe's lower half and its back half goes behind it; it turns slowly about its own axis,
+// with one twist that travels round (the anchors above still draw the flat fallback)
+const RING_B = { cx: GLOBE.cx, cy: GLOBE.cy, r: GLOBE.r };
+const RING_B_SATIN = { twists: [0.5] };
+
 export default function WaveMap() {
   const { lang } = useLanguage();
   const c = useHomeCopy().map;
@@ -59,6 +65,7 @@ export default function WaveMap() {
   const onScreen = useInView(ref);
   const [pulse, setPulse] = useState<GlobePulse | null>(null);
   const ring3D = useRibbon3D();
+  const [look] = useState(ribbonLook);
   // flat pair underneath until the 3D ring is drawn (see WrappedPhoto)
   const [ringLive, setRingLive] = useState(false);
   const ringFlat = ringLive ? { visibility: "hidden" as const } : undefined;
@@ -129,13 +136,19 @@ export default function WaveMap() {
           </div>
           <div className="hidden lg:contents">
             <SectionRibbon {...ringProps} engine="svg" front={RING_FRONT} className="z-[2]" style={ringFlat} />
-            {ring3D && (
+            {ring3D && look === "A" && (
               <SectionRibbon
                 {...ringProps}
                 wraps={[{ circle: { cx: GLOBE.cx, cy: GLOBE.cy, r: GLOBE.r }, over: ["front", "behind"] }]}
                 onLive={setRingLive}
                 className="z-[2]"
               />
+            )}
+            {/* look B: the real ring. It draws in quickly once the globe has settled (done by the time the globe is
+                mid-screen), then keeps turning. Wide screens only, as in A: on a phone the globe fills the width, so
+                there is no room to see a ring go round it. */}
+            {ring3D && look === "B" && (
+              <SectionRibbon {...ringProps} scrubStart="top 12%" scrubEnd="top -12%" ring={RING_B} satin={RING_B_SATIN} onLive={setRingLive} className="z-[2]" />
             )}
           </div>
         </div>

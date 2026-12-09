@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { animate as animateValue } from "framer-motion";
-import { RIBBON_GRADIENTS, progressRange, ribbon3DOn, type Anchor, type RibbonOptions, type RibbonProgress, type RibbonTone } from "@/lib/ribbon";
-import { ribbonStrip, type Rect, type Side, type WrapSpec } from "@/lib/ribbon3d/geometry";
-import type { Occluder, RibbonScene } from "@/lib/ribbon3d/scene";
+import { RIBBON_GRADIENTS, progressRange, ribbon3DOn, ribbonLook, type Anchor, type RibbonOptions, type RibbonProgress, type RibbonTone } from "@/lib/ribbon";
+import { ribbonStrip, ringStrip, type Rect, type RingSpec, type Side, type WrapSpec } from "@/lib/ribbon3d/geometry";
+import type { Occluder, RibbonScene, ShadowRect } from "@/lib/ribbon3d/scene";
 import { prefersReducedMotion, ScrollTrigger } from "@/lib/motion";
 
 /**
@@ -40,6 +40,26 @@ export interface Ribbon3DOptions {
   drift?: boolean;
   /** very soft sheen of the same colour, 0 = matte (default 0.12) */
   sheen?: number;
+  /**
+   * Look B on a showcase ribbon (RIBBON_LOOK in lib/ribbon.ts; ignored in look A): satin shading and a sheen line that
+   * moves with the scroll, visible twists at these places (0..1 along the ribbon) that show the deeper reverse face,
+   * and one very light contact shadow where it passes in front of a photo (a rect wrap; `shadow: false` turns it off).
+   */
+  satin?: SatinOptions;
+  /** look B's globe ring: the ribbon is drawn as a real ring round this globe (viewBox units, y down) instead of along
+   * its anchors, and turns slowly about its own axis. Needs `satin`; the anchors still draw the flat fallback. */
+  ring?: RingSpec;
+}
+
+export interface SatinOptions {
+  /** visible twists, 0..1 along the ribbon (each dives as it turns, so it narrows to about half its width) */
+  twists?: number[];
+  /** a twist's length in ribbon widths (default 3) */
+  twistLength?: number;
+  /** largest bank into a bend, radians (default 0.7: satin rolls into its bends more than look A) */
+  bank?: number;
+  /** the contact shadow on photos it passes in front of (default true) */
+  shadow?: boolean;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -231,6 +251,7 @@ export function Ribbon3DLayer(props: Ribbon3DLayerProps) {
     const t0 = performance.now();
     let view = { x0: 0, y0: 0, x1: 1, y1: 1 };
     let ready = false;
+    const look = ribbonLook();
 
     const markReady = (v: boolean) => {
       if (ready === v) return;
@@ -248,6 +269,8 @@ export function Ribbon3DLayer(props: Ribbon3DLayerProps) {
       const toView = (x: number, y: number) => [(x - r.left - fit.ox) / fit.sx, (y - r.top - fit.oy) / fit.sy] as const;
       const wraps: WrapSpec[] = [];
       const occ: Occluder[] = [];
+      // per wrap: where look B's contact shadow may fall (photos and cards only)
+      const shade: (ShadowRect | null)[] = [];
       let pending: HTMLImageElement | null = null;
       for (const w of p.wraps ?? []) {
         let rect: Rect | null = null;
@@ -278,25 +301,33 @@ export function Ribbon3DLayer(props: Ribbon3DLayerProps) {
         if (circle) {
           wraps.push({ shape: { kind: "sphere", ...circle }, over: w.over, front: w.front });
           occ.push({ kind: "sphere", x: circle.cx, y: circle.cy, w: circle.r * 2, h: circle.r * 2, r: circle.r });
+          shade.push(null);
         } else if (rect && img) {
           const alpha = alphaSampler(img, rect);
           if (!alpha) continue;
           wraps.push({ shape: { kind: "mask", rect, alpha }, over: w.over, front: w.front });
           occ.push({ kind: "mask", x: rect.x, y: rect.y, w: rect.w, h: rect.h, image: img, fit: "cover" });
+          shade.push(null);
         } else if (rect) {
           wraps.push({ shape: { kind: "rect", rect }, over: w.over, front: w.front });
+          const cx = rect.x + rect.w / 2;
+          const cy = rect.y + rect.h / 2;
           if (Math.abs(angle) > 0.001 && w.el?.current) {
             // a tilted frame: the box above is its upright bounding box; the occluder is the frame itself, turned
             const el = w.el.current;
             const fw2 = el.offsetWidth / fit.sx;
             const fh2 = el.offsetHeight / fit.sy;
-            const cx = rect.x + rect.w / 2;
-            const cy = rect.y + rect.h / 2;
             occ.push({ kind: "rect", x: cx - fw2 / 2, y: cy - fh2 / 2, w: fw2, h: fh2, angle });
-          } else occ.push({ kind: "rect", x: rect.x, y: rect.y, w: rect.w, h: rect.h });
+            shade.push({ cx, cy, hw: fw2 / 2, hh: fh2 / 2, angle });
+          } else {
+            occ.push({ kind: "rect", x: rect.x, y: rect.y, w: rect.w, h: rect.h });
+            shade.push({ cx, cy, hw: rect.w / 2, hh: rect.h / 2, angle: 0 });
+          }
         }
       }
-      return { r, fit, wraps, occ, pending };
+      // look B's globe ring hides behind its globe by depth
+      if (p.ring) occ.push({ kind: "sphere", x: p.ring.cx, y: p.ring.cy, w: p.ring.r * 2, h: p.ring.r * 2, r: p.ring.r });
+      return { r, fit, wraps, occ, shade, pending };
     };
 
     let strip: ReturnType<typeof ribbonStrip> = null;
@@ -314,16 +345,35 @@ export function Ribbon3DLayer(props: Ribbon3DLayerProps) {
         return;
       }
       canvas.style.display = "block";
-      const key = JSON.stringify([p.anchors, p.geo, p.tone, p.reverse, p.twists, p.bank, p.sheen, m.wraps.map((w) => [w.shape.kind, "rect" in w.shape ? w.shape.rect : w.shape, w.over, w.front])]);
+      const satin = look === "B" && p.satin ? p.satin : null;
+      const key = JSON.stringify([p.anchors, p.geo, p.tone, p.reverse, p.twists, p.bank, p.sheen, satin, satin && p.ring, m.wraps.map((w) => [w.shape.kind, "rect" in w.shape ? w.shape.rect : w.shape, w.over, w.front])]);
       if (key !== lastKey) {
         lastKey = key;
-        strip = ribbonStrip(p.anchors, { ...p.geo, reverse: p.reverse }, { twists: p.twists, bank: p.bank, wraps: m.wraps, drawOn: p.progress != null || (!!p.animate && !!p.scrub) });
+        strip =
+          satin && p.ring
+            ? ringStrip(p.ring, { ...p.geo, reverse: p.reverse }, { twists: satin.twists, twistLength: satin.twistLength })
+            : ribbonStrip(
+                p.anchors,
+                { ...p.geo, reverse: p.reverse },
+                {
+                  twists: satin?.twists ?? p.twists,
+                  twistLength: satin?.twistLength,
+                  bank: satin ? (satin.bank ?? 0.7) : p.bank,
+                  wraps: m.wraps,
+                  drawOn: p.progress != null || (!!p.animate && !!p.scrub),
+                  satin: !!satin,
+                },
+              );
         if (!strip) return;
-        // for checking by eye or by script: which side each pass over a wrap took
+        // for checking by eye or by script: which side each pass over a wrap took, and the look
         canvas.dataset.passes = strip.passes.map(([w, , , side]) => `${w}:${side}`).join(" ");
+        canvas.dataset.look = satin ? (p.ring ? "B ring" : "B") : "A";
         const [c0, c1] = RIBBON_GRADIENTS[p.tone];
-        scene.setStrip(strip, { c0, c1 }, p.sheen ?? 0.12);
+        scene.setStrip(strip, { c0, c1 }, p.sheen ?? 0.12, !!satin);
         scene.setOccluders(m.occ);
+        // the contact shadow falls on the photos the ribbon passes in front of
+        const onPhotos = satin && satin.shadow !== false ? strip.passes.filter(([, , , side]) => side === "front").map(([w]) => m.shade[w]) : [];
+        scene.setShadow(onPhotos.filter((r, i, a): r is ShadowRect => !!r && a.indexOf(r) === i));
       }
       place(m);
     };
@@ -399,8 +449,14 @@ export function Ribbon3DLayer(props: Ribbon3DLayerProps) {
     };
     const render = () => {
       if (!scene || !strip) return;
+      const t = (performance.now() - t0) / 1000;
       scene.setProgress(progressRef.current);
-      scene.setTime((performance.now() - t0) / 1000);
+      scene.setTime(t);
+      if (look === "B" && P.current.satin) {
+        scene.setScroll(window.scrollY);
+        // the globe ring turns slowly about its own axis, a little faster while the page scrolls
+        if (strip.spin) scene.setSpin(t * 0.16 + window.scrollY * 0.0009);
+      }
       scene.render();
       if (!ready) requestAnimationFrame(() => !disposed && scene && markReady(true));
     };
@@ -553,7 +609,7 @@ export function Ribbon3DLayer(props: Ribbon3DLayerProps) {
   }, [props.animate, props.scrub, props.scrubStart, props.scrubEnd]);
 
   // new shape, colours or wraps: rebuild (cheap; the scene is reused)
-  const key = JSON.stringify([props.anchors, props.geo, props.tone, props.reverse, props.twists, props.bank, props.sheen, props.width, props.height]);
+  const key = JSON.stringify([props.anchors, props.geo, props.tone, props.reverse, props.twists, props.bank, props.sheen, props.satin, props.ring, props.width, props.height]);
   useEffect(() => {
     api.current?.rebuild();
   }, [key]);

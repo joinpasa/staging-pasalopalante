@@ -99,6 +99,8 @@ export default function Ribbon({
   progress,
   drift,
   sheen,
+  satin,
+  ring,
   ...given
 }: RibbonProps) {
   const uid = useId().replace(/:/g, "");
@@ -219,6 +221,8 @@ export default function Ribbon({
             progress={progress}
             drift={drift}
             sheen={sheen}
+            satin={satin}
+            ring={ring}
             onReady={setReady3D}
           />
         )}

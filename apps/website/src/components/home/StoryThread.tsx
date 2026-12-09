@@ -99,6 +99,15 @@ const StoryThread = forwardRef<StoryRibbonHandle, StoryRibbonProps>(function Sto
     [webgl, key, size?.w, size?.h, wmax, radius],
   );
 
+  // look B (RIBBON_LOOK in lib/ribbon.ts; ignored in look A): two visible twists, one on the run in to the loop and one
+  // on the way out, so the loop shows the ribbon's deeper reverse face (keys: 1 low left, 2 loop starts, 3 loop ends,
+  // 4 off the right edge)
+  const satin = useMemo(() => {
+    if (!g || g.keys.length < 5) return undefined;
+    const k = g.keys;
+    return { twists: [(k[1] + 0.55 * (k[2] - k[1])) / g.total, (k[3] + 0.32 * (k[4] - k[3])) / g.total], twistLength: 2.6 };
+  }, [g]);
+
   // the 3D range for a stretch of arc length [s0, s1]: the head reaches s1 at progress s1 / (length + head), and the
   // tail sits at progress x (length + head) - head, so it reaches s0 at (s0 + head) / (length + head) (scene.ts)
   const rangeOf = useCallback(
@@ -186,6 +195,7 @@ const StoryThread = forwardRef<StoryRibbonHandle, StoryRibbonProps>(function Sto
             loopB={g.loopB}
             tone={tone}
             progress={progress}
+            satin={satin}
             className="absolute inset-0 h-full w-full"
           />
         </div>
