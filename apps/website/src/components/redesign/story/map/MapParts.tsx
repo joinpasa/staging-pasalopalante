@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
@@ -112,6 +112,8 @@ export function GlobeField({ rows, loading }: { rows: MapRow[]; loading: boolean
   const reduce = useReducedMotion();
   const top = rest.slice(0, 12);
   const more = rest.slice(12);
+  // phones: the long tail of smaller countries waits behind a button, so the list doesn't run for screens
+  const [showAll, setShowAll] = useState(false);
 
   return (
     <section
@@ -177,12 +179,21 @@ export function GlobeField({ rows, loading }: { rows: MapRow[]; loading: boolean
                 </li>
               ))}
               {more.map((c, i) => (
-                <li key={c.key} className="inline text-[0.95rem] font-bold">
+                <li key={c.key} className={`text-[0.95rem] font-bold ${showAll ? "inline" : "hidden md:inline"}`}>
                   {c.name}
                   {i < more.length - 1 && <Dot small />}
                 </li>
               ))}
             </motion.ul>
+            {more.length > 0 && !showAll && (
+              <button
+                type="button"
+                onClick={() => setShowAll(true)}
+                className="mt-4 inline-flex min-h-[44px] items-center rounded-[4px] bg-white px-4 text-[0.95rem] font-extrabold text-pkf-navy md:hidden"
+              >
+                {m.showAll.replace("{n}", String(more.length))}
+              </button>
+            )}
             <p className="mt-8 max-w-[52ch] text-sm font-semibold leading-relaxed">{m.globeNote}</p>
           </div>
         </div>
@@ -209,19 +220,19 @@ export function MissingCountry() {
   const reduce = useReducedMotion();
   return (
     <motion.div
-      className="relative mt-16 grid grid-cols-1 items-center gap-6 p-7 md:mt-20 md:grid-cols-12 md:p-10"
+      className="relative mt-16 grid grid-cols-1 items-center gap-6 p-7 md:mt-20 md:p-10 lg:grid-cols-12"
       style={{ background: FIELD.gold, borderRadius: 6 }}
       initial={reduce ? false : { clipPath: "inset(0 0 100% 0)" }}
       whileInView={{ clipPath: "inset(0 0 0% 0)" }}
       viewport={{ once: true, margin: "0px 0px -8% 0px" }}
       transition={{ duration: 1, ease: [0.77, 0, 0.18, 1] }}
     >
-      <h2 className="text-[2rem] leading-[1.05] text-pkf-navy md:col-span-5 md:text-[2.6rem]">
+      <h2 className="text-[2rem] leading-[1.05] text-pkf-navy md:text-[2.6rem] lg:col-span-5">
         <span className="hl-light block">{m.missingTitle1}</span>
         <span className="hl-heavy block">{m.missingTitle2}</span>
       </h2>
-      <p className="text-lg font-semibold leading-snug text-pkf-navy md:col-span-4">{m.missingBody}</p>
-      <div className="flex flex-col items-start gap-3 md:col-span-3 md:items-end">
+      <p className="max-w-[46ch] text-lg font-semibold leading-snug text-pkf-navy lg:col-span-4">{m.missingBody}</p>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 lg:col-span-3 lg:flex-col lg:items-end">
         <Magnetic>
           <Link to="/#get-involved-inline" className="btn-pkf text-base">
             {s.common.pledge}

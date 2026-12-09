@@ -58,17 +58,14 @@ export default function WallDialogBody({
       : "";
 
   return (
-    <div className="p-8 overflow-y-auto" style={{ color: "hsl(20 35% 18%)" }}>
+    <div className="overflow-y-auto p-7 text-pkf-navy md:p-9" data-lenis-prevent>
       {original && (
-        <p
-          className="font-bold text-lg leading-relaxed whitespace-pre-wrap"
-          style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
-        >
+        <p className="whitespace-pre-wrap text-xl font-bold leading-snug tracking-[-0.01em] md:text-[1.35rem]">
           {`"${display}"`}
         </p>
       )}
       {needed && (
-        <div className="mt-3 text-xs" style={{ color: "hsl(20 25% 30%)" }}>
+        <div className="mt-3 text-sm">
           {!requested ? (
             toggleButton(t.inspiration.seeTranslation)
           ) : loading && !translation ? (
@@ -91,8 +88,7 @@ export default function WallDialogBody({
             href={socialLink.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold hover:opacity-80 transition-opacity"
-            style={{ borderColor: "hsl(20 35% 18% / 0.15)", color: "hsl(20 35% 18%)" }}
+            className="mt-5 inline-flex items-center gap-2 rounded-[4px] px-4 py-2.5 text-sm font-bold text-pkf-navy shadow-[inset_0_0_0_2px_#0e234b] transition-colors hover:bg-pkf-sky-wash"
           >
             <SocialIcon size={16} />
             View the original post on {socialLink.label}
@@ -100,15 +96,15 @@ export default function WallDialogBody({
           </a>
         );
       })()}
-      <div className="mt-6 flex items-center justify-between">
-        <span className="text-sm font-semibold" style={{ color: "hsl(20 25% 30%)" }}>
-          — {firstName || anonymousLabel}
+      <div className="mt-7 flex items-center justify-between border-t-2 border-pkf-sky-wash pt-4">
+        <span className="text-base font-bold">
+          {firstName || anonymousLabel}
         </span>
         <button
           onClick={onToggleReact}
           aria-label="Heart"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold hover:opacity-70 transition-opacity"
-          style={{ color: "hsl(20 35% 18%)" }}
+          aria-pressed={reacted}
+          className={`inline-flex items-center gap-1.5 rounded-[3px] px-2 py-1 text-base font-bold transition-transform hover:scale-105 ${reacted ? "text-pkf-magenta" : "text-pkf-navy"}`}
         >
           <Heart size={18} className={reacted ? "fill-current" : ""} />
           {reactionCount}

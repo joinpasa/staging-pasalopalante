@@ -46,9 +46,9 @@ export default function JoinBand() {
               <p className="text-sm font-bold">{tp.emailQuestion}</p>
               <a
                 href="mailto:info@passkindnessforward.com"
-                className="mt-1 inline-flex items-center gap-2 text-lg font-850 underline decoration-white/60 decoration-[3px] underline-offset-[6px] hover:decoration-white"
+                className="mt-1 inline-flex min-h-[44px] items-center gap-2 text-base font-850 underline decoration-white/60 decoration-[3px] underline-offset-[6px] hover:decoration-white sm:text-lg"
               >
-                <Mail size={18} aria-hidden="true" />
+                <Mail size={18} className="shrink-0" aria-hidden="true" />
                 info@passkindnessforward.com
               </a>
             </div>

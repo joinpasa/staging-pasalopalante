@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import SectionRibbon from "@/components/brand/SectionRibbon";
-import { pt, type RibbonTone } from "@/lib/ribbon";
+import { pt, type Anchor, type RibbonTone } from "@/lib/ribbon";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -214,8 +214,9 @@ export function WrappedPhoto({
 }) {
   const reduce = useReducedMotion();
   const xs = (x: number) => (flip ? 1 - x : x);
+  const anchors: Anchor[] = [pt(xs(-0.02), 1.24), pt(xs(0.3), 0.9), pt(xs(0.76), 0.5), pt(xs(1.32), 0.14)];
   const ribbon = {
-    anchors: [pt(xs(-0.02), 1.24), pt(xs(0.3), 0.9), pt(xs(0.76), 0.5), pt(xs(1.32), 0.14)],
+    anchors,
     tone,
     wmin: 64,
     wmax: 82,

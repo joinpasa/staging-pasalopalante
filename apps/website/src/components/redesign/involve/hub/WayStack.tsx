@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -14,8 +14,9 @@ const STEP = 16;
 const strip = (s: string) => s.replace(/^→\s*/, "");
 
 /**
- * The four ways to take part, one big photo-led colour card each (Movember's get-involved model). On wider screens
- * the cards stick and stack: each one settles back a little as the next lands on top of it.
+ * The four ways to take part, one big photo-led colour card each (Movember's get-involved model). On laptops and up,
+ * when every card fits in the window, the cards stick and stack: each one settles back a little as the next lands on
+ * top of it. Otherwise (phones, tablets, short windows) they simply scroll, so no card's lower half is ever hidden.
  */
 export default function WayStack() {
   const { t } = useLanguage();
@@ -23,11 +24,32 @@ export default function WayStack() {
   const tp = t.twoPaths;
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
+  const [stack, setStack] = useState(false);
+
+  // stack only on wide screens, and only when the tallest card still fits under the header with room to spare
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => {
+      const wide = window.matchMedia("(min-width: 1024px)").matches;
+      const inners = Array.from(el.querySelectorAll<HTMLElement>(".inv-way__inner"));
+      const fits = inners.every((n, i) => TOP + i * STEP + n.offsetHeight <= window.innerHeight - 12);
+      setStack(wide && fits);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    window.addEventListener("resize", check);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", check);
+    };
+  }, []);
 
   useEffect(() => {
-    if (prefersReducedMotion() || !ref.current) return;
+    if (!stack || prefersReducedMotion() || !ref.current) return;
     const mm = gsap.matchMedia();
-    mm.add("(min-width: 768px)", () => {
+    mm.add("(min-width: 1024px)", () => {
       const cards = gsap.utils.toArray<HTMLElement>(".inv-way", ref.current);
       cards.forEach((card, i) => {
         const next = cards[i + 1];
@@ -42,7 +64,7 @@ export default function WayStack() {
       });
     });
     return () => mm.revert();
-  }, []);
+  }, [stack]);
 
   const btn = (ink: "navy" | "white") => (ink === "white" ? "inv-btn-white" : "inv-btn-navy");
   const arrow = <ArrowRight size={20} className="btn-arrow" aria-hidden="true" />;
@@ -109,16 +131,16 @@ export default function WayStack() {
             <article
               key={w.key}
               id={`way-${w.key}`}
-              className="inv-way mb-6 scroll-mt-24 last:mb-0 md:mb-[14vh]"
+              className={`inv-way scroll-mt-24 last:mb-0 ${stack ? "inv-way--stick mb-[14vh]" : "mb-6 md:mb-8"}`}
               style={{ top: TOP + i * STEP }}
               aria-labelledby={`way-${w.key}-title`}
             >
               <div
-                className="inv-way__inner grid overflow-hidden rounded-[8px] shadow-[0_40px_80px_-50px_rgba(14,35,75,0.55)] md:min-h-[min(78vh,700px)] md:grid-cols-12"
+                className="inv-way__inner grid overflow-hidden rounded-[8px] shadow-[0_40px_80px_-50px_rgba(14,35,75,0.55)] lg:min-h-[min(78vh,700px)] lg:grid-cols-12"
                 style={{ background: w.color }}
               >
                 <motion.div
-                  className={`relative min-h-[260px] overflow-hidden sm:min-h-[340px] md:col-span-7 md:min-h-0 ${flip ? "md:order-2" : ""}`}
+                  className={`relative min-h-[260px] overflow-hidden sm:min-h-[340px] md:min-h-[420px] lg:col-span-7 lg:min-h-0 ${flip ? "lg:order-2" : ""}`}
                   initial={reduce ? false : { clipPath: flip ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)" }}
                   whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
                   viewport={{ once: true, margin: "0px 0px -15% 0px" }}
@@ -132,7 +154,7 @@ export default function WayStack() {
                     <img
                       src={w.media.src}
                       srcSet={w.media.srcSet}
-                      sizes="(min-width: 768px) 58vw, 100vw"
+                      sizes="(min-width: 1024px) 58vw, 100vw"
                       alt={c.wayAlt[i]}
                       loading="lazy"
                       decoding="async"
@@ -147,7 +169,7 @@ export default function WayStack() {
                   </span>
                 </motion.div>
 
-                <div className={`flex flex-col p-7 sm:p-9 md:col-span-5 lg:p-12 ${inkCls}`}>
+                <div className={`flex flex-col p-7 sm:p-9 lg:col-span-5 lg:p-12 ${inkCls}`}>
                   <h2 id={`way-${w.key}-title`} className="display-md font-850">
                     {k.title}
                   </h2>

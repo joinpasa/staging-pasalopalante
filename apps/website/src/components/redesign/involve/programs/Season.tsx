@@ -56,7 +56,7 @@ export default function Season() {
         </div>
 
         {/* the bar */}
-        <div className="relative mt-16 md:mt-24 md:pb-40 md:pt-16">
+        <div className="relative mt-16 md:mt-24 md:pb-48 md:pt-16">
           <motion.p
             className="mb-4 text-lg font-850 md:absolute md:top-0 md:mb-0 md:-translate-x-1/2 md:whitespace-nowrap"
             style={{ left: `${Math.min(88, Math.max(6, fill * 100))}%` }}
@@ -92,7 +92,7 @@ export default function Season() {
               <span
                 key={d}
                 aria-hidden="true"
-                className={`absolute top-full h-4 w-[3px] -translate-x-1/2 bg-pkf-navy ${LOW.includes(i) ? "md:h-[96px]" : "md:h-6"}`}
+                className={`absolute top-full h-4 w-[3px] -translate-x-1/2 bg-pkf-navy ${LOW.includes(i) ? "md:h-[116px]" : "md:h-6"}`}
                 style={{ left: `${pos(d)}%` }}
               />
             ))}
@@ -107,11 +107,11 @@ export default function Season() {
               return (
                 <li
                   key={date}
-                  className={`border-s-[3px] border-pkf-navy ps-3 md:absolute md:w-[170px] md:border-0 md:ps-0 lg:w-[260px] ${align} ${low ? "md:top-[180px]" : "md:top-[108px]"}`}
+                  className={`border-s-[3px] border-pkf-navy ps-3 md:absolute md:w-[170px] md:border-0 md:ps-0 lg:w-[260px] ${align} ${low ? "md:top-[200px]" : "md:top-[108px]"}`}
                   style={{ left: `${left}%` }}
                 >
                   <p className="text-xl font-850 leading-tight">{date}</p>
-                  <p className="mt-0.5 text-base font-semibold leading-snug">{label}</p>
+                  <p className="mt-0.5 text-base font-semibold leading-snug md:text-sm lg:text-base">{label}</p>
                 </li>
               );
             })}

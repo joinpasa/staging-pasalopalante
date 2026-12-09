@@ -26,7 +26,7 @@ export default function OtherDoors({ current }: { current: AudienceKey }) {
             { className: "hl-heavy", segs: [{ text: c.otherDoors2 }] },
           ]}
         />
-        <ul className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-5 md:gap-4">
+        <ul className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-5">
           {others.map((k, i) => {
             const a = AUDIENCES[k];
             const d = text[k];
@@ -44,7 +44,7 @@ export default function OtherDoors({ current }: { current: AudienceKey }) {
                     <img
                       src={a.photo.src}
                       srcSet={a.photo.srcSet}
-                      sizes="(min-width: 768px) 20vw, 50vw"
+                      sizes="(min-width: 1280px) 20vw, (min-width: 768px) 33vw, 50vw"
                       alt=""
                       loading="lazy"
                       decoding="async"

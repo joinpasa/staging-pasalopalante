@@ -26,7 +26,7 @@ export function useDoorText() {
 
 /**
  * "For organizations": five doors side by side as tall photo panels. The open door widens and shows its line and
- * link; hovering or focusing another one opens that one instead. Phones get the same doors stacked, all open.
+ * link; hovering or focusing another one opens that one instead. Below 1280px wide the same doors show as open cards.
  */
 export default function Doors() {
   const c = useInvolveCopy().hub;
@@ -54,8 +54,8 @@ export default function Doors() {
           </FadeUp>
         </div>
 
-        {/* desktop: expanding panels */}
-        <div className="inv-doors mt-12 hidden md:flex">
+        {/* wide screens: expanding panels */}
+        <div className="inv-doors mt-12 hidden xl:flex">
           {ORDER.map((key) => {
             const a = AUDIENCES[key];
             const d = text[key];
@@ -73,7 +73,7 @@ export default function Doors() {
               >
                 <img src={a.photo.src} srcSet={a.photo.srcSet} sizes="40vw" alt={d.alt} loading="lazy" decoding="async" style={{ objectPosition: a.photo.position }} />
                 <div className={`inv-door__panel ${ink}`} style={{ background: a.color }}>
-                  <p className={`font-850 leading-[1.05] tracking-[-0.02em] ${isOpen ? "text-[1.9rem]" : "text-[1.15rem]"} transition-[font-size] duration-500`}>{d.title}</p>
+                  <p className={`font-850 leading-[1.05] tracking-[-0.02em] ${isOpen ? "text-[1.9rem]" : "text-[1.05rem]"} transition-[font-size] duration-500`}>{d.title}</p>
                   <div className="inv-door__more">
                     <div>
                       <p className="mt-3 max-w-[46ch] text-[0.98rem] font-medium leading-relaxed">{d.body}</p>
@@ -89,16 +89,16 @@ export default function Doors() {
           })}
         </div>
 
-        {/* phones: stacked doors, all open */}
-        <ul className="mt-10 grid gap-4 md:hidden">
+        {/* phones, tablets and small laptops: the doors as open cards (two across on tablets, three then two on small laptops) */}
+        <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-6 lg:gap-5 xl:hidden">
           {ORDER.map((key, i) => {
             const a = AUDIENCES[key];
             const d = text[key];
             const ink = a.ink === "white" ? "text-white" : "text-pkf-navy";
             return (
-              <FadeUp as="li" key={key} delay={i * 0.04}>
-                <Link to={a.path} className="block overflow-hidden rounded-[6px]" style={{ background: a.color }}>
-                  <div className="relative h-44">
+              <FadeUp as="li" key={key} delay={i * 0.04} className={i < 3 ? "lg:col-span-2" : i === ORDER.length - 1 ? "md:col-span-2 lg:col-span-3" : "lg:col-span-3"}>
+                <Link to={a.path} className="block h-full overflow-hidden rounded-[6px]" style={{ background: a.color }}>
+                  <div className="relative h-44 lg:h-56">
                     <img src={a.photo.src} srcSet={a.photo.srcSet} sizes="100vw" alt={d.alt} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: a.photo.position }} />
                   </div>
                   <div className={`p-5 ${ink}`}>

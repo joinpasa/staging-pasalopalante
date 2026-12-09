@@ -88,7 +88,7 @@ export function FilmTile({ shape = "landscape", place, caption, children, classN
       {(place || caption) && (
         <figcaption className="pointer-events-none absolute bottom-3 start-3 flex flex-col items-start gap-1.5 md:bottom-4 md:start-4">
           {place && <span className={`tag-bar ${tagClass} text-sm font-extrabold md:text-base`}>{place}</span>}
-          {caption && <span className="tag-bar tag-bar--white text-[0.82rem] font-bold md:text-sm">{caption}</span>}
+          {caption && <span className="tag-bar tag-bar--white text-[0.9rem] font-bold md:text-sm">{caption}</span>}
         </figcaption>
       )}
     </figure>

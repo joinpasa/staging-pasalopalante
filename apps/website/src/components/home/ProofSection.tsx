@@ -1,9 +1,7 @@
-import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useLanguage } from "@shared/contexts/LanguageContext";
-import { usePartnerDirectory } from "@/hooks/usePartnerDirectory";
 import Marquee from "@/components/brand/Marquee";
 import RollingNumber from "@/components/brand/RollingNumber";
 import { EASE } from "@/lib/motion";
@@ -24,16 +22,14 @@ const PRESS = [
 
 /**
  * Proof (#proof, with #story): the 2025 record in the team's agreed wording, set huge on a gold bar that wipes in,
- * where it came from, three numbers that roll, the outlets that covered it and every partner, in two moving strips.
+ * where it came from, three numbers that roll, and the outlets that covered it in a moving strip (the partners have
+ * their own strip at the bottom of the hero, so they are not repeated here).
  */
 export default function ProofSection() {
   const { lang } = useLanguage();
   const c = useHomeCopy().proof;
   const reduce = useReducedMotion();
   const locale = lang === "es" ? "es-PR" : "en-US";
-  const { data: partners } = usePartnerDirectory();
-  // Dark-flagged logos are made for a dark background; these strips are white.
-  const logos = useMemo(() => (partners ?? []).filter((p) => p.logoUrl && !p.dark), [partners]);
 
   return (
     <section id="proof" className="relative overflow-hidden bg-white pb-16 pt-20 md:pb-24 md:pt-32">
@@ -87,7 +83,7 @@ export default function ProofSection() {
       <div className="mt-16 md:mt-24">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-3 px-5 md:px-10 lg:px-14">
           <p className="text-xl font-extrabold text-pkf-navy md:text-2xl">{c.pressLabel}</p>
-          <Link to="/media" className="inline-flex items-center gap-2 text-base font-extrabold text-pkf-navy underline decoration-2 underline-offset-4 hover:text-pkf-magenta">
+          <Link to="/media" className="inline-flex min-h-[44px] items-center gap-2 text-base font-extrabold text-pkf-navy underline decoration-2 underline-offset-4 hover:text-pkf-magenta">
             {c.pressLink}
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
@@ -103,26 +99,6 @@ export default function ProofSection() {
         />
       </div>
 
-      {/* every partner, the other way */}
-      {logos.length > 0 && (
-        <div className="mt-10 md:mt-14">
-          <Marquee
-            reverse
-            duration={Math.max(50, logos.length * 2.6)}
-            itemClassName="px-6 md:px-9"
-            label={c.partnersLink}
-            items={logos.map((p) => (
-              <img key={p.id} src={p.logoUrl!} alt={p.name} loading="lazy" decoding="async" className="h-14 w-auto max-w-[180px] object-contain md:h-[72px]" />
-            ))}
-          />
-          <div className="mx-auto mt-6 max-w-[1440px] px-5 md:px-10 lg:px-14">
-            <Link to="/partners" className="inline-flex items-center gap-2 text-base font-extrabold text-pkf-navy underline decoration-2 underline-offset-4 hover:text-pkf-magenta">
-              {c.partnersLink}
-              <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

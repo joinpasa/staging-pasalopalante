@@ -52,7 +52,7 @@ export default function WaveMap() {
                 <ArrowRight size={22} className="btn-arrow" aria-hidden="true" />
               </Link>
             </Magnetic>
-            <Link to="/map" className="inline-flex items-center gap-2 text-lg font-extrabold underline decoration-2 underline-offset-[6px] hover:decoration-pkf-magenta">
+            <Link to="/map" className="inline-flex min-h-[44px] items-center gap-2 text-lg font-extrabold underline decoration-2 underline-offset-[6px] hover:decoration-pkf-magenta">
               {c.mapLink}
             </Link>
           </FadeUp>

@@ -120,7 +120,10 @@ export function ribbonGeometry(anchors: Anchor[], opts: RibbonOptions = {}): Rib
     const w = wmin + (wmax - wmin) * Math.sin((Math.PI * acc[i]) / total) ** 2;
     const fromStart = capStart ? 1 : acc[i] / tip;
     const fromEnd = capEnd ? 1 : (total - acc[i]) / tip;
-    const taper = Math.max(0.06, Math.min(1, fromStart, fromEnd)) ** 0.6;
+    // A sine ease so the tip meets the full width without a kink, with a floor near zero so an uncapped end closes
+    // to a point (the old floor of 0.06 left a blunt ~12 px cut on a 70 px ribbon). Same fullness as t^0.6 near the tip.
+    const t = Math.min(1, fromStart, fromEnd);
+    const taper = Math.max(0.008, Math.sin((t * Math.PI) / 2)) ** 0.75;
     const hw = (w / 2) * taper;
     left.push([pts[i][0] + nx * hw, pts[i][1] + ny * hw]);
     right.push([pts[i][0] - nx * hw, pts[i][1] - ny * hw]);

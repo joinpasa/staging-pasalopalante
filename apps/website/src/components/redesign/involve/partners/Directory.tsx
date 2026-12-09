@@ -22,6 +22,15 @@ function initials(name: string) {
 // the colour bar under each tile, and the square behind initials, take turns through the brand colours
 const COLORS = ["#00a3e0", "#f37023", "#fdb813", "#d81b60", "#39b54a"];
 
+/** The bare domain of a partner's website for display (the link itself keeps the full address). */
+function host(href: string) {
+  try {
+    return new URL(href).hostname.replace(/^www\./, "");
+  } catch {
+    return href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  }
+}
+
 function PartnerTile({ partner, index, featured = false }: { partner: PartnerEntry; index: number; featured?: boolean }) {
   const { t } = useLanguage();
   const c = useInvolveCopy().partners;
@@ -37,33 +46,23 @@ function PartnerTile({ partner, index, featured = false }: { partner: PartnerEnt
       viewport={{ once: true, margin: "0px 0px -6% 0px" }}
       transition={{ duration: 0.6, ease: EASE, delay: (index % 5) * 0.05 }}
     >
+      {/* phones: a row (logo square on the left, name and links beside it); wider: a card with the logo on top */}
       <div
-        className={`relative flex items-center justify-center p-5 ${featured ? "h-40 md:h-56" : "h-28 md:h-40"} ${
+        className={`relative flex w-[104px] shrink-0 items-center justify-center p-3 sm:w-auto sm:p-5 ${featured ? "sm:h-40 md:h-56" : "sm:h-28 md:h-40"} ${
           partner.dark ? "bg-pkf-sky" : "bg-white"
         }`}
       >
-        {(partner.founding || featured) && (
-          <div className="absolute start-2 top-2 z-[1] flex max-w-[calc(100%-1rem)] flex-col items-start gap-1">
-            {partner.founding && <span className="tag-bar tag-bar--gold text-[0.72rem] font-extrabold">{t.partnersPage.foundingBadge}</span>}
-            {featured && (
-              <span className="tag-bar tag-bar--magenta inline-flex items-center gap-1 text-[0.72rem] font-extrabold">
-                <Star size={11} className="fill-current" aria-hidden="true" />
-                {c.featured}
-              </span>
-            )}
-          </div>
-        )}
         {hasLogo(partner) ? (
           <img
             src={partner.logoUrl!}
             alt={partner.name}
             loading="lazy"
             decoding="async"
-            className={`w-auto max-w-[86%] object-contain ${featured ? "max-h-28 md:max-h-36" : "max-h-20 md:max-h-28"}`}
+            className={`max-h-20 w-auto max-w-full object-contain sm:max-w-[86%] ${featured ? "sm:max-h-28 md:max-h-36" : "md:max-h-28"}`}
           />
         ) : (
           <span
-            className="flex h-20 w-20 items-center justify-center rounded-[6px] text-2xl font-850 text-pkf-navy"
+            className="flex h-16 w-16 items-center justify-center rounded-[6px] text-xl font-850 text-pkf-navy sm:h-20 sm:w-20 sm:text-2xl"
             style={{ background: color }}
             aria-hidden="true"
           >
@@ -71,20 +70,31 @@ function PartnerTile({ partner, index, featured = false }: { partner: PartnerEnt
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-1 border-t border-pkf-hair p-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 border-s border-pkf-hair px-4 pb-2 pt-4 sm:border-s-0 sm:border-t">
+        {(partner.founding || featured) && (
+          <div className="mb-1 flex flex-wrap items-start gap-1.5">
+            {partner.founding && <span className="tag-bar tag-bar--gold text-sm font-extrabold">{t.partnersPage.foundingBadge}</span>}
+            {featured && (
+              <span className="tag-bar tag-bar--magenta inline-flex items-center gap-1 text-sm font-extrabold">
+                <Star size={12} className="fill-current" aria-hidden="true" />
+                {c.featured}
+              </span>
+            )}
+          </div>
+        )}
         <h3 className={`font-850 leading-snug text-pkf-navy ${featured ? "text-lg" : "text-[1.02rem]"}`}>{partner.name}</h3>
         {partner.role && <p className="text-sm font-semibold leading-snug text-pkf-navy/80">{partner.role}</p>}
         {(href || partner.facebook) && (
-          <div className="mt-auto flex flex-col gap-1.5 pt-3">
+          <div className="mt-auto flex flex-wrap gap-x-5 sm:flex-col">
             {href && (
               <a
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Visit ${partner.name} website (opens in a new tab)`}
-                className="inline-flex items-center gap-1.5 break-all text-sm font-bold text-pkf-navy underline decoration-pkf-sky decoration-2 underline-offset-4 hover:decoration-pkf-navy"
+                className="inline-flex min-h-[44px] min-w-0 items-center gap-1.5 text-sm font-bold text-pkf-navy underline decoration-pkf-sky decoration-2 underline-offset-4 [overflow-wrap:anywhere] hover:decoration-pkf-navy"
               >
-                {partner.website}
+                <span className="min-w-0">{host(href)}</span>
                 <ExternalLink size={13} className="shrink-0" aria-hidden="true" />
               </a>
             )}
@@ -94,7 +104,7 @@ function PartnerTile({ partner, index, featured = false }: { partner: PartnerEnt
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Visit ${partner.name} on Facebook (opens in a new tab)`}
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-pkf-navy underline decoration-pkf-sky decoration-2 underline-offset-4 hover:decoration-pkf-navy"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-pkf-navy underline decoration-pkf-sky decoration-2 underline-offset-4 hover:decoration-pkf-navy"
               >
                 <Facebook size={13} className="shrink-0" aria-hidden="true" />
                 Facebook
@@ -172,7 +182,7 @@ export default function Directory({ entries, isLoading }: { entries: PartnerEntr
           <h3 id="featured-partners" className="mb-5 text-2xl font-850">
             {tp.featuredHeading}
           </h3>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 md:gap-5">
             {featuredPartners.map((p, i) => (
               <PartnerTile key={p.id} partner={p} index={i} featured />
             ))}
@@ -205,13 +215,13 @@ export default function Directory({ entries, isLoading }: { entries: PartnerEntr
 
       <div className="mx-auto max-w-[1440px] px-5 pb-24 pt-10 md:px-10 lg:px-14">
         {isLoading ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5">
             {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
               <Skeleton key={i} className="h-56 rounded-[4px]" />
             ))}
           </div>
         ) : shown > 0 ? (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5">
             {items.map((p, i) => (
               <Fragment key={p.id}>
                 {i === 0 && firstTown !== 0 && !q && (

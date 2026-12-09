@@ -43,7 +43,7 @@ export default function ProgramsHero() {
             <button
               type="button"
               onClick={() => smoothScrollTo("programs")}
-              className="inline-flex items-center gap-2 text-base font-850 underline decoration-pkf-sky decoration-[3px] underline-offset-[6px] hover:decoration-pkf-navy"
+              className="inline-flex min-h-[44px] items-center gap-2 text-base font-850 underline decoration-pkf-sky decoration-[3px] underline-offset-[6px] hover:decoration-pkf-navy"
             >
               {c.heroLink}
               <ArrowDown size={18} aria-hidden="true" />

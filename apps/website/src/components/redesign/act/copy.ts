@@ -167,7 +167,8 @@ export const actCopy = {
   },
   join: {
     line1: c("How to join", "Cómo sumarte a"),
-    line2: c("1 billion acts of kindness", "mil millones de actos de bondad"),
+    line2: c("1 billion acts", "mil millones"),
+    line3: c("of kindness", "de actos de bondad"),
     intro: c(
       "Kindness Forward is the global movement behind the drive to 1 billion acts of kindness, born from Pásalo Pa'lante in Puerto Rico. Both are initiatives of Te Amo PR.",
       "Kindness Forward es el movimiento global detrás de la meta de mil millones de actos de bondad, nacido de Pásalo Pa'lante en Puerto Rico. Ambos son iniciativas de Te Amo PR.",

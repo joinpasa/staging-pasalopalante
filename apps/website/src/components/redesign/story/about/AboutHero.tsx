@@ -162,7 +162,7 @@ export default function AboutHero() {
               <motion.div className="absolute inset-0" style={reduce ? undefined : { scale: backScale }}>
                 <LoopVideo name="perla" label={a.heroFrontCaption} objectPosition="45% 40%" />
               </motion.div>
-              <span className="absolute end-3 top-3 rounded-[3px] bg-white px-2.5 py-1 text-xs font-bold text-pkf-navy">{a.heroFrontCaption}</span>
+              <span className="absolute end-3 top-3 rounded-[3px] bg-white px-2.5 py-1 text-sm font-bold text-pkf-navy">{a.heroFrontCaption}</span>
             </motion.div>
 
             {/* front: Puerto Rico from above */}

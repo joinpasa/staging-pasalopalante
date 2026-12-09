@@ -276,7 +276,7 @@ export default function CommitFlow({ onSuccess, compact = false, prefilledEmail,
       {t.commit.lastNameLabel}
       <Tooltip>
         <TooltipTrigger asChild>
-          <button type="button" aria-label={t.commit.publicNameHint} className="text-pkf-navy/70 hover:text-pkf-navy">
+          <button type="button" aria-label={t.commit.publicNameHint} className="act-info text-pkf-navy/70 hover:text-pkf-navy">
             <Info size={14} />
           </button>
         </TooltipTrigger>
@@ -338,7 +338,7 @@ export default function CommitFlow({ onSuccess, compact = false, prefilledEmail,
         {t.commit.emailLabel}
         <Tooltip>
           <TooltipTrigger asChild>
-            <button type="button" aria-label={emailHint} className="text-pkf-navy/70 hover:text-pkf-navy">
+            <button type="button" aria-label={emailHint} className="act-info text-pkf-navy/70 hover:text-pkf-navy">
               <Info size={14} />
             </button>
           </TooltipTrigger>

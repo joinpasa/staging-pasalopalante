@@ -64,7 +64,7 @@ function Inner() {
             giant={ac.commit.giant}
             giantClass="text-pkf-magenta"
             cut={{ ...GRANDMA, alt: ac.commit.photoAlt }}
-            headLevel={{ wide: 0.5, phone: 0.78 }}
+            headLevel={{ wide: 0.6, phone: 0.78 }}
             cutBleed={0.12}
             cutBleedPhone={0.16}
             tone="sun"

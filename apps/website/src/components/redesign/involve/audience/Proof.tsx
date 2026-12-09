@@ -41,7 +41,7 @@ export function LogoWall({ categories, heading, limit = 18 }: { categories: stri
             <h2 className="display-md mt-4 max-w-[22ch] text-pkf-navy">{heading}</h2>
           </FadeUp>
           <FadeUp delay={0.1}>
-            <Link to="/partners" className="link-draw inline-flex items-center gap-1.5 text-[0.98rem]">
+            <Link to="/partners" className="link-draw inline-flex min-h-[44px] items-center gap-1.5 text-[0.98rem]">
               {c.seeAllPartners}
               <ArrowRight size={16} aria-hidden="true" />
             </Link>

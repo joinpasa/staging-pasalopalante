@@ -40,7 +40,7 @@ export function LiveVisual() {
         transition={{ duration: 1.1, ease: [0.77, 0, 0.18, 1], delay: 0.25 }}
       >
         <LoopVideo name="hall" label={s.live.hallCap} />
-        <span className="absolute start-3 top-3 rounded-[3px] bg-white px-2.5 py-1 text-xs font-bold text-pkf-navy">{s.live.hallCap}</span>
+        <span className="absolute start-3 top-3 rounded-[3px] bg-white px-2.5 py-1 text-sm font-bold text-pkf-navy">{s.live.hallCap}</span>
       </motion.div>
       <Ribbon
         anchors={[pt(-60, 470), pt(300, 560), pt(700, 420)]}
@@ -69,7 +69,7 @@ export function LiveVisual() {
           </motion.li>
         ))}
       </ul>
-      <p className="absolute -bottom-9 end-[4%] z-[2] text-xs font-bold text-pkf-navy/80">{s.live.visualCap}</p>
+      <p className="absolute -bottom-9 end-[4%] z-[2] text-sm font-bold text-pkf-navy/80">{s.live.visualCap}</p>
     </div>
   );
 }

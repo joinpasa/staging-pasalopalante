@@ -65,7 +65,7 @@ function MediaCard({ item }: { item: MediaItem }) {
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2 text-pkf-navy">
             <Icon size={16} className="shrink-0" />
-            <span className="text-xs font-bold text-pkf-orange">
+            <span className="text-sm font-bold text-pkf-orange">
               {item.outlet}
             </span>
           </div>
@@ -117,7 +117,7 @@ function PressCard({ item, className = "" }: { item: MediaItem; className?: stri
       <div className="flex flex-col gap-1.5 p-5">
         {/* No headline on the row (a sheet field left blank) shows the outlet
             name instead, so a card never looks empty. */}
-        <p className="text-xs font-bold text-pkf-orange">{domain}</p>
+        <p className="text-sm font-bold text-pkf-orange">{domain}</p>
         <p className="text-[1.05rem] font-extrabold leading-snug text-pkf-navy decoration-pkf-magenta decoration-2 underline-offset-4 group-hover:underline">
           {item.title || item.outlet}
         </p>
@@ -180,7 +180,7 @@ function VideoEmbedCard({ item }: { item: MediaItem }) {
         </span>
       </div>
       <div className="flex min-w-0 flex-col gap-1 p-5">
-        <p className="text-xs font-bold text-pkf-orange">{item.outlet}</p>
+        <p className="text-sm font-bold text-pkf-orange">{item.outlet}</p>
         {item.title && <p className="text-[1.05rem] font-extrabold leading-snug text-pkf-navy">{item.title}</p>}
         {description && <p className="line-clamp-3 text-sm font-medium leading-relaxed text-pkf-navy/80">{description}</p>}
         {!description && item.note && <p className="line-clamp-3 text-sm font-medium leading-relaxed text-pkf-navy/80">{item.note}</p>}
@@ -215,7 +215,7 @@ function EmbedShell({ item, children }: { item: MediaItem; children: ReactNode }
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 text-pkf-navy">
           <Icon size={16} className="shrink-0" />
-          <span className="text-xs font-bold text-pkf-orange">{item.outlet}</span>
+          <span className="text-sm font-bold text-pkf-orange">{item.outlet}</span>
         </div>
         <a
           href={item.url}
@@ -483,7 +483,7 @@ function SocialPreviewCard({ item }: { item: MediaItem }) {
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-extrabold leading-tight text-pkf-navy">{account}</p>
-            {kind && <p className="truncate text-xs font-semibold leading-tight text-pkf-navy/70">{kind}</p>}
+            {kind && <p className="truncate text-sm font-semibold leading-tight text-pkf-navy/75">{kind}</p>}
           </div>
         </div>
         <a
@@ -552,19 +552,19 @@ function OutletWall({ outlets, columns }: { outlets: OutletRef[]; columns: strin
             {logo ? (
               <>
                 <img src={logo} alt={show} loading="lazy" className="h-14 w-auto max-w-[85%] object-contain" />
-                <span className="text-xs font-semibold leading-snug text-pkf-navy/75">{name}</span>
+                <span className="text-sm font-semibold leading-snug text-pkf-navy/80">{name}</span>
               </>
             ) : network ? (
               // no logo yet: the name set in bold, with the network or town under it
               <>
                 <span className="text-base font-extrabold leading-tight text-pkf-navy">{show}</span>
-                <span className="text-xs font-semibold leading-snug text-pkf-navy/75">{network}</span>
+                <span className="text-sm font-semibold leading-snug text-pkf-navy/80">{network}</span>
               </>
             ) : name.length > 24 ? (
               // a description rather than a name ("Regional radio stations across the island")
               <>
                 <Radio size={26} className="text-pkf-navy/70" aria-hidden="true" />
-                <span className="text-xs font-semibold leading-snug text-pkf-navy/75">{name}</span>
+                <span className="text-sm font-semibold leading-snug text-pkf-navy/80">{name}</span>
               </>
             ) : (
               <span className="text-base font-extrabold leading-tight text-pkf-navy">{name}</span>
@@ -725,7 +725,7 @@ function NewsCoverage({ items }: { items: MediaItem[] }) {
         <div
           role="tablist"
           aria-label={tx.filterByEvent}
-          className="-mx-6 mb-8 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
+          className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
         >
           {tabs.map((tab) => {
             const isActive = tab.key === ALL_KEY ? showAll : tab.key === active;
@@ -736,7 +736,7 @@ function NewsCoverage({ items }: { items: MediaItem[] }) {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActive(tab.key)}
-                className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[4px] border-2 px-4 py-2 text-sm font-extrabold transition-colors duration-200 ${
+                className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[4px] border-2 px-4 py-2 text-sm font-extrabold transition-colors duration-200 ${
                   isActive
                     ? "border-pkf-magenta bg-pkf-magenta text-white"
                     : "border-pkf-navy/20 bg-white text-pkf-navy hover:border-pkf-navy"
@@ -802,6 +802,35 @@ function pickClippings(items: MediaItem[]): MediaItem[] {
   return out;
 }
 
+/*
+ * Social coverage, in at most two columns: Instagram embeds are at least 326px wide and Facebook ones 340px, so three
+ * columns would clip them. On a phone the first few posts show and the rest wait behind a button, so the page doesn't
+ * turn into a long run of embeds (Simone, 4 Dec: nothing should feel clunky on mobile).
+ */
+const SOCIAL_ON_PHONE = 4;
+function SocialCoverage({ items, heading, moreLabel }: { items: MediaItem[]; heading: string; moreLabel: string }) {
+  const [all, setAll] = useState(false);
+  return (
+    <div id="social" className="mb-16 scroll-mt-28">
+      <CoverageHead colour="#39b54a">{heading}</CoverageHead>
+      <div className="columns-1 gap-5 lg:columns-2">
+        {items.map((item, i) => (
+          <div key={`${item.url}-${i}`} className={!all && i >= SOCIAL_ON_PHONE ? "hidden md:block" : undefined}>
+            <SocialPreviewCard item={item} />
+          </div>
+        ))}
+      </div>
+      {!all && items.length > SOCIAL_ON_PHONE && (
+        <div className="md:hidden">
+          <button type="button" onClick={() => setAll(true)} className="btn-pkf-line min-h-[44px] w-full justify-center text-base">
+            {moreLabel.replace("{n}", String(items.length))}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // /media, Dec 2026 redesign: a press room (hero with real clippings, the numbers, the networks' logos, a dated fact
 // sheet, logo kit and contacts) on top of the coverage the team keeps in the PKF_Media sheet, which is unchanged in
 // content and logic. Shown on both domains (shared build), so the copy stays brand-neutral.
@@ -827,7 +856,7 @@ export default function MediaPage() {
 
   return (
     <SmoothScroll>
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-white [&_h1]:text-balance [&_h2]:text-balance [&_h3]:text-balance">
         <SEO title={`${s.media.kicker} | Kindness Forward`} description={s.media.seoDesc} path="/media" />
         <ScrollToTop />
         <Navbar />
@@ -851,15 +880,7 @@ export default function MediaPage() {
               <NewsCoverage items={newsItems} />
               <Section id="videos" eyebrow={tx.videoPodcast} items={videoAndPodcast} CardComponent={RichEmbedCard} columns={2} colour="#f37023" />
               {socialCoverage.length > 0 && (
-                <div id="social" className="mb-16 scroll-mt-28">
-                  <CoverageHead colour="#39b54a">{tx.socialMediaCoverage}</CoverageHead>
-                  {/* two columns at most: Instagram embeds are at least 326px wide and Facebook ones 340px, so three columns would clip them */}
-                  <div className="columns-1 gap-5 lg:columns-2">
-                    {socialCoverage.map((item, i) => (
-                      <SocialPreviewCard key={`${item.url}-${i}`} item={item} />
-                    ))}
-                  </div>
-                </div>
+                <SocialCoverage items={socialCoverage} heading={tx.socialMediaCoverage} moreLabel={s.media.showAllPosts} />
               )}
             </div>
           </section>

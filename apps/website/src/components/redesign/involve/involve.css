@@ -132,14 +132,13 @@
 
 .inv-way { position: relative; }
 .inv-way__inner { transform-origin: 50% 0%; }
-@media (min-width: 768px) {
-  .inv-way { position: sticky; }
-  .inv-way__inner { will-change: transform; }
-}
+/* switched on by WayStack only on wide screens where every card fits in the window */
+.inv-way--stick { position: sticky; }
+.inv-way--stick .inv-way__inner { will-change: transform; }
 
 /* ---------- the five doors (expanding panels on desktop) ---------- */
 
-/* display comes from the markup (hidden md:flex): a display here would beat Tailwind's `hidden` */
+/* display comes from the markup (hidden xl:flex): a display here would beat Tailwind's `hidden` */
 .inv-doors {
   gap: 10px;
   height: clamp(460px, 62vh, 600px);
@@ -166,9 +165,10 @@
 .inv-door__panel {
   position: absolute;
   inset: auto 0 0 0;
-  padding: 1.25rem 1.25rem 1.35rem;
+  padding: 1.1rem 1rem 1.25rem;
   transition: padding 0.5s var(--ease-out-soft);
 }
+.inv-door[data-open="true"] .inv-door__panel { padding: 1.25rem 1.4rem 1.35rem; }
 .inv-door__more {
   display: grid;
   grid-template-rows: 0fr;
@@ -240,12 +240,15 @@ a.inv-logo-frame:hover {
 .inv-tile {
   position: relative;
   display: flex;
-  flex-direction: column;
+  flex-direction: row; /* phones: a row; a card from 640px */
   overflow: hidden;
   border-radius: 4px;
   background: #fff;
   box-shadow: 0 0 0 1px var(--pkf-hair);
   transition: box-shadow 0.3s var(--ease-out-soft), transform 0.3s var(--ease-out-soft);
+}
+@media (min-width: 640px) {
+  .inv-tile { flex-direction: column; }
 }
 .inv-tile:hover,
 .inv-tile:focus-within {
@@ -301,4 +304,15 @@ a.inv-logo-frame:hover {
   .inv-door,
   .inv-door img,
   .inv-door__more { transition: none; }
+}
+
+/* ---------- phones: headlines sized so lines never break into single words ---------- */
+
+@media (max-width: 639px) {
+  /* the hub headline keeps its first photo chip; the wide clip chip waits for wider screens */
+  .inv-hero-head { font-size: min(2.3rem, 9.1vw); }
+  .inv-hero-head .inv-chip--wide { display: none; }
+  .inv-big { font-size: min(2.4rem, 8.4vw); }
+  .inv-page .display-hero { font-size: min(2.3rem, 9.2vw); }
+  .inv-page .display-lg { font-size: min(2.1rem, 8.6vw); }
 }

@@ -36,8 +36,9 @@ const QUOTE = {
 };
 
 /**
- * Real stories (#stories): a carousel of real people you can drag, swipe or step through with the arrows, the
- * centre card full size, each photo on a block of brand colour with a name and a line, and one named testimonial.
+ * Real stories (#stories): a carousel of real people you can drag, swipe or step through with the arrows, starting
+ * at the text margin, each photo on a block of brand colour with a name and a line, and one named testimonial on a
+ * bright magenta card (no navy blocks on this page).
  */
 export default function RealStories() {
   const { lang } = useLanguage();
@@ -49,13 +50,13 @@ export default function RealStories() {
     .filter((card) => card.src && !SKIP.has(card.i));
 
   const items = [
-    <figure key="quote" className="flex h-[min(76vh,640px)] w-[min(84vw,520px)] flex-col justify-between rounded-[4px] bg-pkf-navy p-7 text-white md:p-10">
+    <figure key="quote" className="flex h-[min(76vh,640px)] w-[min(84vw,520px)] flex-col justify-between rounded-[4px] bg-pkf-magenta p-7 text-white shadow-[0_34px_60px_-40px_rgba(14,35,75,0.7)] md:p-10">
       <span className="giant block text-[7rem] leading-[0.6] text-pkf-gold" aria-hidden="true">
         &ldquo;
       </span>
       <blockquote className="text-[1.15rem] font-semibold leading-snug md:text-[1.4rem]">{es ? QUOTE.es : QUOTE.en}</blockquote>
       <figcaption className="mt-6">
-        <span className="tag-bar tag-bar--gold text-lg font-extrabold">{QUOTE.author}</span>
+        <span className="tag-bar tag-bar--white text-lg font-extrabold">{QUOTE.author}</span>
         <span className="mt-2 block text-sm font-semibold">{es ? QUOTE.title.es : QUOTE.title.en}</span>
       </figcaption>
     </figure>,

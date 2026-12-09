@@ -214,7 +214,7 @@ function Chapter({
       ref={setRef}
       id={`chapter-${index + 1}`}
       data-chapter={index}
-      className={`relative flex scroll-mt-0 items-center overflow-hidden ${tone.field ? "min-h-[100svh] py-24 md:py-28" : "py-20 md:py-28"}`}
+      className={`relative flex scroll-mt-0 items-center overflow-hidden ${tone.field ? "py-16 md:min-h-[100svh] md:py-28" : "py-12 md:py-28"}`}
       style={{ background: ground(tone), color: tone.field ? tone.ink : FIELD.navy }}
     >
       {/* the chapter number, huge and cropped, as part of the field */}
@@ -227,13 +227,13 @@ function Chapter({
           {String(index + 1).padStart(2, "0")}
         </span>
       )}
-      <div className="relative mx-auto grid w-full max-w-[1320px] grid-cols-1 items-center gap-12 px-5 md:px-10 lg:grid-cols-12 lg:gap-10 lg:pe-14 lg:ps-[200px]">
+      <div className="relative mx-auto grid w-full max-w-[1320px] grid-cols-1 items-center gap-10 px-5 md:gap-12 md:px-10 lg:grid-cols-12 lg:gap-10 lg:pe-14 lg:ps-[200px]">
         <div className={`lg:col-span-5 ${flip ? "lg:order-2" : ""}`}>
           <motion.p {...fade(0)} className="text-sm font-extrabold md:text-base">
             <span className="tabular me-3">{String(index + 1).padStart(2, "0")}</span>
             <span style={{ color: tone.field ? tone.soft : "#0e234bcc" }}>{when}</span>
           </motion.p>
-          <motion.h2 {...fade(0.08)} className="display-lg mt-4">
+          <motion.h2 {...fade(0.08)} className="display-lg mt-4" style={{ fontSize: "clamp(1.75rem, 1rem + 3.4vw, 4rem)" }}>
             <span className="hl-light block text-[0.6em] leading-[1.15]">{h1}</span>
             <span className="hl-heavy block">{h2}</span>
           </motion.h2>

@@ -36,19 +36,19 @@ export function Impact() {
             return (
               <motion.li
                 key={k.amount}
-                className={`flex min-h-[240px] flex-col justify-between rounded-[8px] p-7 md:min-h-[320px] md:p-9 ${k.ink}`}
+                className={`flex min-h-[240px] flex-col justify-between rounded-[8px] p-7 md:min-h-[300px] lg:min-h-[320px] lg:p-9 ${k.ink}`}
                 style={{ background: k.bg, rotate: [-1, 0.6, -0.4][i] }}
                 initial={reduce ? false : { opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "0px 0px -10% 0px" }}
                 transition={{ duration: 0.8, ease: EASE, delay: i * 0.1 }}
               >
-                <p className="font-850 leading-none tracking-[-0.04em]" style={{ fontSize: "clamp(3.6rem, 2.4rem + 4vw, 6.4rem)" }}>
+                <p className="whitespace-nowrap text-[3.6rem] font-850 leading-none tracking-[-0.04em] md:text-[3rem] lg:text-[4.2rem] xl:text-[5.6rem] 2xl:text-[6.4rem]">
                   <span aria-hidden="true">$</span>
                   {Number.isFinite(n) ? <RollingNumber value={n} locale={locale} placeholder={k.amount.replace(/\D/g, "")} /> : k.amount}
                   <span className="sr-only">{k.amount}</span>
                 </p>
-                <p className="mt-6 max-w-[24ch] text-xl font-bold leading-snug md:text-[1.4rem]">{k.impact}</p>
+                <p className="mt-6 max-w-[24ch] text-xl font-bold leading-snug md:text-lg lg:text-[1.4rem]">{k.impact}</p>
               </motion.li>
             );
           })}
@@ -59,7 +59,7 @@ export function Impact() {
             href={PAYPAL_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-lg font-850 underline decoration-pkf-sky decoration-[3px] underline-offset-[6px] hover:decoration-pkf-navy"
+            className="inline-flex min-h-[44px] items-center gap-2 text-lg font-850 underline decoration-pkf-sky decoration-[3px] underline-offset-[6px] hover:decoration-pkf-navy"
           >
             {c.cta}
             <ArrowUpRight size={18} aria-hidden="true" />
@@ -100,7 +100,7 @@ export function Ways() {
             { className: "hl-heavy", segs: [{ text: c.ways2 }] },
           ]}
         />
-        <div className="mt-14 grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-10">
+        <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-3 lg:gap-10">
           <FadeUp className="flex flex-col">
             {bar("#00a3e0", 0)}
             <h3 className="mt-6 text-2xl font-850">{c.online}</h3>
@@ -130,7 +130,7 @@ export function Ways() {
             <p className="mt-3 text-lg font-medium leading-relaxed">{c.bankBody}</p>
             <a
               href={`mailto:${EMAIL}`}
-              className="mt-5 inline-flex items-center gap-2 self-start break-all text-lg font-850 underline decoration-pkf-sky decoration-[3px] underline-offset-[6px] hover:decoration-pkf-navy"
+              className="mt-4 inline-flex min-h-[44px] items-center gap-2 self-start text-base font-850 underline decoration-pkf-sky decoration-[3px] underline-offset-[6px] [overflow-wrap:anywhere] hover:decoration-pkf-navy sm:text-lg"
             >
               <Mail size={18} className="shrink-0" aria-hidden="true" />
               {EMAIL}
@@ -237,11 +237,11 @@ export function Finale() {
             </p>
           </FadeUp>
           <FadeUp delay={0.2} className="mt-9 flex flex-col items-start gap-4">
-            <a href={`mailto:${EMAIL}`} className="inline-flex items-center gap-3 text-base font-850 underline decoration-white/60 decoration-[3px] underline-offset-[7px] hover:decoration-white sm:text-xl md:text-2xl">
+            <a href={`mailto:${EMAIL}`} className="inline-flex min-h-[44px] items-center gap-3 text-base font-850 underline decoration-white/60 decoration-[3px] underline-offset-[7px] hover:decoration-white sm:text-xl md:text-2xl">
               <Mail size={22} className="shrink-0" aria-hidden="true" />
               {EMAIL}
             </a>
-            <a href="tel:+17877050778" className="inline-flex items-center gap-3 text-xl font-850 underline decoration-white/60 decoration-[3px] underline-offset-[7px] hover:decoration-white md:text-2xl">
+            <a href="tel:+17877050778" className="inline-flex min-h-[44px] items-center gap-3 text-xl font-850 underline decoration-white/60 decoration-[3px] underline-offset-[7px] hover:decoration-white md:text-2xl">
               <Phone size={22} className="shrink-0" aria-hidden="true" />
               {PHONE}
             </a>

@@ -103,7 +103,7 @@ export function MediaHero({ clippings }: { clippings: MediaItem[] }) {
         </div>
 
         <div className="lg:col-span-6">
-          <div className="relative mx-auto aspect-[640/600] w-full max-w-[600px]" aria-label={m.clippingsLabel} role="group">
+          <div className="relative mx-auto aspect-[640/800] w-full max-w-[600px] sm:aspect-[640/600]" aria-label={m.clippingsLabel} role="group">
             {/* the hero's one block of colour: the desk the clippings land on */}
             <motion.span
               aria-hidden="true"
@@ -148,8 +148,8 @@ export function MediaHero({ clippings }: { clippings: MediaItem[] }) {
                       <img src={item.imageUrl} alt="" loading="eager" decoding="async" className="block h-auto w-full" />
                     </span>
                   )}
-                  <span className="mt-2.5 block px-0.5 text-[0.72rem] font-bold text-pkf-orange md:text-xs">{item.outlet || domainOf(item.url, "")}</span>
-                  <span className="mt-0.5 line-clamp-2 block px-0.5 text-[0.8rem] font-extrabold leading-snug text-pkf-navy group-hover:underline md:text-[0.92rem]">
+                  <span className="mt-2.5 block px-0.5 text-sm font-bold text-pkf-orange md:text-sm">{item.outlet || domainOf(item.url, "")}</span>
+                  <span className="mt-0.5 line-clamp-2 block px-0.5 text-sm font-extrabold leading-snug text-pkf-navy group-hover:underline md:text-[0.92rem]">
                     {item.title || item.outlet}
                   </span>
                 </motion.a>
@@ -200,7 +200,7 @@ export function MediaNumbers({ placements, impressions, earned }: { placements: 
           {rows.map((r, i) => (
             <motion.div
               key={r.label}
-              className="flex items-baseline justify-between gap-6 border-b-2 border-pkf-navy/15 py-5 first:border-t-2"
+              className="flex flex-col gap-2 border-b-2 border-pkf-navy/15 py-5 first:border-t-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
               initial={reduce ? false : { opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: "0px 0px -10% 0px" }}
@@ -210,7 +210,7 @@ export function MediaNumbers({ placements, impressions, earned }: { placements: 
                 <span className="mt-1 h-3.5 w-3.5 shrink-0" style={{ background: r.colour, borderRadius: 2 }} aria-hidden="true" />
                 {r.label}
               </dt>
-              <dd className="text-end font-extrabold leading-none tracking-[-0.03em] text-pkf-navy" style={{ fontSize: "clamp(2rem, 1rem + 2.4vw, 3.3rem)" }}>
+              <dd className="font-extrabold leading-none tracking-[-0.03em] text-pkf-navy sm:text-end" style={{ fontSize: "clamp(2.2rem, 1rem + 2.4vw, 3.3rem)" }}>
                 <RollingNumber value={r.n} locale={locale} prefix={r.prefix} suffix={r.suffix} placeholder="00,000,000" />
               </dd>
             </motion.div>
@@ -304,7 +304,7 @@ export function PressKit() {
               <div className="grid grid-cols-1 gap-1 py-5 sm:grid-cols-[9.5rem_1fr] sm:gap-6">
                 <dt className="text-sm font-extrabold text-pkf-magenta">
                   {m.liveFact}
-                  <span className="ms-2 inline-flex items-center gap-1.5 align-middle text-xs text-pkf-navy">
+                  <span className="ms-2 inline-flex items-center gap-1.5 align-middle text-sm text-pkf-navy">
                     <span className="relative flex h-2 w-2">
                       {!reduce && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pkf-magenta opacity-60" />}
                       <span className="relative inline-flex h-2 w-2 rounded-full bg-pkf-magenta" />
@@ -362,8 +362,13 @@ export function PressKit() {
               <div>
                 <dt className="text-sm font-bold">{m.emailLabel}</dt>
                 <dd>
-                  <a href="mailto:info@passkindnessforward.com?subject=Press%20inquiry" className="inline-flex items-center gap-2 break-all text-lg font-extrabold underline decoration-2 underline-offset-4 md:text-xl">
-                    <Mail size={20} aria-hidden="true" className="shrink-0" /> info@passkindnessforward.com
+                  <a href="mailto:info@passkindnessforward.com?subject=Press%20inquiry" className="inline-flex items-center gap-2 text-lg font-extrabold underline decoration-2 underline-offset-4 [overflow-wrap:anywhere] md:text-xl">
+                    <Mail size={20} aria-hidden="true" className="shrink-0" />
+                    <span>
+                      info@
+                      <wbr />
+                      passkindnessforward.com
+                    </span>
                   </a>
                 </dd>
               </div>

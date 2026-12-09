@@ -145,7 +145,7 @@ export default function PeopleCarousel() {
                   transition={{ duration: 0.35, ease: EASE }}
                 >
                   <p className="tag-bar tag-bar--magenta -rotate-2 text-base font-extrabold">{p.name}</p>
-                  <p className="mt-1.5 bg-white px-2.5 py-2 text-[0.82rem] font-semibold leading-snug text-pkf-navy shadow-[0_10px_20px_-12px_rgba(14,35,75,0.5)]">{p.line}</p>
+                  <p className="mt-1.5 bg-white px-2.5 py-2 text-sm font-semibold leading-snug text-pkf-navy shadow-[0_10px_20px_-12px_rgba(14,35,75,0.5)]">{p.line}</p>
                 </motion.div>
               </motion.li>
             );

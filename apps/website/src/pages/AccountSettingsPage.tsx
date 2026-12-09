@@ -186,10 +186,11 @@ export default AccountSettingsPage;
 function SettingsPhoto() {
   const [ref, box] = useAccountBoxSize<HTMLDivElement>();
   return (
-    <div ref={ref} className="relative hidden h-[320px] w-[560px] max-w-full justify-self-end lg:block">
+    <div ref={ref} className="relative hidden h-[330px] w-[560px] max-w-full justify-self-end lg:block">
       {box && (
         <Ribbon
-          anchors={[pt(12, box.h - 50), pt(box.w - 12, 26)]}
+          // one gentle wave: in from the left, dipping behind the top of the photo, out again above it on the right
+          anchors={[pt(14, 74), pt(box.w * 0.52, 120), pt(box.w - 14, 50)]}
           width={box.w}
           height={box.h}
           tone="sun"
@@ -208,7 +209,7 @@ function SettingsPhoto() {
         alt=""
         width={1000}
         height={562}
-        className="absolute bottom-[-24px] end-6 h-[300px] w-[420px] rotate-[1.5deg] rounded-[4px] object-cover object-[50%_30%] shadow-[0_24px_48px_-28px_rgba(14,35,75,0.55)]"
+        className="absolute bottom-[-24px] end-6 h-[250px] w-[380px] rotate-[1.5deg] rounded-[4px] object-cover object-[50%_30%] shadow-[0_24px_48px_-28px_rgba(14,35,75,0.55)]"
       />
     </div>
   );

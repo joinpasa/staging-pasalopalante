@@ -48,13 +48,13 @@ export default function AudienceHero({
       <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-5 pb-16 pt-8 md:px-10 md:pb-20 md:pt-12 lg:min-h-[calc(92svh-72px)] lg:grid-cols-12 lg:gap-10 lg:px-14 lg:py-14">
         <div className={`relative z-[3] lg:col-span-7 ${flip ? "lg:order-2 lg:col-start-6" : ""}`}>
           <FadeUp y={12}>
-            <Link to="/get-involved" className="group inline-flex items-center gap-2 text-sm font-bold">
+            <Link to="/get-involved" className="group inline-flex min-h-[44px] items-center gap-2 text-sm font-bold">
               <ArrowLeft size={16} className="transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true" />
               {c.back}
             </Link>
           </FadeUp>
           <motion.p
-            className="tag-bar mt-8 inline-block rotate-[-1.5deg] text-lg font-extrabold md:text-xl"
+            className="tag-bar mt-6 inline-block rotate-[-1.5deg] text-lg font-extrabold md:text-xl"
             style={{ background: a.color, color: a.ink === "white" ? "#fff" : "#0e234b" }}
             initial={reduce ? false : { clipPath: "inset(0% 100% 0% 0%)" }}
             animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
@@ -115,7 +115,7 @@ export default function AudienceHero({
             )}
             {sticker && (
               <motion.div
-                className={`absolute z-[4] max-w-[240px] rounded-[4px] bg-white px-5 py-4 text-pkf-navy shadow-[0_0_0_1px_#dcecf5,0_24px_40px_-24px_rgba(14,35,75,0.6)] ${flip ? "-start-2 bottom-0 rotate-[-2deg] md:-start-8" : "-end-2 bottom-0 rotate-[2deg] md:-end-8"}`}
+                className={`absolute z-[4] max-w-[240px] rounded-[4px] bg-white px-5 py-4 text-pkf-navy shadow-[0_0_0_1px_#dcecf5,0_24px_40px_-24px_rgba(14,35,75,0.6)] ${flip ? "-start-2 bottom-0 rotate-[-2deg] md:-start-8" : "-end-2 bottom-0 rotate-[2deg] md:-end-8 lg:bottom-[12%]"}`}
                 initial={reduce ? false : { scale: 0.6, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 260, damping: 18, delay: 1.3 }}

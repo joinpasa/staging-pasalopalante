@@ -52,14 +52,16 @@ export default function StepsRibbon({
       });
       list.push(pt(1.04, y - 0.16));
     } else {
-      // stacked: down through each square, swinging a little to the right between them
+      // stacked: down through each square, swinging a little to the right between them (in px, so the ribbon
+      // stays in the gutter beside the words at every width)
+      const sw = 16 / b.width;
       list = [pt(pts[0].x, -0.04)];
       pts.forEach((p, i) => {
         list.push(pt(p.x, p.y));
         const next = pts[i + 1];
-        if (next) list.push(pt(p.x + 0.05, (p.y + next.y) / 2));
+        if (next) list.push(pt(p.x + sw, (p.y + next.y) / 2));
       });
-      list.push(pt(pts[pts.length - 1].x + 0.08, 1.04));
+      list.push(pt(pts[pts.length - 1].x + sw, 1.04));
     }
     setAnchors(list);
     setKey(`${row ? "r" : "c"}-${Math.round(b.width)}-${Math.round(b.height)}`);
@@ -105,17 +107,17 @@ export default function StepsRibbon({
               delay={0.2}
             />
           )}
-          <ol className="relative grid grid-cols-1 gap-14 md:grid-cols-3 md:gap-10">
+          <ol className="relative grid grid-cols-1 gap-12 sm:gap-14 lg:grid-cols-3 lg:gap-10">
             {steps.map(([title, body], i) => (
-              <li key={title} className="relative ps-24 md:ps-0">
+              <li key={title} className="relative ps-[4.5rem] sm:ps-24 lg:ps-0">
                 <span
                   ref={(el) => (badgeRefs.current[i] = el)}
-                  className="absolute start-0 top-0 flex h-16 w-16 items-center justify-center rounded-[4px] bg-pkf-navy text-3xl font-850 text-white shadow-[0_16px_30px_-16px_rgba(14,35,75,0.7)] md:relative md:h-20 md:w-20 md:text-4xl"
+                  className="absolute start-0 top-0 flex h-14 w-14 items-center justify-center rounded-[4px] bg-pkf-navy text-2xl font-850 text-white shadow-[0_16px_30px_-16px_rgba(14,35,75,0.7)] sm:h-16 sm:w-16 sm:text-3xl lg:relative lg:h-20 lg:w-20 lg:text-4xl"
                 >
                   {i + 1}
                 </span>
-                <div className="md:mt-24">
-                  <h3 className="text-2xl font-850 leading-tight text-pkf-navy md:text-[1.75rem]">{title}</h3>
+                <div className="lg:mt-24">
+                  <h3 className="text-[1.4rem] font-850 leading-tight text-pkf-navy sm:text-2xl lg:text-[1.75rem]">{title}</h3>
                   <p className="mt-3 max-w-[38ch] text-[1.05rem] font-medium leading-relaxed text-pkf-navy">{body}</p>
                 </div>
               </li>

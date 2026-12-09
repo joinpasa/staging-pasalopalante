@@ -52,7 +52,7 @@ export default function ProgressRibbon({
   const path = useMemo(() => {
     if (!w) return null;
     const pts = centreline([
-      pt(pad, h * 0.58),
+      pt(pad + wmax * 0.5, h * 0.58),
       pt(w * 0.26, h * 0.36),
       pt(w * 0.55, h * 0.62),
       pt(w * 0.82, h * 0.4),
@@ -75,8 +75,9 @@ export default function ProgressRibbon({
     if (!path || f <= 0.002) return "M 0 0";
     const { pts, acc, total } = path;
     const L = f * total;
-    const tipStart = Math.min(tip, L * 0.4);
-    const tipEnd = Math.min(tip * 0.5, L * 0.16);
+    // a round start like a bar and one short tip at the leading end, so even the first step reads as a thick
+    // ribbon being pulled along and not as a leaf
+    const tipEnd = Math.min(tip * 0.5, L * 0.12);
     const left: Pt[] = [];
     const right: Pt[] = [];
     for (let i = 0; i < pts.length && acc[i] <= L; i++) {
@@ -88,15 +89,30 @@ export default function ProgressRibbon({
       const nx = -dy / ln;
       const ny = dx / ln;
       const s = acc[i];
-      const width = wmin + (wmax - wmin) * Math.sin((Math.PI * s) / L) ** 2;
-      const taper = Math.max(0.05, Math.min(1, s / tipStart, (L - s) / tipEnd)) ** 0.7;
+      // one gentle swell over the whole bar (by the full length, so a short ribbon stays even)
+      const width = wmin + (wmax - wmin) * Math.sin((Math.PI * s) / total) ** 2;
+      const taper = Math.max(0.06, Math.min(1, (L - s) / tipEnd)) ** 0.6;
       const hw = (width / 2) * taper;
       left.push([pts[i][0] + nx * hw, pts[i][1] + ny * hw]);
       right.push([pts[i][0] - nx * hw, pts[i][1] - ny * hw]);
     }
     if (left.length < 2) return "M 0 0";
+    // the round cap at the start
+    const [cx, cy] = pts[0];
+    const tx0 = pts[1][0] - cx;
+    const ty0 = pts[1][1] - cy;
+    const tl = Math.hypot(tx0, ty0) || 1;
+    const tx = tx0 / tl;
+    const ty = ty0 / tl;
+    const r = Math.hypot(left[0][0] - cx, left[0][1] - cy);
+    const cap: Pt[] = [];
+    for (let k = 1; k < 12; k++) {
+      const a = (Math.PI * k) / 12;
+      // from the right edge, round the back, to the left edge
+      cap.push([cx + ty * r * Math.cos(a) - tx * r * Math.sin(a), cy - tx * r * Math.cos(a) - ty * r * Math.sin(a)]);
+    }
     const fx = (v: number) => v.toFixed(1);
-    return "M " + left.concat(right.reverse()).map(([x, y]) => `${fx(x)} ${fx(y)}`).join(" L ") + " Z";
+    return "M " + left.concat(right.reverse(), cap).map(([x, y]) => `${fx(x)} ${fx(y)}`).join(" L ") + " Z";
   };
   const d = useTransform(spring, (v) => outline(v));
   const [c0, c1] = RIBBON_GRADIENTS[tone];

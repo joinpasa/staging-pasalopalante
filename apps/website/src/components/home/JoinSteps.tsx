@@ -31,7 +31,7 @@ const STEP_GAP = 22; // each later card sticks this much lower, so the edges of 
  * and behind the man's foot, then crosses over the giving arm (the in-front copy) and leaves on the right. Fractions
  * of the photo box (3:4). The card itself (x 0.42-0.63, y 0.57-0.71) is kept clear.
  */
-const HANDOFF = [pt(-0.32, 0.66), pt(0.58, 0.82), pt(1.32, 0.6)];
+const HANDOFF = [pt(-0.32, 0.66), pt(0.58, 0.82), pt(1.22, 0.6)];
 const HANDOFF_FRONT = [{ x: 0.7, y: 0.6, w: 0.7, h: 0.4 }];
 
 type Tone = { card: string; text: string; num: string };
@@ -128,7 +128,7 @@ export default function JoinSteps() {
           <button
             type="button"
             onClick={() => smoothScrollTo("join")}
-            className="mt-7 inline-flex items-center gap-2 text-lg font-extrabold underline decoration-2 underline-offset-[6px] hover:decoration-pkf-gold"
+            className="mt-5 inline-flex min-h-[44px] items-center gap-2 text-start text-lg font-extrabold underline decoration-2 underline-offset-[6px] hover:decoration-pkf-gold"
           >
             {c.pillarsLink}
             <ArrowDown size={20} aria-hidden="true" />
@@ -244,11 +244,11 @@ export default function JoinSteps() {
                 <p className="text-sm text-pkf-navy">{t.howItWorks.appStripBody}</p>
               </div>
               <div className="flex gap-2">
-                <button type="button" onClick={openAppInBrowser} className="btn-pkf-line !px-4 !py-2.5 text-sm">
+                <button type="button" onClick={openAppInBrowser} className="btn-pkf-line min-h-[44px] !px-4 !py-2.5 text-sm">
                   {t.howItWorks.appStripCta}
                   <ArrowUpRight size={16} aria-hidden="true" />
                 </button>
-                <DownloadAppButton className="btn-pkf-line !px-4 !py-2.5 text-sm" />
+                <DownloadAppButton className="btn-pkf-line min-h-[44px] !px-4 !py-2.5 text-sm" />
               </div>
             </FadeUp>
           </div>

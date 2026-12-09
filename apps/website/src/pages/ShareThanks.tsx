@@ -262,9 +262,9 @@ function Inner() {
           <div className="mx-auto w-full max-w-[420px] lg:mt-6">
            <div className="relative">
             {/* the ribbon sweeps in under the card from the left and out to the right */}
-            <div className="pointer-events-none absolute -bottom-[90px] -left-[140px] -right-[110px] -top-[60px] z-0">
+            <div className="pointer-events-none absolute -bottom-[90px] -left-[70px] -right-[110px] -top-[60px] z-0">
               <SectionRibbon
-                anchors={[pt(-0.04, 0.7), pt(0.4, 0.99), pt(1.04, 0.74)]}
+                anchors={[pt(0, 0.7), pt(0.4, 0.99), pt(1.04, 0.74)]}
                 tone="ember"
                 wmin={52}
                 wmax={62}
@@ -307,7 +307,7 @@ function Inner() {
             </motion.div>
            </div>
             {missing && (
-              <p className="relative z-[2] mt-24 rounded-[4px] bg-pkf-sky-wash px-5 py-4 text-[0.98rem] font-semibold text-pkf-navy" role="status">
+              <p className="relative z-[2] mt-28 md:mt-32 rounded-[4px] bg-pkf-sky-wash px-5 py-4 text-[0.98rem] font-semibold text-pkf-navy" role="status">
                 {ac.thanks.missing}
               </p>
             )}

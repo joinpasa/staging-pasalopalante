@@ -160,7 +160,7 @@ export default function RippleIdea() {
             ref={vizRef}
             role="img"
             aria-label={c.gridAlt}
-            className="relative mx-auto aspect-square w-[min(88vw,46svh)] lg:w-[min(52vw,82vh,820px)]"
+            className="relative mx-auto aspect-square w-[min(80vw,46svh)] lg:w-[min(52vw,82vh,820px)]"
           >
             <div data-zoom className="absolute inset-0">
               {/* the magenta block behind the photos; the dot rounds spill out onto the white */}

@@ -49,7 +49,9 @@ export default function PartnersHero({ partners, loading }: { partners: PartnerE
 
   useEffect(() => {
     if (prefersReducedMotion() || !sectionRef.current) return;
-    const ctx = gsap.context(() => {
+    // the columns drift at different speeds on wider screens only; phones keep a still wall for smooth touch scrolling
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 768px)", () => {
       const speeds = [-60, 50, -30];
       colRefs.current.forEach((el, i) => {
         if (!el) return;
@@ -59,8 +61,8 @@ export default function PartnersHero({ partners, loading }: { partners: PartnerE
           { y: speeds[i], ease: "none", scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: true } },
         );
       });
-    }, sectionRef);
-    return () => ctx.revert();
+    });
+    return () => mm.revert();
   }, [columns]);
 
   return (
@@ -89,7 +91,7 @@ export default function PartnersHero({ partners, loading }: { partners: PartnerE
                 <ArrowRight size={20} className="btn-arrow" aria-hidden="true" />
               </Link>
             </Magnetic>
-            <button type="button" onClick={() => smoothScrollTo("directory")} className="inline-flex items-center gap-2 text-base font-850 underline decoration-pkf-sky decoration-[3px] underline-offset-[6px] hover:decoration-pkf-navy">
+            <button type="button" onClick={() => smoothScrollTo("directory")} className="inline-flex min-h-[44px] items-center gap-2 text-base font-850 underline decoration-pkf-sky decoration-[3px] underline-offset-[6px] hover:decoration-pkf-navy">
               {tp.exploreDirectory}
               <ArrowDown size={18} aria-hidden="true" />
             </button>

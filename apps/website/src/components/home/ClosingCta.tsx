@@ -104,7 +104,7 @@ export default function ClosingCta() {
 
           <p className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold">
             {c.donateLead}
-            <Link to="/donate" className="inline-flex items-center gap-1.5 font-extrabold underline decoration-2 underline-offset-4 hover:text-white">
+            <Link to="/donate" className="inline-flex min-h-[44px] items-center gap-1.5 font-extrabold underline decoration-2 underline-offset-4 hover:text-white">
               {c.donate}
               <ArrowRight size={18} aria-hidden="true" />
             </Link>

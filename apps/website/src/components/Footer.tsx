@@ -45,7 +45,7 @@ const Footer = () => {
       </span>
       <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-14 md:px-10 md:pt-16 lg:px-14">
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-12">
-          <div className="col-span-2 md:col-span-5">
+          <div className="col-span-2 md:col-span-6 lg:col-span-5">
             <a
               href="#"
               onClick={(e) => {
@@ -89,7 +89,7 @@ const Footer = () => {
             </p>
           </div>
 
-          <div className="md:col-span-2">
+          <div className="md:col-span-3 lg:col-span-2">
             <h4 className={headClass}>{t.footer.joinHeader}</h4>
             <ul className="space-y-2.5">
               <li><a href="/get-involved" className={linkClass}>{t.footer.getInvolved}</a></li>
@@ -103,7 +103,7 @@ const Footer = () => {
             </ul>
           </div>
 
-          <div className="md:col-span-2">
+          <div className="md:col-span-3 lg:col-span-2">
             <h4 className={headClass}>{t.footer.learnHeader}</h4>
             <ul className="space-y-2.5">
               <li><a href="/#story" className={linkClass}>{t.footer.ourStory}</a></li>
@@ -115,7 +115,7 @@ const Footer = () => {
             </ul>
           </div>
 
-          <div className="col-span-2 md:col-span-3">
+          <div className="col-span-2 md:col-span-12 lg:col-span-3">
             <h4 className={headClass}>{t.footer.connectHeader}</h4>
             <ul className="space-y-2.5">
               <li><a href="mailto:info@passkindnessforward.com" className={linkClass}>info@passkindnessforward.com</a></li>

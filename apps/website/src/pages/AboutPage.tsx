@@ -20,7 +20,7 @@ export default function AboutPage() {
 
   return (
     <SmoothScroll>
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-white [&_h1]:text-balance [&_h2]:text-balance [&_h3]:text-balance">
         <SEO title={s.about.seoTitle} description={s.about.seoDesc} path="/about" />
         <Navbar />
         <main>

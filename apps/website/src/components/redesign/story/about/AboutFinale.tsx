@@ -33,7 +33,7 @@ function Counter({ big }: { big?: boolean }) {
         <RollingNumber value={data} locale={lang === "es" ? "es-PR" : "en-US"} placeholder="39,000,000" />
       </p>
       <p className={`mx-auto mt-3 font-bold leading-snug ${big ? "max-w-[15rem] text-lg" : "max-w-[11rem] text-sm"}`}>{t.common.pledgedLabel}</p>
-      <p className={`mx-auto mt-2 font-semibold text-pkf-navy/75 ${big ? "text-sm" : "max-w-[8.5rem] text-xs leading-snug"}`}>{t.common.pledgedSource}</p>
+      <p className={`mx-auto mt-2 font-semibold text-pkf-navy/75 ${big ? "text-sm" : "max-w-[9rem] text-sm leading-snug"}`}>{t.common.pledgedSource}</p>
     </div>
   );
 }

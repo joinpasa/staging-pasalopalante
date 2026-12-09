@@ -19,7 +19,7 @@
          the <img>. Preloading it here lets the browser fetch it starting
          at initial HTML parse, in parallel with the JS bundle, instead of
          after it.
-         Only on the page that actually shows the map (/partners; the home page preloads its hero photo instead): this shell is
+         Only on the page that actually shows the map (/partners): this shell is
          served for every route, and a high-priority 24 KB download nothing
          uses (e.g. /join, /wall) competes with that page's own content.
          Inline and kept above any stylesheet on purpose — a script after a
@@ -36,12 +36,21 @@
           document.head.appendChild(link);
         }
         if (path === "/partners") preload("/world-map.svg", { fetchpriority: "high" });
-        // Dec 2026 home: the hero photo is the largest paint, and the cut-out of the volunteers sits right on top of it.
-        // Same srcsets and sizes as components/home/HomeHero.tsx, so the browser reuses these downloads.
+        // the home hero photo (components/home/HomeHero.tsx): the tall crop on phones and tablets, the wide one on
+        // a computer
         if (path === "/") {
-          var sizes = "(min-width: 1024px) 56vw, 100vw";
-          preload("/home/hero-vol-1600.webp", { imagesrcset: "/home/hero-vol-1000.webp 1000w, /home/hero-vol-1600.webp 1600w, /home/hero-vol-2400.webp 2400w", imagesizes: sizes, fetchpriority: "high", type: "image/webp" });
-          preload("/home/hero-vol-cut-1600.webp", { imagesrcset: "/home/hero-vol-cut-1000.webp 1000w, /home/hero-vol-cut-1600.webp 1600w, /home/hero-vol-cut-2400.webp 2400w", imagesizes: sizes, type: "image/webp" });
+          preload("/home/hero/volunteers-tall-900.webp", {
+            imagesrcset: "/home/hero/volunteers-tall-640.webp 640w, /home/hero/volunteers-tall-900.webp 900w, /home/hero/volunteers-tall-1400.webp 1400w",
+            imagesizes: "100vw",
+            media: "(max-width: 1023px)",
+            fetchpriority: "high",
+          });
+          preload("/home/hero/volunteers-wide-1280.webp", {
+            imagesrcset: "/home/hero/volunteers-wide-960.webp 960w, /home/hero/volunteers-wide-1280.webp 1280w, /home/hero/volunteers-wide-1920.webp 1920w",
+            imagesizes: "72vw",
+            media: "(min-width: 1024px)",
+            fetchpriority: "high",
+          });
         }
       })();
     </script>

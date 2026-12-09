@@ -47,12 +47,12 @@ export default function StartSmall({
           ]}
         />
 
-        <ol className="mt-14 grid grid-cols-1 gap-12 border-t-[3px] border-pkf-navy pt-10 md:grid-cols-3 md:gap-10">
+        <ol className="mt-14 grid grid-cols-1 gap-12 border-t-[3px] border-pkf-navy pt-10 lg:grid-cols-3 lg:gap-10">
           <FadeUp as="li" className="flex flex-col">
             <span className="flex h-12 w-12 items-center justify-center rounded-[4px] bg-white text-2xl font-850">1</span>
             <h3 className="mt-5 text-2xl font-850 leading-tight">{h.startSteps[0]}</h3>
             <p className="mt-2 font-semibold">{h.followBody}</p>
-            <ul className="mt-4 space-y-2">
+            <ul className="mt-4 max-w-[480px] space-y-2">
               {HANDLES.map((x) => (
                 <li key={x.handle}>
                   <a
@@ -61,9 +61,9 @@ export default function StartSmall({
                     rel="noopener noreferrer"
                     className="group flex items-center gap-3 rounded-[4px] bg-white px-4 py-3 font-extrabold transition-transform duration-300 ease-out-soft hover:translate-x-1"
                   >
-                    <Instagram size={20} className="text-pkf-magenta" aria-hidden="true" />
+                    <Instagram size={20} className="shrink-0 text-pkf-magenta" aria-hidden="true" />
                     <span className="flex-1">{x.handle}</span>
-                    <span className="text-sm font-semibold">{x.name}</span>
+                    <span className="text-end text-sm font-semibold leading-tight">{x.name}</span>
                   </a>
                 </li>
               ))}
@@ -108,7 +108,7 @@ export default function StartSmall({
 
         <FadeUp className="mt-16 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-pkf-navy/30 pt-8">
           <p className="text-lg font-bold">{h.donateLead}</p>
-          <Link to="/donate" className="inline-flex items-center gap-2 text-lg font-850 underline decoration-[3px] underline-offset-[6px] hover:decoration-white">
+          <Link to="/donate" className="inline-flex min-h-[44px] items-center gap-2 text-lg font-850 underline decoration-[3px] underline-offset-[6px] hover:decoration-white">
             {t.getInvolvedPage.supportCta}
             <ArrowRight size={18} aria-hidden="true" />
           </Link>

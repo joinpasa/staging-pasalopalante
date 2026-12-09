@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup } from "react-simple-maps";
 import { geoCentroid } from "d3-geo";
 import { Loader2, LocateFixed, Minus, Plus, Search, X } from "lucide-react";
@@ -45,6 +45,17 @@ const MapPage = () => {
   const [allCountries, setAllCountries] = useState<{ name: string; coordinates: [number, number] }[]>([]);
   const [center, setCenter] = useState<[number, number]>([0, 20]);
   const [zoom, setZoom] = useState(MIN_ZOOM);
+  const zoomNow = useRef(MIN_ZOOM);
+  zoomNow.current = zoom;
+  // The map never traps the page: a plain mouse wheel or a one-finger swipe scrolls past it. Dragging with a mouse,
+  // a trackpad pinch, two fingers, a double tap or the + and - buttons move the map, and once it is zoomed in one
+  // finger pans it too.
+  const filterZoomEvent = useCallback((e: (Event & { ctrlKey?: boolean; button?: number; touches?: TouchList }) | null) => {
+    if (!e) return false;
+    if (e.type === "wheel") return !!e.ctrlKey;
+    if (e.type === "touchstart") return (e.touches?.length ?? 0) > 1 || zoomNow.current > MIN_ZOOM;
+    return !e.ctrlKey && !e.button;
+  }, []);
   const [userLoc, setUserLoc] = useState<[number, number] | null>(null);
   const [locating, setLocating] = useState(false);
   const [locError, setLocError] = useState<string | null>(null);
@@ -135,7 +146,7 @@ const MapPage = () => {
 
   return (
     <SmoothScroll>
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-white [&_h1]:text-balance [&_h2]:text-balance [&_h3]:text-balance">
         <SEO title={m.seoTitle} description={t.mapPage.description} path="/map" />
         <Navbar />
 
@@ -204,6 +215,7 @@ const MapPage = () => {
                     zoom={zoom}
                     minZoom={MIN_ZOOM}
                     maxZoom={MAX_ZOOM}
+                    filterZoomEvent={filterZoomEvent}
                     onMoveEnd={({ coordinates, zoom: z }) => {
                       setCenter(coordinates as [number, number]);
                       setZoom(z);

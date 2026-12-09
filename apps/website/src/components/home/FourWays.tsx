@@ -179,7 +179,7 @@ export default function FourWays() {
               <div className={`flex flex-1 flex-col px-6 pb-7 pt-6 md:px-9 md:pb-9 md:pt-8 ${card.block} ${card.text}`}>
                 <h3 className="display-md font-extrabold">{card.title}</h3>
                 <p className="mt-2 text-lg font-semibold leading-snug md:text-xl">{card.subtitle}</p>
-                <ul className="mb-8 mt-5 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                <ul className="mb-8 mt-5 grid gap-x-6 gap-y-2.5 sm:max-md:grid-cols-2 xl:grid-cols-2">
                   {card.bullets.map((b) => (
                     <li key={b} className="flex gap-3 text-[0.98rem] font-medium leading-snug">
                       <span className={`mt-[0.45em] h-2.5 w-2.5 shrink-0 ${card.bullet}`} aria-hidden="true" />
@@ -187,7 +187,7 @@ export default function FourWays() {
                     </li>
                   ))}
                 </ul>
-                <div className="mt-auto">{card.cta(`btn-pkf btn-pkf--xl ${card.btn} w-full !justify-between sm:w-auto`, arrow)}</div>
+                <div className="mt-auto">{card.cta(`btn-pkf btn-pkf--xl ${card.btn} w-full !justify-between sm:max-md:w-auto xl:w-auto`, arrow)}</div>
               </div>
             </motion.li>
           ))}

@@ -192,7 +192,7 @@ function CountdownTiles({
           style={{ background: ["#00a3e0", "#fdb813", "#f37023", "#d81b60"][i], color: i === 3 ? "#ffffff" : "#0e234b", borderRadius: 6 }}
         >
           <div className="text-4xl font-extrabold tabular-nums leading-none tracking-[-0.03em] md:text-6xl">{pad(n)}</div>
-          <div className="mt-2 text-xs font-bold md:text-sm">{l}</div>
+          <div className="mt-2 text-sm font-bold">{l}</div>
         </div>
       ))}
     </div>
@@ -220,7 +220,7 @@ function ZoneSelect({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       aria-label={label}
-      className={`h-10 max-w-full rounded-[4px] border-2 px-3 text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-pkf-magenta ${
+      className={`h-11 max-w-full rounded-[4px] border-2 px-3 text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-pkf-magenta ${
         tone === "dark" ? "border-pkf-navy/25 bg-white text-pkf-navy" : "border-pkf-navy/25 bg-white text-pkf-navy"
       }`}
     >
@@ -393,7 +393,7 @@ export default function LivePage() {
   const startsDay = shortDay(EVENT_START, tz);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white [&_h1]:text-balance [&_h2]:text-balance [&_h3]:text-balance">
       <SEO
         title={tx.seoTitle}
         description={tx.seoDesc}
@@ -655,7 +655,7 @@ export default function LivePage() {
               </div>
             </div>
 
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
+            <div className="mt-10 grid gap-5 lg:grid-cols-3">
               {[
                 { n: 1, time: tx.act1Time, place: tx.act1Place, title: tx.act1Title, body: tx.act1Body, bar: "#00a3e0" },
                 { n: 2, time: tx.act2Time, place: tx.act2Place, title: tx.act2Title, body: tx.act2Body, bar: "#f37023" },
@@ -788,7 +788,7 @@ export default function LivePage() {
               </span>
             </div>
 
-            <ol className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <ol className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
               {(
                 [
                   [tx.intruthS1T, tx.intruthS1B, "#00a3e0"],

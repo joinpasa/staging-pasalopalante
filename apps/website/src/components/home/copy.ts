@@ -27,14 +27,18 @@ export const homeCopy = {
     counterLabel: c("acts of kindness pledged so far", "actos de bondad prometidos hasta ahora"),
     counterGoal: c("Our goal is 1 billion", "Nuestra meta es mil millones"),
     asOf: c("Live from our pledge count, as of", "En vivo de nuestro conteo de promesas, a las"),
-    ticker: [
-      c("Global Kindness Season, 1 November to 31 January", "Global Kindness Season, del 1 de noviembre al 31 de enero"),
-      c("More than 1.1 million pledges in Puerto Rico, recognised by Official World Record", "Más de 1.1 millones de promesas en Puerto Rico, reconocidas por Official World Record"),
-      c("200 countries invited", "200 países invitados"),
-      c("#PassKindnessForward", "#PassKindnessForward"),
-    ],
     secondary: c("How it works", "Cómo funciona"),
-    photoAlt: c("A smiling volunteer in a sky-blue T-shirt at a park clean-up, with friends working behind her", "Una voluntaria sonriente con camiseta celeste en una limpieza del parque, con amigas trabajando detrás"),
+    // the partner logos along the bottom of the hero
+    partnersLabel: c("Our partners", "Nuestros aliados"),
+    partnersLink: c("Meet our partners", "Conoce a nuestros aliados"),
+    // the live count in the small chip above the headline (short, so it fits a phone on one line)
+    counterShort: c("acts of kindness pledged", "actos de bondad prometidos"),
+    live: c("Live", "En vivo"),
+    // the hero photo (bright stock, Pexels License; not PKF participants, so the words never say who they are)
+    photo: c(
+      "Three volunteers laughing together as they sort and hand over clothes to give away",
+      "Tres voluntarios ríen juntos mientras organizan y entregan ropa para regalar",
+    ),
   },
   strip: {
     eyebrow: c("Real people, real places", "Gente real, lugares reales"),

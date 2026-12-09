@@ -90,7 +90,7 @@ function Inner() {
   return (
     <main className="bg-white pt-[72px]">
       {/* the invitation: a headline, one paragraph, and the card that was passed on */}
-      <section className="relative overflow-x-clip pb-16 pt-12 md:pb-24 md:pt-20">
+      <section className="relative overflow-x-clip pb-24 pt-12 md:pb-28 md:pt-20">
         <div className="mx-auto grid max-w-[1320px] items-center gap-16 px-5 md:px-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-20 lg:px-14">
           <div>
             {curated ? (
@@ -140,7 +140,7 @@ function Inner() {
               )}
             </motion.p>
             <div className="relative">
-              <div className="pointer-events-none absolute -bottom-[90px] -left-[120px] -right-[120px] -top-[60px] z-0">
+              <div className="pointer-events-none absolute -bottom-[90px] -left-[80px] -right-[120px] -top-[60px] z-0">
                 <SectionRibbon
                   anchors={[pt(-0.04, 0.72), pt(0.42, 0.99), pt(1.04, 0.7)]}
                   tone="sun"
@@ -194,7 +194,7 @@ function Inner() {
       </section>
 
       {/* the pledge, the same three steps as /commit */}
-      <section id="pledge" className="scroll-mt-24 border-t-2 border-pkf-hair py-16 md:py-24" aria-labelledby="wave-pledge-title">
+      <section id="pledge" className="scroll-mt-24 py-16 md:py-24" aria-labelledby="wave-pledge-title">
         <div className="mx-auto grid max-w-[1320px] gap-10 px-5 md:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20 lg:px-14">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <p className="text-[1.05rem] font-bold text-pkf-orange">{curated ? ac.wave.next : t.joinWave.nextStepEyebrow}</p>

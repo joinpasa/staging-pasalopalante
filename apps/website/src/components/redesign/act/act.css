@@ -695,3 +695,95 @@
 .act-faq[open] .act-faq__plus { transform: none; }
 .act-faq__plus svg { transition: transform 0.35s var(--ease-out-soft); }
 .act-faq[open] .act-faq__plus svg { transform: rotate(45deg); }
+
+/* headline lines and tag bars break evenly (no single word left on its own line) */
+.act-h1 > .block,
+.act-h1 .rise-word {
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------- phone pass (Simone, 4 Dec: nothing clunky on mobile)
+   no reading text under 14px, tap targets of at least 44px, form fields at 16px so iOS doesn't zoom on focus */
+
+.act-count__note { font-size: 0.875rem; }
+.act-hint,
+.act-legend__note,
+.act-choice__note,
+.act-pledge-card__eyebrow { font-size: 0.9rem; }
+
+/* the step names you can go back to, the Edit link and the little info buttons: bigger tap areas, same layout */
+.act-progress__jump,
+.act-edit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -11px;
+  padding-inline: 4px;
+}
+.act-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -15px -15px -15px -12px;
+}
+
+/* text links that act as buttons get the same tap height without moving anything */
+button.act-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -10px;
+}
+
+/* the shared share form */
+.act-share-form .text-xs { font-size: 0.875rem; }
+.act-share-form textarea,
+.act-share-form input:not([type="checkbox"]):not([type="file"]),
+.act-share-form select { font-size: 16px; }
+.act-share-form .rounded-full.border-2 { min-height: 44px; }
+.act-share-form button.inline-flex:not([role="switch"]) { min-height: 48px; }
+.act-share-form button[role="switch"] { position: relative; }
+.act-share-form button[role="switch"]::after { content: ""; position: absolute; inset: -10px -8px; }
+.act-split__panel footer .text-xs { font-size: 0.875rem; color: rgba(14, 35, 75, 0.68); }
+.act-split__panel footer a { display: inline-flex; align-items: center; min-height: 36px; text-decoration: underline; text-decoration-color: rgba(14, 35, 75, 0.25); text-underline-offset: 3px; }
+
+/* the shared share options */
+.act-share-grid .text-xs { font-size: 0.875rem; }
+button.act-link { text-wrap: balance; }
+/* full labels on the share options, wrapping onto two lines where needed instead of being cut off */
+.act-share-grid .truncate { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; text-align: left; }
+/* on phones and tablets the close button stays with the stage at the top instead of floating over the form */
+@media (max-width: 1023px) {
+  .act-split--share { position: relative; }
+  .act-split--share .act-close { position: absolute; top: 14px; right: 14px; }
+}
+/* legal headings and the header's dates break evenly too */
+.act-legal-body h2,
+.act-legal-body h3,
+.act-legal-head p,
+.act-legal-head h1 { text-wrap: balance; }
+/* the shared kindness card's small print, readable on a phone */
+.act-card-wrap .text-\[10px\],
+.act-card-wrap .text-\[11px\],
+.act-card-wrap .text-xs { font-size: 0.875rem; }
+.act-step__title,
+.act-role__title,
+.act-h2,
+.act-faq summary,
+.act-further h3 { text-wrap: balance; }
+/* the questions box: the long email address may break, and on a phone the icon sits above the words */
+.act-legal-ask > div { min-width: 0; }
+.act-legal-ask a { overflow-wrap: anywhere; }
+@media (max-width: 639px) {
+  .act-legal-ask { flex-direction: column; gap: 14px; padding: 22px 20px; }
+}
+/* the three join steps on a tablet: one card per row, photo beside the words (three narrow columns felt squeezed) */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .act-join-step { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: none; }
+  .act-join-step__photo { aspect-ratio: auto; min-height: 230px; }
+  .act-join-step__photo img { border-radius: 6px 0 0 6px; }
+  .act-join-step__num { left: auto; right: -22px; top: 22px; bottom: auto; }
+  .act-join-step__text { justify-content: center; padding: 32px 32px 32px 44px; }
+}

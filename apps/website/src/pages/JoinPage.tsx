@@ -164,7 +164,7 @@ export default function JoinPage() {
       <Navbar />
       <main className="pt-[72px]">
         {/* the answer, on white: headline, one paragraph, the two ways in, and real people */}
-        <section className="relative overflow-x-clip pb-16 pt-12 md:pb-24 md:pt-20">
+        <section className="relative overflow-x-clip pb-28 pt-12 md:pb-28 md:pt-20">
           <div className="mx-auto grid max-w-[1320px] items-center gap-14 px-5 md:px-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-20 lg:px-14">
             <div>
               <p className="sr-only">Kindness Forward</p>
@@ -175,6 +175,7 @@ export default function JoinPage() {
                 lines={[
                   { segs: [{ text: ac.join.line1 }], className: "hl-light" },
                   { segs: [{ text: ac.join.line2, className: "tag-bar tag-bar--sky act-tilt-l", whole: true }], className: "hl-heavy mt-2" },
+                  { segs: [{ text: ac.join.line3 }], className: "hl-heavy mt-1" },
                 ]}
               />
               <motion.p className="lede mt-6 max-w-[50ch] font-medium" {...rise(0.3)}>
@@ -213,7 +214,7 @@ export default function JoinPage() {
                 {...(reduce ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.8, ease: EASE, delay: 0.3 } })}
               />
               <motion.div
-                className="act-frame relative z-[2] aspect-[4/5]"
+                className="act-frame relative z-[2] aspect-[4/3] lg:aspect-[4/5]"
                 {...(reduce ? {} : { initial: { clipPath: "inset(100% 0% 0% 0% round 6px)" }, animate: { clipPath: "inset(0% 0% 0% 0% round 6px)" }, transition: { duration: 1.1, ease: EASE, delay: 0.15 } })}
               >
                 <img
@@ -236,7 +237,7 @@ export default function JoinPage() {
               <span className="hl-light block">{ac.join.stepsLine1}</span>
               <span className="hl-heavy block">{ac.join.stepsLine2}</span>
             </h2>
-            <ol className="mt-12 grid gap-6 md:grid-cols-3 md:gap-8">
+            <ol className="mt-12 grid gap-6 lg:grid-cols-3 lg:gap-8">
               {steps.map((s, i) => (
                 <motion.li
                   key={s.n}

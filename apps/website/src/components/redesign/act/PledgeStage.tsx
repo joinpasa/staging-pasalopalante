@@ -103,6 +103,8 @@ export default function PledgeStage({
   };
 
   const phone = !!box && box.w < 640;
+  // on a phone a long eyebrow breaks at its comma into two bars that each fit their words (no word left alone)
+  const eyebrowParts = phone && typeof eyebrow === "string" && eyebrow.includes(", ") ? eyebrow.split(/,\s+/) : null;
   const pad = box ? Math.round(Math.min(48, Math.max(20, box.w * 0.06))) : 24;
   const line1Size = box ? Math.round(Math.min(50, Math.max(26, box.w * (phone ? 0.075 : 0.06)))) : 32;
   const giantSize = box ? Math.min((box.w - pad * 2) / ratio, box.h * (phone ? 0.19 : 0.22)) : 0;
@@ -211,11 +213,17 @@ export default function PledgeStage({
             {eyebrow && (
               <motion.p
                 ref={eyebrowRef}
-                className={`absolute font-extrabold leading-[1.15] act-tilt-l ${eyebrowClass}`}
+                className={`absolute font-extrabold leading-[1.15] act-tilt-l ${eyebrowParts ? "" : eyebrowClass}`}
                 style={{ left: pad, top, maxWidth: box.w - pad * 2, fontSize: phone ? 15 : 18 }}
                 {...(reduce ? {} : { initial: { clipPath: "inset(0% 100% 0% 0%)" }, animate: { clipPath: "inset(0% 0% 0% 0%)" }, transition: { duration: 0.8, ease: EASE, delay: 0.15 } })}
               >
-                {eyebrow}
+                {eyebrowParts
+                  ? eyebrowParts.map((part, i) => (
+                      <span key={i} className={`block w-fit ${eyebrowClass}`}>
+                        {part}
+                      </span>
+                    ))
+                  : eyebrow}
               </motion.p>
             )}
             <span aria-hidden="true" className="absolute block overflow-hidden" style={{ left: pad, top: line1Top }}>

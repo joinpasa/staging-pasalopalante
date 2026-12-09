@@ -203,6 +203,7 @@ export const storyCopy = {
       "This is a sample of our 2025 coverage, not a complete record. Other clips, reposts and international pickup are not included.",
       "Esta es una muestra de nuestra cobertura de 2025, no un registro completo. No se incluyen otros clips, publicaciones compartidas ni medios internacionales.",
     ),
+    showAllPosts: c("Show all {n} posts", "Ver las {n} publicaciones"),
   },
 
   map: {
@@ -220,6 +221,7 @@ export const storyCopy = {
     countriesLabel: c("countries and territories have joined in", "países y territorios se han sumado"),
     listTitle: c("Where the wave has reached", "Hasta dónde ha llegado la ola"),
     origin: c("where it started", "donde empezó"),
+    showAll: c("Show {n} more", "Ver {n} más"),
     globeNote: c(
       "Gold marks a country where someone pledged or shared an act on our site or app. Puerto Rico, in magenta, is where it began. Drag the globe to turn it.",
       "El dorado marca un país donde alguien hizo una promesa o compartió un acto en nuestro sitio o app. Puerto Rico, en magenta, es donde empezó. Arrastra el globo para girarlo.",
@@ -244,6 +246,59 @@ export const storyCopy = {
       "Haz tu promesa y se encenderá en el mapa, y luego compártela con alguien que se sumaría contigo.",
     ),
     close: c("Close", "Cerrar"),
+  },
+
+  wall: {
+    seoTitle: c("Wall of Kindness: real stories of kindness | Kindness Forward", "Muro de la Bondad: historias reales de bondad | Kindness Forward"),
+    label: c("Wall of Kindness", "Muro de la Bondad"),
+    h1a: c("Kindness given,", "Bondad dada,"),
+    // a no-break space keeps "received and" together, so no word is left alone on a phone
+    h1b: c("received\u00a0and", "recibida\u00a0y"),
+    h1c: c("seen.", "vista."),
+    lede: c(
+      "Real acts of kindness, shared by people around the world. Read a few, send a heart, then add your own.",
+      "Actos de bondad reales, compartidos por personas de todo el mundo. Lee algunos, envía un corazón y luego comparte el tuyo.",
+    ),
+    share: c("Share an act of kindness", "Comparte un acto de bondad"),
+    read: c("Read the stories", "Lee las historias"),
+    photoCap: c("Pásalo Pa'lante, Puerto Rico", "Pásalo Pa'lante, Puerto Rico"),
+    nextTitle: c("Your act could be next", "Tu acto puede ser el próximo"),
+    nextBody: c("Given, received or seen: it all counts.", "Dado, recibido o visto: todo cuenta."),
+    nextCta: c("Add yours", "Comparte el tuyo"),
+  },
+
+  ideas: {
+    seoTitle: c("Kindness ideas: simple ways to be kind today | Kindness Forward", "Ideas de bondad: formas sencillas de ser amable hoy | Kindness Forward"),
+    label: c("Kindness ideas", "Ideas de bondad"),
+    h1a: c("Small ideas for", "Pequeñas ideas para"),
+    h1b: c("a kinder", "un día más"),
+    h1c: c("today.", "amable."),
+    lede: c(
+      "Give with your words, your time, your hands or your business, alone or as a group. When you have done one, share it on the Wall so it can travel further.",
+      "Da con tus palabras, tu tiempo, tus manos o tu negocio, solo o en grupo. Cuando hayas hecho una, compártela en el Muro para que llegue más lejos.",
+    ),
+    browse: c("See the ideas", "Mira las ideas"),
+    ideaTag: c("An idea for today", "Una idea para hoy"),
+    photoCap: c("Pásalo Pa'lante, Puerto Rico", "Pásalo Pa'lante, Puerto Rico"),
+    pickTitle1: c("I want to give", "Quiero dar"),
+    pickTitle2: c("with my", "con mis"),
+    shareHint: c(
+      "Done one already? Tap share and it goes to the Wall of Kindness.",
+      "¿Ya hiciste una? Toca compartir y llegará al Muro de la Bondad.",
+    ),
+  },
+
+  contact: {
+    h1a: c("We would love", "Nos encantaría"),
+    h1b: c("to hear", "saber"),
+    h1c: c("from you.", "de ti."),
+    emailCta: c("Write to us", "Escríbenos"),
+    phoneCta: c("Call the team", "Llama al equipo"),
+    websiteCta: c("Te Amo PR, the nonprofit behind the movement", "Te Amo PR, la organización sin fines de lucro detrás del movimiento"),
+    photoCap: c("Pásalo Pa'lante, Puerto Rico", "Pásalo Pa'lante, Puerto Rico"),
+    pressTitle: c("Writing about us?", "¿Escribes sobre nosotros?"),
+    pressBody: c("The press room has the fact sheet, logos and press contacts.", "La sala de prensa tiene la hoja de datos, los logos y los contactos de prensa."),
+    pressCta: c("Go to the press room", "Ir a la sala de prensa"),
   },
 };
 

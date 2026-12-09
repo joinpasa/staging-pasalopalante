@@ -49,7 +49,7 @@ export default function HubHero() {
                 <ArrowDown size={20} className="btn-arrow" aria-hidden="true" />
               </button>
             </Magnetic>
-            <Link to="/commit" className="inline-flex items-center gap-2 text-base font-850 underline decoration-pkf-sky decoration-[3px] underline-offset-[6px] hover:decoration-pkf-navy">
+            <Link to="/commit" className="inline-flex min-h-[44px] items-center gap-2 text-base font-850 underline decoration-pkf-sky decoration-[3px] underline-offset-[6px] hover:decoration-pkf-navy">
               {h.pledgeCta}
               <ArrowRight size={18} aria-hidden="true" />
             </Link>

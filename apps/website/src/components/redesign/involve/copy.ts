@@ -63,15 +63,15 @@ export const involveCopy = {
       c("The team on a Puerto Rico TV set with the presenters", "El equipo en un set de televisión en Puerto Rico con los presentadores"),
     ],
     doorsEyebrow: c("For organizations", "Para organizaciones"),
-    doors1: c("Bring your whole", "Trae a toda tu"),
-    doors2: c("organization along", "organización"),
+    doors1: c("Bring your whole", "Trae a toda"),
+    doors2: c("organization along", "tu organización"),
     doorsBody: c(
       "Schools, faith communities, companies and towns pledge together and count as one. Choose the door that fits you, and the form behind it goes straight to our partnerships team.",
       "Escuelas, comunidades de fe, empresas y municipios prometen juntos y cuentan como uno. Escoge la puerta que te toca, y el formulario va directo a nuestro equipo de alianzas.",
     ),
     open: c("Open", "Abrir"),
     startEyebrow: c("Not sure yet?", "¿Todavía no sabes?"),
-    start1: c("Start small.", "Empieza poco a poco."),
+    start1: c("Start small.", "Poco a poco."),
     start2: c("It still counts.", "Igual cuenta."),
     startSteps: [
       c("Join the movement and follow us", "Únete al movimiento y síguenos"),
@@ -101,7 +101,7 @@ export const involveCopy = {
       line2: c("part of the school day", "parte del día escolar"),
       alt: c("A university partner holds up kindness cards at her desk", "Una aliada universitaria muestra tarjetas de bondad en su escritorio"),
       stepsLine1: c("Three steps,", "Tres pasos,"),
-      stepsLine2: c("any size of school", "para cualquier escuela"),
+      stepsLine2: c("any size of school", "para toda escuela"),
       steps: [
         [c("Tell us about your school", "Cuéntanos de tu escuela"), c("A class, a club or the whole campus. Fill in the form below and we will follow up.", "Un salón, un club o todo el plantel. Llena el formulario y te contactamos.")],
         [c("Get the classroom kit", "Recibe el kit para el salón"), c("Age-appropriate kindness prompts and classroom activities, ready to use.", "Consignas de bondad para cada edad y actividades para el salón, listas para usar.")],
@@ -118,8 +118,8 @@ export const involveCopy = {
     },
     nonprofits: {
       label: c("For nonprofits and faith communities", "Para organizaciones sin fines de lucro y comunidades de fe"),
-      line1: c("Your community already", "Tu comunidad ya"),
-      line2: c("shows up for others", "da la cara por otros"),
+      line1: c("Your community", "Tu comunidad"),
+      line2: c("already shows\u00a0up for others", "ya da la cara por otros"),
       alt: c("A carer shares a laugh with an older woman", "Una cuidadora comparte una risa con una señora mayor"),
       stepsLine1: c("Turn service", "Convierte el servicio"),
       stepsLine2: c("into a shared wave", "en una ola compartida"),
@@ -161,15 +161,15 @@ export const involveCopy = {
     },
     municipalities: {
       label: c("For municipalities and civic leaders", "Para municipios y líderes cívicos"),
-      line1: c("Declare a Kindness Season", "Declara una Temporada de Bondad"),
+      line1: c("Declare a Kindness Season", "Una Temporada de Bondad"),
       line2: c("in your town", "en tu pueblo"),
       alt: c("The team with civic leaders in a town hall office", "El equipo con líderes cívicos en una oficina municipal"),
       videoLabel: c("Naranjito, Puerto Rico", "Naranjito, Puerto Rico"),
-      stepsLine1: c("Every town on the island", "Todos los pueblos de la isla"),
-      stepsLine2: c("took part in 2025", "participaron en 2025"),
+      stepsLine1: c("Every town on the island", "Toda la isla"),
+      stepsLine2: c("took part in 2025", "se sumó en 2025"),
       steps: [
         [c("Declare the season", "Declara la temporada"), c("Proclaim a Kindness Season in your city from 1 November to 31 January.", "Proclama una Temporada de Bondad en tu ciudad, del 1 de noviembre al 31 de enero.")],
-        [c("Activate public services", "Activa los servicios públicos"), c("Bring kindness into senior centres, schools, buses and town events.", "Lleva la bondad a centros de envejecientes, escuelas, guaguas y actividades del pueblo.")],
+        [c("Activate public services", "Activa los servicios públicos"), c("Bring kindness into senior centers, schools, buses and town events.", "Lleva la bondad a centros de envejecientes, escuelas, guaguas y actividades del pueblo.")],
         [c("Unite your residents", "Une a tus residentes"), c("Residents pledge together, and your town counts toward 1 billion.", "Los residentes prometen juntos, y tu pueblo cuenta para los mil millones.")],
       ],
       gets: [
@@ -189,7 +189,7 @@ export const involveCopy = {
       stepsLine1: c("Three steps.", "Tres pasos."),
       stepsLine2: c("No cost.", "Sin costo."),
       steps: [
-        [c("Sign up", "Regístrate"), c("Pledge as an organisation and choose how many acts of kindness your team will do.", "Promete como organización y escoge cuántos actos de bondad hará tu equipo.")],
+        [c("Sign up", "Regístrate"), c("Pledge as an organization and choose how many acts of kindness your team will do.", "Promete como organización y escoge cuántos actos de bondad hará tu equipo.")],
         [c("Show it", "Muéstralo"), c("Add the proud partner badge, banner and email signature, and announce it on LinkedIn.", "Añade el sello de aliado, el banner y la firma de correo, y anúncialo en LinkedIn.")],
         [c("Spread it", "Compártelo"), c("Invite your staff to pledge, share 12 simple workplace acts, and log what your team does.", "Invita a tu personal a prometer, comparte 12 actos sencillos para el trabajo y registra lo que hace tu equipo.")],
       ],
@@ -227,7 +227,7 @@ export const involveCopy = {
 
   partners: {
     eyebrow: c("Our partners", "Nuestros aliados"),
-    line1: c("The coalition carrying", "La coalición que lleva"),
+    line1: c("Partners carrying", "Socios que llevan"),
     line2: c("kindness forward", "la bondad pa'lante"),
     statPartners: c("partner organizations and towns", "organizaciones y pueblos aliados"),
     heroPhotoAlt: [
@@ -238,7 +238,7 @@ export const involveCopy = {
     inAction1: c("On air, in town halls,", "En el aire, en las alcaldías,"),
     inAction2: c("on the street", "en la calle"),
     inActionBody: c(
-      "Our partners carry kindness into newsrooms, schools, offices and neighbourhoods. A few moments from Puerto Rico.",
+      "Our partners carry kindness into newsrooms, schools, offices and neighborhoods. A few moments from Puerto Rico.",
       "Nuestros aliados llevan la bondad a noticieros, escuelas, oficinas y vecindarios. Algunos momentos de Puerto Rico.",
     ),
     frames: [
@@ -259,8 +259,8 @@ export const involveCopy = {
     orgsHeading: c("Organizations", "Organizaciones"),
     townsHeading: c("Municipalities", "Municipios"),
     joinEyebrow: c("Become a partner", "Hazte aliado"),
-    join1: c("Put your organization's", "Pon el nombre de tu"),
-    join2: c("name behind kindness", "organización tras la bondad"),
+    join1: c("Become part of", "Forma parte de"),
+    join2: c("the coalition", "la coalición"),
     joinPhotoAlt: c(
       "Partners and ambassadors together at a community event",
       "Aliados y embajadores juntos en un evento comunitario",
@@ -269,8 +269,8 @@ export const involveCopy = {
 
   programs: {
     eyebrow: c("Programs and how it works", "Programas y cómo funciona"),
-    line1: c("Six ways the movement", "Seis formas en que el movimiento"),
-    line2: c("moves", "se mueve"),
+    line1: c("Six programs,", "Seis programas,"),
+    line2: c("one movement", "un movimiento"),
     filmCta: c("Watch the 36-second film", "Mira el video de 36 segundos"),
     filmMeta: c("Sound on", "Con sonido"),
     filmClose: c("Close the film", "Cerrar el video"),
@@ -322,7 +322,7 @@ export const involveCopy = {
         who: c("13 and over", "Desde los 13 años"),
         title: c("Volunteers", "Voluntarios"),
         body: c(
-          "Volunteers help run local activations, capture acts of kindness, support outreach and bring the campaign into their own neighbourhoods. Volunteering is unpaid and open to anyone aged 13 or over, with a parent's permission under 18.",
+          "Volunteers help run local activations, capture acts of kindness, support outreach and bring the campaign into their own neighborhoods. Volunteering is unpaid and open to anyone aged 13 or over, with a parent's permission under 18.",
           "Las personas voluntarias coordinan activaciones locales, documentan actos de bondad, apoyan el alcance y llevan la campaña a sus vecindarios. El voluntariado no es remunerado y está abierto a mayores de 13 años, con permiso de padre o madre si es menor de 18.",
         ),
         cta: c("Volunteer with us", "Hazte voluntario"),
@@ -371,7 +371,7 @@ export const involveCopy = {
     ],
     closingEyebrow: c("Where to begin", "Por dónde empezar"),
     closing1: c("Join the movement.", "Únete al movimiento."),
-    closing2: c("Then pass it on.", "Luego pásalo pa'lante."),
+    closing2: c("Then pass it on.", "Y pásalo pa'lante."),
   },
 
   donate: {
@@ -404,8 +404,8 @@ export const involveCopy = {
       "Para ACH, transferencias, giros o un patrocinio, escríbenos y nuestro equipo te enviará los datos bancarios y una presentación de patrocinio.",
     ),
     trustEyebrow: c("Where your gift goes", "A dónde va tu donativo"),
-    trust1: c("A registered nonprofit,", "Una organización sin fines de lucro registrada,"),
-    trust2: c("open about every dollar", "transparente con cada dólar"),
+    trust1: c("Open about", "Transparentes con"),
+    trust2: c("every dollar", "cada dólar"),
     trustBody: c(
       "Pásalo Pa'lante and Kindness Forward are initiatives of Te Amo PR, a U.S. 501(c)(3) nonprofit (EIN 66-0975633). All donations are tax-deductible to the fullest extent allowed by U.S. law.",
       "Pásalo Pa'lante y Kindness Forward son iniciativas de Te Amo PR, una organización sin fines de lucro 501(c)(3) de EE. UU. (EIN 66-0975633). Todas las donaciones son deducibles de impuestos hasta donde permite la ley de EE. UU.",
