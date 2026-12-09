@@ -45,6 +45,11 @@ import "./home-golive.css";
  * StoryRibbon only, so the story adds no WebGL there (the globe further down keeps the one canvas a phone gets).
  */
 
+// words, tags and buttons come up out of a clip from below rather than fading in, so a coloured tag or button never
+// looks pale on the way; the open clip reaches past the box, so links keep their full touch area
+const UP_FROM = { y: 36, clipPath: "inset(0% 0% 100% 0%)" };
+const UP_TO = { y: 0, clipPath: "inset(-40% -6% -40% -6%)" };
+
 const PIN_QUERY = "(min-width: 1024px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)";
 
 function useMedia(query: string) {
@@ -96,18 +101,20 @@ function useFact(f: WhyFact) {
   return { words: es ? f.es : f.en, source: (es && f.sourceEs) || f.source, url: f.url };
 }
 
-function Source({ fact, className = "" }: { fact: WhyFact; className?: string }) {
+function Source({ fact, className = "", field }: { fact: WhyFact; className?: string; field?: Tone }) {
   const c = useHomeCopy().why;
   const { source, url } = useFact(fact);
+  // on white: navy, magenta on hover; on a colour field: the field's own type colour, and white or gold on hover
+  const tone = !field ? "text-pkf-navy [&_a:hover]:text-pkf-magenta" : field === "magenta" ? "text-white [&_a:hover]:text-pkf-gold" : "text-pkf-navy [&_a:hover]:text-white";
   return (
-    <p className={`text-base font-semibold text-pkf-navy lg:text-[0.95rem] ${className}`}>
+    <p className={`text-base font-semibold lg:text-[0.95rem] ${tone} ${className}`}>
       {c.source}{" "}
       {/* the link's touch area reaches past the line, so a thumb finds it (44 px tall) */}
       <a
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="relative font-bold underline decoration-[1.5px] underline-offset-[3px] after:absolute after:-inset-y-[13px] after:inset-x-0 after:content-[''] hover:text-pkf-magenta"
+        className="relative font-bold underline decoration-[1.5px] underline-offset-[3px] after:absolute after:-inset-y-[13px] after:inset-x-0 after:content-['']"
       >
         {source}
       </a>
@@ -116,70 +123,44 @@ function Source({ fact, className = "" }: { fact: WhyFact; className?: string })
 }
 
 type Tone = "sky" | "orange" | "magenta" | "gold";
-const BAR: Record<Tone, string> = { sky: "bg-pkf-sky", orange: "bg-pkf-orange", magenta: "bg-pkf-magenta", gold: "bg-pkf-gold" };
-const ON_BAR: Record<Tone, string> = { sky: "text-pkf-navy", orange: "text-pkf-navy", magenta: "text-white", gold: "text-pkf-navy" };
+const FIELD: Record<Tone, string> = { sky: "bg-pkf-sky", orange: "bg-pkf-orange", magenta: "bg-pkf-magenta", gold: "bg-pkf-gold" };
 
-/** One checked figure: the number huge on a colour bar that wipes in, the rest of the sentence under it or beside it. */
-function Figure({
-  fact,
-  tone,
-  size = "lg",
-  restClass = "",
-  side = false,
-  source = false,
-}: {
-  fact: WhyFact;
-  tone: Tone;
-  size?: "xl" | "lg" | "md";
-  restClass?: string;
-  /** the words beside the number (they drop under it when there is no room) */
-  side?: boolean;
-  /** the source note under the words */
-  source?: boolean;
-}) {
+/** Roughly how wide a figure is, in em of the heavy display face, so it can be sized to fill its line. */
+function figureEm(text: string) {
+  let em = 0;
+  for (const ch of text) em += ch === " " ? 0.28 : /[.,']/.test(ch) ? 0.3 : /[1il]/.test(ch) ? 0.44 : /[0-9]/.test(ch) ? 0.7 : /[mw]/.test(ch) ? 0.92 : 0.64;
+  return Math.max(1, em - text.length * 0.04);
+}
+
+// type on each colour field: navy on sky and orange (white there is under 3:1), white on magenta (4.9:1)
+const ON_FIELD: Record<Tone, string> = { sky: "text-pkf-navy", orange: "text-pkf-navy", magenta: "text-white", gold: "text-pkf-navy" };
+
+/**
+ * One checked figure on its colour field: the number as big as its line allows (up to `cap`), rising out of a mask,
+ * and the rest of the sentence and its source under it. `width` is the CSS width the number may fill.
+ */
+function FieldFigure({ fact, tone, width, cap, restClass, className = "" }: { fact: WhyFact; tone: Tone; width: string; cap: string; restClass: string; className?: string }) {
   const { words } = useFact(fact);
   if (!words.figure) return null;
-  const sizeClass = size === "xl" ? "why-figure why-figure--xl" : size === "md" ? "why-figure why-figure--md" : "why-figure";
-  const fig = (
-    <p className="relative inline-block max-w-full">
-      <span data-bar className={`absolute inset-x-[-0.14em] inset-y-[0.04em] origin-left ${BAR[tone]}`} aria-hidden="true" />
-      <span className="rise-mask relative block">
-        <span data-rise className={`block ${sizeClass} ${ON_BAR[tone]}`}>
-          {words.figure}
-        </span>
-      </span>
-    </p>
-  );
-  const rest = (
-    <div className={side ? "min-w-0 pb-[0.3em]" : ""}>
-      <p data-up className={`${side ? "max-w-[21ch]" : "mt-4 max-w-[26ch]"} font-extrabold leading-[1.12] tracking-[-0.02em] text-pkf-navy ${restClass}`}>
-        {words.rest}
-      </p>
-      {source && (
-        <div data-up>
-          <Source fact={fact} className="mt-3" />
-        </div>
-      )}
-    </div>
-  );
+  const size = `min(${cap}, calc(${width} / ${figureEm(words.figure).toFixed(2)}))`;
   return (
-    <div>
+    <div className={`${ON_FIELD[tone]} ${className}`}>
       {words.pre && (
-        <p className="mb-2 text-[clamp(1.4rem,0.9rem+1.6vw,2.4rem)] font-extrabold leading-tight text-pkf-navy" data-up>
+        <p data-up className="mb-1 text-[clamp(1.4rem,0.9rem+1.6vw,2.4rem)] font-extrabold leading-tight">
           {words.pre}
         </p>
       )}
-      {side ? (
-        <div className="flex flex-wrap items-end gap-x-12 gap-y-5">
-          {fig}
-          {rest}
-        </div>
-      ) : (
-        <>
-          {fig}
-          {rest}
-        </>
-      )}
+      <p className="rise-mask">
+        <span data-rise className="why-giant block" style={{ fontSize: size }}>
+          {words.figure}
+        </span>
+      </p>
+      <p data-up className={`mt-3 max-w-[30ch] font-extrabold leading-[1.12] tracking-[-0.02em] ${restClass}`}>
+        {words.rest}
+      </p>
+      <div data-up>
+        <Source fact={fact} field={tone} className="mt-3" />
+      </div>
     </div>
   );
 }
@@ -327,19 +308,15 @@ const DESK_PATH: StoryAnchor[] = [
   { x: 1.24, y: 0.86 },
   { x: 1.9, y: 0.8 },
 ];
-// the world beat's ribbon: the same loop and exit, but it starts as a tip just left of the loop, clear of the words
-// (the 3D ribbon only draws from its start, so it hands over to this one instead of pulling its tail through)
-const WORLD_PATH: StoryAnchor[] = [
-  { x: 0.46, y: LOOP_Y + LOOP_R },
-  { x: LOOP_X, y: LOOP_Y, loop: true },
-  { x: 1.24, y: 0.86 },
-  { x: 1.9, y: 0.8 },
-];
 const deskPx = (w: number) => Math.round(Math.min(88, Math.max(56, w * 0.05)));
 const deskLoop = (w: number, h: number) => Math.round(Math.min(h * LOOP_R, w * 0.21));
 
+// how wide the reasons' numbers may grow (they stay clear of the frames drifting at the right edge)
+const BIG_W = "min(100vw, 1440px) * 0.74";
+const MID_W = "min(100vw, 1440px) * 0.36";
+
 // the four frames: [x, y, rotation]. NEAR and TOGETHER are in card widths/heights from the loop's centre; APART and
-// GONE are fractions of the screen.
+// EDGE are fractions of the screen.
 const NEAR = [
   [-0.56, -0.58, -4],
   [0.58, -0.55, 3],
@@ -352,11 +329,26 @@ const APART = [
   [0.64, 0.98, 6],
   [1.04, 0.76, -7],
 ];
-const GONE = [
-  [0.48, -0.34, -16],
-  [1.32, -0.1, 14],
-  [0.7, 1.4, 10],
-  [1.38, 0.94, -12],
+// during the reasons the frames drift at the right edge, half off the screen, a little further each beat
+const EDGE = [
+  [
+    [0.97, 0.1, 9],
+    [1.06, 0.42, -6],
+    [0.99, 0.75, 7],
+    [0.8, 1.03, -9],
+  ],
+  [
+    [0.955, 0.07, 11],
+    [1.045, 0.39, -4],
+    [0.975, 0.72, 9],
+    [0.775, 1.0, -11],
+  ],
+  [
+    [0.94, 0.04, 13],
+    [1.03, 0.36, -2],
+    [0.96, 0.69, 11],
+    [0.75, 0.97, -13],
+  ],
 ];
 const TOGETHER = [
   [-0.48, -0.47, -3],
@@ -372,7 +364,6 @@ function PinnedStory() {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const ribbonRef = useRef<StoryRibbonHandle>(null);
-  const ribbon2Ref = useRef<StoryRibbonHandle>(null);
   const barRef = useRef<HTMLSpanElement>(null);
   const stRef = useRef<ScrollTrigger | null>(null);
   const [chapter, setChapter] = useState(0);
@@ -412,14 +403,9 @@ function PinnedStory() {
       });
 
       // the ribbon is drawn by key positions (see DESK_PATH): t is where its tail is, h where its head is
+      // (one ribbon from start to end: it draws in, loops, and has its tail pulled through, never faded or swapped)
       const rib = { t: 0, h: 0 };
-      const rib2 = { t: 0, h: 0 };
-      const drawRib = () => {
-        ribbonRef.current?.setKeys(rib.t, rib.h);
-        ribbon2Ref.current?.setKeys(rib2.t, rib2.h);
-      };
-      const [r1, r2] = [q("[data-r1]")[0], q("[data-r2]")[0]];
-      gsap.set(r2, { autoAlpha: 0 });
+      const drawRib = () => ribbonRef.current?.setKeys(rib.t, rib.h);
 
       // the ribbon is redrawn whenever the timeline renders, and after every refresh (which renders it silently)
       const tl = gsap.timeline({ defaults: { ease: "power2.out", duration: 0.4 }, onUpdate: drawRib });
@@ -431,25 +417,45 @@ function PinnedStory() {
         const rises = el.querySelectorAll("[data-rise]");
         if (rises.length) tl.fromTo(rises, { yPercent: 112 }, { yPercent: 0, duration: 0.45, stagger: 0.05 }, at + 0.14);
         const ups = el.querySelectorAll("[data-up]");
-        if (ups.length) tl.fromTo(ups, { y: 36, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, stagger: 0.07 }, at + 0.22);
+        if (ups.length) tl.fromTo(ups, UP_FROM, { ...UP_TO, duration: 0.4, stagger: 0.07 }, at + 0.22);
         const clips = el.querySelectorAll("[data-clip]");
         if (clips.length)
           tl.fromTo(clips, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "power3.inOut", stagger: 0.12 }, at + 0.05);
         const slides = el.querySelectorAll("[data-slide]");
-        if (slides.length) tl.fromTo(slides, { x: 160, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.55, ease: "power3.out", stagger: 0.1 }, at + 0.05);
+        // colour blocks wipe in (a fading brand colour reads as pastel)
+        if (slides.length)
+          tl.fromTo(slides, { x: 120, clipPath: "inset(0% 0% 0% 100%)" }, { x: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "power3.out", stagger: 0.1 }, at + 0.05);
         const pops = el.querySelectorAll("[data-pop]");
         if (pops.length) tl.fromTo(pops, { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.35, ease: "back.out(2)", stagger: 0.05 }, at + 0.45);
       };
-      const out = (el: HTMLElement, at: number) => tl.to(el, { autoAlpha: 0, y: -70, duration: 0.26, ease: "power2.in" }, at);
+      // a chapter leaves by wiping up and away (never a fade, so its colours never go pale on the way out)
+      const out = (el: HTMLElement, at: number) => {
+        tl.fromTo(el, { clipPath: "inset(0% 0% 0% 0%)", y: 0 }, { clipPath: "inset(0% 0% 100% 0%)", y: -60, duration: 0.3, ease: "power2.in", immediateRender: false }, at);
+        tl.set(el, { autoAlpha: 0 }, at + 0.3);
+      };
 
       // 1. connected, then disconnected: the frames start close and drift apart, the second line lands, the tip peeks
       gsap.set(cards, { xPercent: -50, yPercent: -50, transformOrigin: "50% 50%" });
       tl.fromTo(cards, { ...rel(NEAR) }, { ...abs(APART), duration: 1.05, ease: "power1.inOut", stagger: 0.04 }, 0.2);
       tl.fromTo(q(".why-l2 [data-rise]"), { yPercent: 112 }, { yPercent: 0, duration: 0.42, stagger: 0.035 }, 0.3);
-      tl.fromTo(rib, { t: 0, h: 0 }, { t: 0, h: 1.15, duration: 0.7, ease: "power1.out", immediateRender: false }, 0.75);
+      tl.fromTo(rib, { t: 0, h: 0 }, { t: 0, h: 0.85, duration: 0.7, ease: "power1.out", immediateRender: false }, 0.75);
       out(b1, AT.lone - 0.3);
-      tl.to(cards, { ...abs(GONE), duration: 0.5, ease: "power2.in", stagger: 0.03 }, AT.lone - 0.4);
-      // 2-4. the reasons
+      // 2-4. the reasons: each wipes in on its own full-bleed colour field (sky from the left, orange from below,
+      // magenta from the right), the frames drift at the right edge, and the ribbon's tip reaches a little further
+      const [fLone, fWars, fPov] = ["lone", "wars", "pov"].map((n) => q(`[data-field="${n}"]`)[0]);
+      const wipe = { duration: 0.42, ease: "power3.inOut" };
+      const full = "inset(0% 0% 0% 0%)";
+      tl.fromTo(fLone, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: full, ...wipe }, AT.lone - 0.38);
+      tl.fromTo(fWars, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: full, ...wipe }, AT.wars - 0.32);
+      tl.set(fLone, { autoAlpha: 0 }, AT.wars + 0.15);
+      tl.fromTo(fPov, { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: full, ...wipe }, AT.pov - 0.32);
+      tl.set(fWars, { autoAlpha: 0 }, AT.pov + 0.15);
+      // and the last field lifts away, back to the white page, as the turn begins
+      tl.fromTo(fPov, { clipPath: full }, { clipPath: "inset(0% 0% 100% 0%)", ...wipe, immediateRender: false }, AT.turn - 0.36);
+      [AT.lone, AT.wars, AT.pov].forEach((at, i) => {
+        tl.to(cards, { ...abs(EDGE[i]), duration: i ? 0.9 : 0.55, ease: i ? "sine.inOut" : "power2.inOut", stagger: 0.03 }, at - 0.4);
+        tl.fromTo(rib, { t: 0, h: 0.85 + i * 0.3 }, { t: 0, h: 1.15 + i * 0.3, duration: 0.45, ease: "power2.out", immediateRender: false }, at - 0.3);
+      });
       inn(later[0], AT.lone);
       out(later[0], AT.wars - 0.3);
       inn(later[1], AT.wars);
@@ -457,7 +463,7 @@ function PinnedStory() {
       inn(later[2], AT.pov);
       out(later[2], AT.turn - 0.3);
       // 5. kindness: the ribbon sweeps in and loops, the frames come together, and each moves on to its kind moment
-      tl.fromTo(rib, { t: 0, h: 1.15 }, { t: 0, h: 4.3, duration: 1.5, ease: "power1.inOut", immediateRender: false }, AT.turn - 0.25);
+      tl.fromTo(rib, { t: 0, h: 1.75 }, { t: 0, h: 4.3, duration: 1.5, ease: "power1.inOut", immediateRender: false }, AT.turn - 0.25);
       tl.to(cards, { ...rel(TOGETHER), duration: 0.9, ease: "power3.out", stagger: 0.07 }, AT.turn + 0.15);
       tl.fromTo(togethers, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: "none", stagger: 0.12 }, AT.turn + 0.95);
       inn(later[3], AT.turn + 0.05);
@@ -470,12 +476,9 @@ function PinnedStory() {
       // 7. the world: the loop closes round the live country count and the goal, then the ribbon is pulled through
       // its loop and away to the right as the story hands over to the next section
       inn(later[5], AT.world);
-      tl.fromTo(rib, { t: 1.75, h: 4.7 }, { t: 2, h: 4.75, duration: 0.6, ease: "power1.inOut", immediateRender: false }, AT.world - 0.3);
-      // the hand-over to the world ribbon (same loop, starts as a tip by it): a short crossfade
-      tl.fromTo(rib2, { t: 0, h: 0 }, { t: 0, h: 3.75, duration: 0.05, ease: "none", immediateRender: false }, AT.world - 0.45);
-      tl.to(r1, { autoAlpha: 0, duration: 0.45, ease: "none" }, AT.world - 0.35);
-      tl.fromTo(r2, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45, ease: "none", immediateRender: false }, AT.world - 0.35);
-      tl.fromTo(rib2, { t: 0, h: 3.75 }, { t: 2.6, h: 4, duration: 1.1, ease: "power1.in", immediateRender: false }, AT.end - 1.1);
+      // the tail waits just left of the loop (clear of the words), then the whole ribbon is pulled through and away
+      tl.fromTo(rib, { t: 1.75, h: 4.7 }, { t: 1.75, h: 4.75, duration: 0.6, ease: "power1.inOut", immediateRender: false }, AT.world - 0.3);
+      tl.fromTo(rib, { t: 1.75, h: 4.75 }, { t: 3.6, h: 5, duration: 1.1, ease: "power1.in", immediateRender: false }, AT.end - 1.1);
 
       const total = tl.duration();
       stRef.current = ScrollTrigger.create({
@@ -516,17 +519,23 @@ function PinnedStory() {
   const container = "relative mx-auto flex h-full max-w-[1440px] items-center px-10 pb-[96px] pt-[96px] xl:px-14";
   // the opening and the kindness chapter sit high on the left, over the ribbon's low run
   const high = "relative mx-auto flex h-full max-w-[1440px] items-start px-10 pb-[96px] pt-[15svh] xl:px-14";
-  const reason = "text-[clamp(1.5rem,min(2.5vw,4.4svh),2.8rem)]";
+  const reason = "text-[clamp(1.5rem,min(2.3vw,4.2svh),2.6rem)]";
+  // the reasons sit high on their fields: clear of the ribbon's low run on the left and the frames at the right edge
+  const field = "relative mx-auto flex h-full max-w-[1440px] items-start px-10 pb-[96px] pt-[13svh] xl:px-14";
 
   return (
     <section ref={sectionRef} aria-label={c.label} className="relative bg-white text-pkf-navy">
       <div ref={stageRef} className="why-stage relative overflow-hidden">
-        {/* the ribbon, behind everything: the story's thread, then the world beat's (3D when the device can draw it) */}
-        <div data-r1 className="absolute inset-0 z-[1]">
-          <StoryThread ref={ribbonRef} anchors={DESK_PATH} px={deskPx} loopR={deskLoop} tone="sun" className="absolute inset-0" />
+        {/* the reasons' colour fields: full bleed, wiped in one over the other, under the ribbon and the frames */}
+        <div className="absolute inset-0 z-0" aria-hidden="true">
+          <div data-field="lone" className="absolute inset-0 bg-pkf-sky" />
+          <div data-field="wars" className="absolute inset-0 bg-pkf-orange" />
+          <div data-field="pov" className="absolute inset-0 bg-pkf-magenta" />
         </div>
-        <div data-r2 className="absolute inset-0 z-[1]">
-          <StoryThread ref={ribbon2Ref} anchors={WORLD_PATH} px={deskPx} loopR={deskLoop} tone="sun" className="absolute inset-0" />
+
+        {/* the ribbon, over the colour fields and behind the people and words: one thread (3D when the device can draw it) */}
+        <div className="absolute inset-0 z-[1]">
+          <StoryThread ref={ribbonRef} anchors={DESK_PATH} px={deskPx} loopR={deskLoop} tone="sun" className="absolute inset-0" />
         </div>
 
         {/* the four people, over the ribbon */}
@@ -561,24 +570,26 @@ function PinnedStory() {
             </div>
           </div>
 
-          {/* 2. loneliness */}
+          {/* 2-4. the reasons, each on its own colour field (the fields sit under the ribbon and the frames, below) */}
           <div data-beat="lone" className="why-layer">
-            <div className={container}>
+            <div className={field}>
               <div className="w-full">
-                <p data-up className="tag-bar tag-bar--sky tag-tilt-l mb-8 text-2xl font-extrabold">{c.loneliness}</p>
-                <Figure fact={WHY_FACTS.loneliness} tone="sky" size="xl" restClass={reason} side source />
+                <p data-up className="tag-bar tag-bar--white tag-tilt-l text-2xl font-extrabold">{c.loneliness}</p>
+                <FieldFigure fact={WHY_FACTS.loneliness} tone="sky" width={BIG_W} cap="34svh" restClass={reason} className="mt-5" />
               </div>
             </div>
           </div>
 
           {/* 3. war, and the people forced from their homes */}
           <div data-beat="wars" className="why-layer">
-            <div className={container}>
-              <div className="w-full">
-                <p data-up className="tag-bar tag-bar--orange tag-tilt-r mb-8 text-2xl font-extrabold">{c.wars}</p>
-                <Figure fact={WHY_FACTS.wars} tone="orange" size="xl" restClass={reason} side source />
-                <div className="ms-[18%] mt-12">
-                  <Figure fact={WHY_FACTS.displaced} tone="gold" size="md" restClass="text-[clamp(1.3rem,min(1.9vw,3.4svh),2.1rem)]" side source />
+            <div className={field}>
+              <div className="grid w-full grid-cols-12 gap-10">
+                <div className="col-span-5">
+                  <p data-up className="tag-bar tag-bar--white tag-tilt-r text-2xl font-extrabold">{c.wars}</p>
+                  <FieldFigure fact={WHY_FACTS.wars} tone="orange" width={BIG_W} cap="34svh" restClass={reason} className="mt-5" />
+                </div>
+                <div className="col-span-5 col-start-7 self-center pt-[6svh]">
+                  <FieldFigure fact={WHY_FACTS.displaced} tone="orange" width={MID_W} cap="17svh" restClass="text-[clamp(1.3rem,min(1.9vw,3.4svh),2.1rem)]" />
                 </div>
               </div>
             </div>
@@ -586,10 +597,10 @@ function PinnedStory() {
 
           {/* 4. poverty */}
           <div data-beat="pov" className="why-layer">
-            <div className={container}>
-              <div className="ms-auto">
-                <p data-up className="tag-bar tag-bar--magenta tag-tilt-l mb-8 text-2xl font-extrabold">{c.poverty}</p>
-                <Figure fact={WHY_FACTS.poverty} tone="magenta" restClass={reason} side source />
+            <div className={field}>
+              <div className="w-full">
+                <p data-up className="tag-bar tag-bar--white tag-tilt-l text-2xl font-extrabold">{c.poverty}</p>
+                <FieldFigure fact={WHY_FACTS.poverty} tone="magenta" width={BIG_W} cap="34svh" restClass={reason} className="mt-5" />
               </div>
             </div>
           </div>
@@ -728,7 +739,7 @@ function PinnedStory() {
                     type="button"
                     onClick={() => goTo(i)}
                     aria-current={chapter === i ? "step" : undefined}
-                    className={`min-h-[44px] rounded-[2px] px-2.5 py-1 text-sm font-bold transition-colors duration-300 ${
+                    className={`min-h-[44px] rounded-[2px] px-2.5 py-1 text-sm font-bold ${
                       chapter === i ? "bg-pkf-magenta text-white" : "bg-white/90 text-pkf-navy hover:bg-pkf-sky-wash"
                     }`}
                   >
@@ -865,7 +876,7 @@ function ScrollStory() {
       const cards = q("[data-pos]");
       const rib = { h: 0 };
       tl.fromTo(q("[data-rise]"), { yPercent: 112 }, { yPercent: 0, duration: 0.4, stagger: 0.06, ease: "power2.out" }, 0);
-      tl.fromTo(q("[data-up]"), { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.35, ease: "power2.out" }, 0.15);
+      tl.fromTo(q("[data-up]"), UP_FROM, { ...UP_TO, duration: 0.35, ease: "power2.out" }, 0.15);
       tl.fromTo(rib, { h: 0 }, { h: 3, duration: 1.3, ease: "power1.inOut", immediateRender: false }, 0.3);
       tl.fromTo(cards, { ...poseVars(M_FROM, M_TOGETHER, box) }, { ...poseVars(M_TOGETHER, M_TOGETHER, box), duration: 0.9, ease: "power3.out", stagger: 0.07 }, 0.45);
       tl.fromTo(q("[data-together]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, stagger: 0.1 }, 1.3);
@@ -896,7 +907,7 @@ function ScrollStory() {
     (tl, q) => {
       const rib = { t: 0, h: 0 };
       tl.fromTo(q("[data-rise]"), { yPercent: 112 }, { yPercent: 0, duration: 0.35, stagger: 0.06, ease: "power2.out" }, 0);
-      tl.fromTo(q("[data-slide]"), { x: 120, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.45, ease: "power3.out" }, 0.25);
+      tl.fromTo(q("[data-slide]"), { x: 80, clipPath: "inset(0% 0% 0% 100%)" }, { x: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 0.45, ease: "power3.out" }, 0.25);
       tl.fromTo(rib, { h: 0 }, { h: 2, duration: 0.9, ease: "power1.inOut", immediateRender: false }, 0.35);
       tl.fromTo(q("[data-pop]"), { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.3, ease: "back.out(2)", stagger: 0.04 }, 0.8);
       return () => worldRib.current?.setKeys(rib.t, rib.h);
@@ -937,22 +948,19 @@ function ScrollStory() {
         </Chapter>
       </div>
 
-      {/* 2-4. the reasons */}
-      <Chapter className="mt-20 md:mt-28">
-        <p className="tag-bar tag-bar--sky tag-tilt-l mb-6 text-xl font-extrabold">{c.loneliness}</p>
-        <BarFigure fact={WHY_FACTS.loneliness} tone="sky" />
-      </Chapter>
-      <Chapter className="mt-20 md:mt-28">
-        <p className="tag-bar tag-bar--orange tag-tilt-r mb-6 text-xl font-extrabold">{c.wars}</p>
-        <BarFigure fact={WHY_FACTS.wars} tone="orange" />
-        <div className="mt-12 border-s-[4px] border-pkf-gold ps-5">
-          <BarFigure fact={WHY_FACTS.displaced} tone="gold" size="md" />
-        </div>
-      </Chapter>
-      <Chapter className="mt-20 md:mt-28">
-        <p className="tag-bar tag-bar--magenta tag-tilt-l mb-6 text-xl font-extrabold">{c.poverty}</p>
-        <BarFigure fact={WHY_FACTS.poverty} tone="magenta" />
-      </Chapter>
+      {/* 2-4. the reasons, each on its own full-bleed colour field that wipes in with the scroll (as on a computer) */}
+      <div className="mt-16 md:mt-24">
+        <ReasonPanel tone="sky" tag={c.loneliness} tilt="tag-tilt-l" from="inset(0% 100% 0% 0%)">
+          <FieldFigure fact={WHY_FACTS.loneliness} tone="sky" width={PHONE_W} cap="40vw" restClass={phoneRest} className="mt-5" />
+        </ReasonPanel>
+        <ReasonPanel tone="orange" tag={c.wars} tilt="tag-tilt-r" from="inset(100% 0% 0% 0%)">
+          <FieldFigure fact={WHY_FACTS.wars} tone="orange" width={PHONE_W} cap="40vw" restClass={phoneRest} className="mt-5" />
+          <FieldFigure fact={WHY_FACTS.displaced} tone="orange" width={PHONE_W} cap="21vw" restClass="text-[clamp(1.2rem,0.9rem+1.4vw,1.7rem)]" className="mt-12" />
+        </ReasonPanel>
+        <ReasonPanel tone="magenta" tag={c.poverty} tilt="tag-tilt-l" from="inset(0% 0% 0% 100%)">
+          <FieldFigure fact={WHY_FACTS.poverty} tone="magenta" width={PHONE_W} cap="40vw" restClass={phoneRest} className="mt-5" />
+        </ReasonPanel>
+      </div>
 
       {/* 5. kindness */}
       <div ref={turnRef} className="relative mt-20 md:mt-28">
@@ -1077,21 +1085,30 @@ function ScrollStory() {
   );
 }
 
-/** A figure whose colour bar, number and words follow the scroll as it passes (finished at once for reduced motion). */
-function BarFigure({ fact, tone, size = "lg" }: { fact: WhyFact; tone: Tone; size?: "lg" | "md" }) {
+const PHONE_W = "(min(100vw, 760px) - 3rem)";
+const phoneRest = "text-[clamp(1.45rem,1rem+2vw,2.2rem)]";
+
+/**
+ * One reason on a phone: a full-bleed colour field that wipes in from `from` (a clip-path inset) as it comes up the
+ * screen, its number rising and its words following (all with the scroll; finished at once for reduced motion).
+ */
+function ReasonPanel({ tone, tag, tilt, from, children }: { tone: Tone; tag: string; tilt: string; from: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useScrub(
     ref,
     (tl, q) => {
-      tl.fromTo(q("[data-bar]"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.inOut" }, 0);
-      tl.fromTo(q("[data-rise]"), { yPercent: 112 }, { yPercent: 0, duration: 0.5, ease: "power2.out" }, 0.25);
-      tl.fromTo(q("[data-up]"), { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, stagger: 0.08, ease: "power2.out" }, 0.45);
+      tl.fromTo(ref.current, { clipPath: from }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power3.inOut" }, 0);
+      tl.fromTo(q("[data-rise]"), { yPercent: 112 }, { yPercent: 0, duration: 0.45, stagger: 0.15, ease: "power2.out" }, 0.25);
+      tl.fromTo(q("[data-up]"), UP_FROM, { ...UP_TO, duration: 0.35, stagger: 0.06, ease: "power2.out" }, 0.4);
     },
-    { start: "top 90%", end: "top 45%" },
+    { start: "top 94%", end: "top 30%" },
   );
   return (
-    <div ref={ref}>
-      <Figure fact={fact} tone={tone} size={size} source restClass={size === "lg" ? "text-[clamp(1.45rem,1rem+2vw,2.2rem)]" : "text-[clamp(1.2rem,0.9rem+1.4vw,1.7rem)]"} />
+    <div ref={ref} className={`${FIELD[tone]} py-14 md:py-20`}>
+      <Chapter>
+        <p className={`tag-bar tag-bar--white ${tilt} text-xl font-extrabold`}>{tag}</p>
+        {children}
+      </Chapter>
     </div>
   );
 }

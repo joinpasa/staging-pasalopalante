@@ -9,10 +9,9 @@ import "./home-golive.css";
  * The story's ribbon on a computer: the ribbon agent's real 3D ribbon (three.js, components/brand/Ribbon3D.tsx; API in
  * D:/PKF/redesign-shots/ribbon3d-API.md), with the flat StoryRibbon underneath as its stand-in.
  *
- * Same handle as StoryRibbon (`setKeys(u0, u1)`), so the story's timeline doesn't know which one it is driving. The 3D
- * ribbon draws from its start up to the head (`progress`), so it follows u1 only; the flat one also follows the tail.
- * The story keeps the words clear in both: where the flat ribbon pulls its tail through, the 3D one hands over to a
- * second ribbon that starts as a tip by the loop (see WhyStory).
+ * Same handle as StoryRibbon (`setKeys(u0, u1)`), so the story's timeline doesn't know which one it is driving. Both
+ * draw the same stretch: the 3D ribbon takes it as a `[tail, head]` progress range, the flat one as arc lengths, and
+ * both taper each moving end over one tip length, so the tail can be pulled through the loop with no swap or fade.
  *
  * The flat ribbon shows until the 3D canvas is live (three.js loads lazily) and again if it ever goes (no WebGL, a
  * lost context, a low-powered device, reduced motion), so there is always exactly one ribbon on screen, never none
@@ -70,7 +69,8 @@ const StoryThread = forwardRef<StoryRibbonHandle, StoryRibbonProps>(function Sto
   const webgl = useRibbon3D("auto");
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [live, setLive] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState<[number, number]>([0, 0]);
+  const show = useCallback((p: [number, number]) => setProgress((o) => (o[0] === p[0] && o[1] === p[1] ? o : p)), []);
   const keyed = useRef<[number, number]>([0, 0]);
 
   useEffect(() => {
@@ -99,14 +99,25 @@ const StoryThread = forwardRef<StoryRibbonHandle, StoryRibbonProps>(function Sto
     [webgl, key, size?.w, size?.h, wmax, radius],
   );
 
-  const headAt = useCallback(
+  // the 3D range for a stretch of arc length [s0, s1]: the head reaches s1 at progress s1 / (length + head), and the
+  // tail sits at progress x (length + head) - head, so it reaches s0 at (s0 + head) / (length + head) (scene.ts)
+  const rangeOf = useCallback(
+    (s0: number, s1: number): [number, number] => {
+      if (!g) return [0, 0];
+      const span = g.total + g.head;
+      const clamp = (v: number) => Math.max(0, Math.min(1, v));
+      const head = clamp(s1 / span);
+      return [s0 <= 0 ? 0 : Math.min(head, clamp((s0 + g.head) / span)), head];
+    },
+    [g],
+  );
+  const arcAt = useCallback(
     (u: number) => {
       if (!g) return 0;
       const k = g.keys;
       const c = Math.max(0, Math.min(k.length - 1, u));
       const i = Math.min(k.length - 2, Math.floor(c));
-      const s = k[i] + (k[i + 1] - k[i]) * (c - i);
-      return Math.max(0, Math.min(1, s / (g.total + g.head)));
+      return k[i] + (k[i + 1] - k[i]) * (c - i);
     },
     [g],
   );
@@ -116,18 +127,19 @@ const StoryThread = forwardRef<StoryRibbonHandle, StoryRibbonProps>(function Sto
     () => ({
       set: (a, b) => {
         flatRef.current?.set(a, b);
-        setProgress(Math.max(0, Math.min(1, b)));
+        const t = g?.total ?? 0;
+        show(rangeOf(Math.max(0, a) * t, Math.min(1, b) * t));
       },
       setKeys: (u0, u1) => {
         keyed.current = [u0, u1];
         flatRef.current?.setKeys(u0, u1);
-        setProgress(headAt(u1));
+        show(rangeOf(arcAt(u0), arcAt(u1)));
       },
     }),
-    [headAt],
+    [g, rangeOf, arcAt, show],
   );
-  // a new layout: put the head back where the story last asked for it
-  useEffect(() => setProgress(headAt(keyed.current[1])), [headAt]);
+  // a new layout: put the stretch back where the story last asked for it
+  useEffect(() => show(rangeOf(arcAt(keyed.current[0]), arcAt(keyed.current[1]))), [rangeOf, arcAt, show]);
 
   // is the 3D canvas live? (the 3D layer shows its canvas only once it has drawn, and hides it when it lets go)
   useEffect(() => {

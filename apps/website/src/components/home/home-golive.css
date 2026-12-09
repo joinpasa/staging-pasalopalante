@@ -68,3 +68,12 @@
 /* the story's 3D ribbon (StoryThread): the 3D ribbon's own flat stand-in stays hidden, the story's flat ribbon
    underneath shows whenever the 3D canvas is not live */
 .story-3d > svg { visibility: hidden !important; }
+
+/* a reason's number on its colour field: as big as its line allows (the size is set inline, see FieldFigure) */
+.why-giant {
+  font-weight: 900;
+  line-height: 0.88;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  padding-bottom: 0.03em;
+}
