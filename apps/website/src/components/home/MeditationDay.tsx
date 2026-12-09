@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { EASE } from "@/lib/motion";
 import { useHomeCopy } from "./copy";
-import { FadeUp, Magnetic, RiseHeadline } from "./motion";
+import { FadeUp, Magnetic, RiseHeadline, useScrubEach } from "./motion";
 import "./home-golive.css";
 
 /*
@@ -104,17 +104,23 @@ export function MeditationBanner() {
  * out (four seconds each way, the pace of a calm breath) around the date, and the invitation beside it.
  */
 export function MeditationDayCta() {
+  const [on] = useState(() => meditationDayOn());
+  return on ? <MeditationDayCtaBody /> : null;
+}
+
+function MeditationDayCtaBody() {
   const c = useHomeCopy().meditation;
   const reduce = useReducedMotion();
-  const [on] = useState(() => meditationDayOn());
   const days = daysToGo();
-  if (!on) return null;
+  // the date's disc rolls in and grows as the section comes up the screen (scrubbed; the breathing runs inside it)
+  const ref = useRef<HTMLElement>(null);
+  useScrubEach(ref, "[data-disc]", { scale: 0.45, rotation: -40, xPercent: -18 }, { scale: 1, rotation: 0, xPercent: 0 }, { start: "top 100%", end: "top 25%" });
 
   return (
-    <section id="meditation-day" aria-labelledby="meditation-title" className="relative overflow-hidden bg-pkf-sky text-pkf-navy">
+    <section ref={ref} id="meditation-day" aria-labelledby="meditation-title" className="relative overflow-hidden bg-pkf-sky text-pkf-navy">
       <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-16 md:px-10 md:py-20 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:py-24">
         {/* the date inside a breathing disc */}
-        <div className="relative mx-auto mb-10 grid aspect-square w-[min(78vw,360px)] place-items-center md:w-[400px] lg:col-span-5 lg:mb-0 lg:w-[min(36vw,480px)]">
+        <div data-disc className="relative mx-auto mb-10 grid aspect-square w-[min(78vw,360px)] place-items-center md:w-[400px] lg:col-span-5 lg:mb-0 lg:w-[min(36vw,480px)]">
           <span className={`breath-disc absolute inset-0 rounded-full bg-pkf-gold ${reduce ? "" : "breath-disc--on"}`} aria-hidden="true" />
           <span className={`breath-ring absolute inset-[-7%] rounded-full border-[3px] border-white ${reduce ? "" : "breath-ring--on"}`} aria-hidden="true" />
           <p className="relative text-center leading-none">

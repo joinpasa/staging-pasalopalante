@@ -332,3 +332,68 @@ export function useRefreshOnResize(ref: RefObject<HTMLElement>) {
     };
   }, [ref]);
 }
+
+/* ---------------------------------------------------------------- scroll-linked entrances */
+
+export type ScrubTimeline = ReturnType<typeof gsap.timeline>;
+
+/**
+ * A timeline that follows the scroll (GSAP ScrollTrigger, scrubbed) while `ref` crosses the screen, from `start` to
+ * `end` (ScrollTrigger positions on the element). `build` adds the tweens; `q` finds elements inside `ref`. If `build`
+ * returns a function, it runs whenever the timeline moves and after every refresh (for things drawn from tweened
+ * values, like a ribbon). Nothing runs for people who ask for reduced motion, so the page shows its finished state.
+ * It never pins, so it never holds the page back from the thumb.
+ */
+export function useScrub(
+  ref: RefObject<HTMLElement>,
+  build: (tl: ScrubTimeline, q: (selector: string) => Element[]) => void | (() => void),
+  { start = "top 88%", end = "top 35%", scrub = 0.6, enabled = true, deps = [] as unknown[] } = {},
+) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !enabled || prefersReducedMotion()) return;
+    const ctx = gsap.context(() => {
+      // filled in once the timeline is built; a refresh can fire while it is being created
+      const hook: { redraw?: () => void } = {};
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: el, start, end, scrub, invalidateOnRefresh: true, onRefresh: () => hook.redraw?.() },
+      });
+      hook.redraw = build(tl, gsap.utils.selector(el)) || undefined;
+      if (hook.redraw) {
+        tl.eventCallback("onUpdate", hook.redraw);
+        hook.redraw();
+      }
+    }, el);
+    return () => ctx.revert();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, start, end, ...deps]);
+}
+
+type TweenVars = GSAPTweenVars;
+
+/**
+ * Each element matching `selector` inside `ref` moves from `from` to `to` as it scrolls up the screen, on its own
+ * trigger (so a tall grid on a phone reveals tile by tile). Scrubbed by the scroll, never pinned; skipped for reduced
+ * motion, where everything is simply in place. `media` limits it to a media query.
+ */
+export function useScrubEach(
+  ref: RefObject<HTMLElement>,
+  selector: string,
+  from: TweenVars,
+  to: TweenVars,
+  { start = "top 96%", end = "top 62%", scrub = 0.5, media = "all", deps = [] as unknown[] } = {},
+) {
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || prefersReducedMotion()) return;
+    const mm = gsap.matchMedia();
+    mm.add(media, () => {
+      gsap.utils.toArray<HTMLElement>(root.querySelectorAll(selector)).forEach((el) => {
+        gsap.fromTo(el, { ...from }, { ...to, ease: "none", scrollTrigger: { trigger: el, start, end, scrub, invalidateOnRefresh: true } });
+      });
+    });
+    return () => mm.revert();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selector, media, start, end, ...deps]);
+}

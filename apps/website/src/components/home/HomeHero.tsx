@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Instagram } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { smoothScrollTo } from "@shared/lib/smoothScrollTo";
@@ -10,6 +10,7 @@ import { useHomeCopy } from "./copy";
 import { usePledgeTotal } from "./data";
 import { orderedPartnerLogos } from "./partners";
 import { Magnetic } from "./motion";
+import { HANDLES } from "./socials";
 import Marquee from "@/components/brand/Marquee";
 import RollingNumber from "@/components/brand/RollingNumber";
 
@@ -119,10 +120,7 @@ export default function HomeHero() {
               {c.body}
             </motion.p>
 
-            <motion.div
-              className="mt-6 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center sm:justify-center md:mt-8 lg:justify-start"
-              {...rise(0.4)}
-            >
+            <motion.div className="mt-6 w-full sm:w-auto md:mt-8" {...rise(0.4)}>
               <Magnetic className="w-full sm:w-auto">
                 <button
                   type="button"
@@ -133,13 +131,30 @@ export default function HomeHero() {
                   <ArrowRight size={22} className="btn-arrow" aria-hidden="true" />
                 </button>
               </Magnetic>
-              <Link
-                to="/wall"
-                className="btn-pkf-line btn-pkf--xl inline-flex items-center justify-center whitespace-nowrap border-2 border-pkf-navy bg-white/80 backdrop-blur-sm"
-              >
-                {c.wall}
-              </Link>
             </motion.div>
+
+            {/* the second call to action: follow the three accounts (Simone, 9 Dec) */}
+            <motion.nav aria-label={c.followLabel} className="mt-4 flex flex-wrap items-center justify-center gap-x-2 md:mt-5 lg:justify-start" {...rise(0.5)}>
+              <span className="text-base font-bold text-pkf-navy/80" aria-hidden="true">
+                {c.follow}
+              </span>
+              <ul className="flex flex-wrap items-center justify-center gap-x-1 lg:justify-start">
+                {HANDLES.map((h) => (
+                  <li key={h.handle}>
+                    <a
+                      href={h.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${h.handle}, ${h.name}`}
+                      className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-[3px] px-1.5 text-base font-extrabold text-pkf-navy transition-colors hover:text-pkf-magenta"
+                    >
+                      <Instagram size={17} className="shrink-0 text-pkf-magenta" aria-hidden="true" />
+                      <span className="underline decoration-pkf-sky decoration-2 underline-offset-[5px] group-hover:decoration-pkf-magenta">{h.handle}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </motion.nav>
           </div>
         </div>
 

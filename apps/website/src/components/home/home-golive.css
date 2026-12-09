@@ -64,3 +64,7 @@
   .breath-ring { opacity: 0; }
   .season-bar { transition: none; }
 }
+
+/* the story's 3D ribbon (StoryThread): the 3D ribbon's own flat stand-in stays hidden, the story's flat ribbon
+   underneath shows whenever the 3D canvas is not live */
+.story-3d > svg { visibility: hidden !important; }

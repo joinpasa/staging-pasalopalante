@@ -24,6 +24,9 @@ export const homeCopy = {
       "Empezó en Puerto Rico: más de 1.1 millones de promesas, reconocidas por Official World Record. Ahora el mundo entero está invitado.",
     ),
     wall: c("Wall of Kindness", "Muro de la Bondad"),
+    // the small row under the pledge button (Simone, 9 Dec: "our main CTA is pledge and socials")
+    follow: c("Follow us", "Síguenos"),
+    followLabel: c("Follow us on Instagram", "Síguenos en Instagram"),
     counterLabel: c("acts of kindness pledged so far", "actos de bondad prometidos hasta ahora"),
     counterGoal: c("Our goal is 1 billion", "Nuestra meta es mil millones"),
     asOf: c("Live from our pledge count, as of", "En vivo de nuestro conteo de promesas, a las"),
@@ -134,6 +137,25 @@ export const homeCopy = {
     nycTitle: c("Kindness Forward in New York City", "Kindness Forward en Nueva York"),
     nycOpen: c("Open it on Instagram", "Ábrelo en Instagram"),
     partnersAlt: c("Some of our partners", "Algunos de nuestros aliados"),
+    // the four real moments from Pásalo Pa'lante's 2025 music video: someone on their own, then someone being kind to them
+    people: [
+      {
+        apart: c("A man playing a wooden flute on his own by the sea in La Perla, San Juan", "Un hombre toca una flauta de madera, solo, junto al mar en La Perla, San Juan"),
+        together: c("Another man sits down beside him and they laugh together", "Otro hombre se sienta a su lado y ríen juntos"),
+      },
+      {
+        apart: c("A man playing guitar on his own in Old San Juan", "Un hombre toca guitarra, solo, en el Viejo San Juan"),
+        together: c("He stops to shake hands with someone sitting by the big San Juan letters", "Se detiene a darle la mano a alguien sentado junto a las letras grandes de San Juan"),
+      },
+      {
+        apart: c("A woman driving through town, smiling", "Una mujer maneja por el pueblo, sonriente"),
+        together: c("She hands a kindness card out of her car window", "Entrega una tarjeta de bondad por la ventana del carro"),
+      },
+      {
+        apart: c("A young man carrying a box of fruit past a white cathedral", "Un joven lleva una caja de frutas frente a una catedral blanca"),
+        together: c("He hands the fruit to a man resting on a park bench", "Le entrega las frutas a un hombre que descansa en un banco del parque"),
+      },
+    ],
   },
   meditation: {
     barLabel: c("World Meditation Day announcement", "Anuncio del Día Mundial de la Meditación"),

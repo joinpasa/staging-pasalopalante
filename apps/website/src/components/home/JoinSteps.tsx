@@ -13,14 +13,10 @@ import DownloadAppButton from "@/components/DownloadAppButton";
 import hands from "@/assets/home/hands-card.webp";
 import handsCut from "@/assets/home/hands-card-cut.webp";
 import { useHomeCopy } from "./copy";
-import { FadeUp, RiseHeadline } from "./motion";
+import { FadeUp, RiseHeadline, useScrubEach } from "./motion";
+import { HANDLES } from "./socials";
 
-/** Chin's order (2 Dec 2026): follow and share, register your pledge, then amplify through the four pillars. */
-const HANDLES = [
-  { handle: "@joinpasa", name: "Pásalo Pa'lante", href: "https://www.instagram.com/joinpasa/" },
-  { handle: "@te.amo_pr", name: "Te Amo PR", href: "https://www.instagram.com/te.amo_pr/" },
-  { handle: "@passkindnessforward", name: "Kindness Forward", href: "https://www.instagram.com/passkindnessforward/" },
-];
+// Chin's order (2 Dec 2026): follow and share, register your pledge, then amplify through the four pillars.
 
 const V = "/home/video/";
 const STICK = 92; // px from the top where the first card sticks (under the 72 px bar)
@@ -49,6 +45,9 @@ export default function JoinSteps() {
   const { t } = useLanguage();
   const c = useHomeCopy().join;
   const listRef = useRef<HTMLOListElement>(null);
+  // each card's footage opens out from a window and its number rises as the card comes up the screen (scrubbed)
+  useScrubEach(listRef, "[data-step-media]", { clipPath: "inset(14% 12% 14% 12%)" }, { clipPath: "inset(0% 0% 0% 0%)" }, { start: "top 100%", end: "top 45%" });
+  useScrubEach(listRef, "[data-step-num]", { yPercent: 55, rotation: -8 }, { yPercent: 0, rotation: 0 }, { start: "top 100%", end: "top 55%" });
 
   useEffect(() => {
     const list = listRef.current;
@@ -164,7 +163,7 @@ export default function JoinSteps() {
                     className={`relative grid overflow-hidden rounded-[4px] shadow-[0_40px_70px_-40px_rgba(14,35,75,0.6)] lg:h-[min(calc(100svh-150px),700px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] ${tone.card} ${tone.text}`}
                   >
                     <div className="relative order-2 flex flex-col px-6 pb-9 pt-7 md:px-10 md:pb-12 lg:order-1 lg:justify-center lg:px-12 lg:py-12 xl:px-14">
-                      <span className={`giant block leading-[0.8] ${tone.num}`} style={{ fontSize: "clamp(5.5rem, 3rem + 7vw, 11rem)" }} aria-hidden="true">
+                      <span data-step-num className={`giant block leading-[0.8] ${tone.num}`} style={{ fontSize: "clamp(5.5rem, 3rem + 7vw, 11rem)" }} aria-hidden="true">
                         {i + 1}
                       </span>
                       <h3 className="display-lg mt-4 font-extrabold">
@@ -174,7 +173,7 @@ export default function JoinSteps() {
                       <p className="mt-4 max-w-[34ch] text-lg font-semibold leading-snug md:text-[1.35rem]">{s.body}</p>
                       {s.extra}
                     </div>
-                    <div className="relative order-1 aspect-video lg:order-2 lg:aspect-auto">
+                    <div data-step-media className="relative order-1 aspect-video lg:order-2 lg:aspect-auto">
                       <LoopVideo src={`${V}${s.video}.mp4`} poster={`${V}${s.video}.webp`} label={s.title} position={s.position} className="absolute inset-0 h-full w-full object-cover" />
                     </div>
                   </article>

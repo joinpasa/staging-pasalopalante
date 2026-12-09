@@ -7,10 +7,13 @@ import { useLanguage } from "@shared/contexts/LanguageContext";
 import LiveGlobe from "./LiveGlobe";
 import LatestPledges, { type GlobePulse } from "./LatestPledges";
 import RollingNumber from "@/components/brand/RollingNumber";
+import SectionRibbon from "@/components/brand/SectionRibbon";
+import { useRibbon3D } from "@/components/brand/Ribbon3DLayer";
+import { loop, pt } from "@/lib/ribbon";
 import { normalizeCountry } from "@/lib/countryNames";
 import { useHomeCopy } from "./copy";
 import { useCountryCounts } from "./data";
-import { FadeUp, Magnetic, RiseHeadline, useRefreshOnResize } from "./motion";
+import { FadeUp, Magnetic, RiseHeadline, useRefreshOnResize, useScrubEach } from "./motion";
 
 /**
  * "The wave is spreading" (#wave): a full gold field with the live 3D globe bleeding off the right edge. Every
@@ -20,6 +23,34 @@ import { FadeUp, Magnetic, RiseHeadline, useRefreshOnResize } from "./motion";
  * 9 Dec 2026: along the foot, the latest individual pledges (first name and country), and each one's country lights
  * up on the globe in turn (LatestPledges drives it; LiveGlobe is the homepage copy of the globe with that pulse).
  */
+/*
+ * The ribbon round the globe (wide screens): a tilted ring that starts with a tapered tip low on the left, sweeps across
+ * the front of the globe's lower half, runs off the right edge, comes back behind the globe and ends with its tail just
+ * past the globe's left edge, a ribbon tied once round the world. In box fractions of the square globe box: the globe
+ * is the sphere the globe's camera shows (radius 0.381 of the box). The ring's sides clear the globe, so it changes
+ * from in front to behind off the globe (no seam). It draws with the scroll once the globe has settled in.
+ */
+const GLOBE = { cx: 0.5, cy: 0.5, r: 0.381 };
+const RING_Y = GLOBE.cy + 0.15 * GLOBE.r;
+const RING = [pt(-0.1, RING_Y + 0.6 * GLOBE.r), loop(GLOBE.cx, RING_Y, 0.324, 0.75)];
+const RING_FRONT = [{ x: -1, y: RING_Y, w: 3, h: 2 }];
+const ringProps = {
+  anchors: RING,
+  tone: "sky" as const,
+  reverse: true,
+  wmin: 54,
+  wmax: 62,
+  tip: 200,
+  loopA: 169,
+  loopB: 705,
+  base: 1000,
+  minScale: 0.5,
+  px: 62,
+  scrub: true,
+  scrubStart: "top 15%",
+  scrubEnd: "top -30%",
+};
+
 export default function WaveMap() {
   const { lang } = useLanguage();
   const c = useHomeCopy().map;
@@ -27,8 +58,15 @@ export default function WaveMap() {
   const near = useInView(ref, { once: true, margin: "600px 0px" });
   const onScreen = useInView(ref);
   const [pulse, setPulse] = useState<GlobePulse | null>(null);
+  const ring3D = useRibbon3D();
+  // flat pair underneath until the 3D ring is drawn (see WrappedPhoto)
+  const [ringLive, setRingLive] = useState(false);
+  const ringFlat = ringLive ? { visibility: "hidden" as const } : undefined;
   const onPulse = useCallback((p: GlobePulse) => setPulse(p), []);
   useRefreshOnResize(ref);
+  // the globe rises and grows into place with the scroll (its own spin carries on inside); the count lifts with it
+  useScrubEach(ref, "[data-globe]", { scale: 0.62, yPercent: 22, rotation: -14 }, { scale: 1, yPercent: 0, rotation: 0 }, { start: "top 100%", end: "top 15%" });
+  useScrubEach(ref, "[data-count]", { yPercent: 60 }, { yPercent: 0 }, { start: "top 100%", end: "top 55%" });
   // this section arrives in its own chunk, after the pinned story above has measured the page
   useEffect(() => {
     const id = window.setTimeout(() => ScrollTrigger.refresh(), 300);
@@ -55,7 +93,7 @@ export default function WaveMap() {
           <FadeUp delay={0.1}>
             <p className="mt-6 max-w-[38ch] text-lg font-semibold leading-snug md:text-xl">{c.body}</p>
           </FadeUp>
-          <div className="mt-8 flex items-end gap-4">
+          <div data-count className="mt-8 flex items-end gap-4">
             <RollingNumber value={count} locale={locale} placeholder="00" className="giant text-[clamp(4.5rem,2rem+7vw,9rem)]" />
             <p className="max-w-[12ch] pb-3 text-lg font-extrabold leading-tight md:text-xl">{c.countries}</p>
           </div>
@@ -74,15 +112,32 @@ export default function WaveMap() {
 
         {/* the globe: bleeds off the right edge on desktop, off both sides on phones */}
         <div className="relative z-[1] mx-[-25vw] mt-2 aspect-square md:mx-[-8vw] lg:absolute lg:end-[-16vw] lg:top-1/2 lg:mx-0 lg:mt-0 lg:w-[min(74vw,124svh,1180px)] lg:-translate-y-1/2">
-          {near && rows && (
-            <LiveGlobe
-              countries={rows}
-              pulse={pulse}
-              label={c.mapAlt}
-              className="absolute inset-0"
-              fallback={<div className="absolute inset-[18%] rounded-full bg-pkf-sky" aria-hidden="true" />}
-            />
-          )}
+          {/* flat ribbon: the half behind the globe (the half in front is drawn again above it) */}
+          <div className="hidden lg:contents">
+            <SectionRibbon {...ringProps} engine="svg" style={ringFlat} />
+          </div>
+          <div data-globe className="absolute inset-0">
+            {near && rows && (
+              <LiveGlobe
+                countries={rows}
+                pulse={pulse}
+                label={c.mapAlt}
+                className="absolute inset-0"
+                fallback={<div className="absolute inset-[18%] rounded-full bg-pkf-sky" aria-hidden="true" />}
+              />
+            )}
+          </div>
+          <div className="hidden lg:contents">
+            <SectionRibbon {...ringProps} engine="svg" front={RING_FRONT} className="z-[2]" style={ringFlat} />
+            {ring3D && (
+              <SectionRibbon
+                {...ringProps}
+                wraps={[{ circle: { cx: GLOBE.cx, cy: GLOBE.cy, r: GLOBE.r }, over: ["front", "behind"] }]}
+                onLive={setRingLive}
+                className="z-[2]"
+              />
+            )}
+          </div>
         </div>
       </div>
 

@@ -9,7 +9,7 @@ import { normalizeCountry } from "@/lib/countryNames";
 import RollingNumber from "@/components/brand/RollingNumber";
 import { useHomeCopy } from "./copy";
 import { seasonDaysLeft, seasonProgress, useCountryCounts, usePledgeTotal } from "./data";
-import { RiseHeadline } from "./motion";
+import { RiseHeadline, useScrubEach } from "./motion";
 import "./home-golive.css";
 
 /*
@@ -20,7 +20,7 @@ import "./home-golive.css";
  * Global Kindness Season (worked out from today's date in Puerto Rico). Pledged numbers are called pledges.
  * Shared acts ("acts logged") are deliberately not shown: the team asked for that figure to be dropped.
  *
- * Compact tiles in solid brand colours on the white page; the tiles open with a wipe and the digits roll. The pledge
+ * Compact tiles in solid brand colours on the white page; the tiles wipe up with the scroll and the digits roll. The pledge
  * total is read again every minute while the section is on screen.
  */
 export default function LiveNumbers() {
@@ -43,16 +43,9 @@ export default function LiveNumbers() {
     ? new Date(pledges.dataUpdatedAt).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })
     : null;
 
-  const wipe = (i: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { clipPath: "inset(0% 0% 100% 0%)" },
-          whileInView: { clipPath: "inset(0% 0% 0% 0%)" },
-          viewport: { once: true, margin: "0px 0px -10% 0px" },
-          transition: { duration: 0.8, ease: [0.77, 0, 0.18, 1] as const, delay: 0.08 * i },
-        };
-
+  // each tile wipes up and settles as it scrolls into view, following the thumb (reduced motion: already in place)
+  const listRef = useRef<HTMLUListElement>(null);
+  useScrubEach(listRef, "[data-tile]", { clipPath: "inset(100% 0% 0% 0%)", y: 70 }, { clipPath: "inset(0% 0% 0% 0%)", y: 0 }, { start: "top 98%", end: "top 64%" });
   const big = "giant block text-[clamp(2.6rem,1.4rem+3.2vw,4.4rem)] leading-[0.95]";
 
   return (
@@ -82,33 +75,33 @@ export default function LiveNumbers() {
           )}
         </div>
 
-        <ul className="mt-10 grid grid-cols-2 gap-3 md:mt-14 md:gap-4 lg:grid-cols-12">
+        <ul ref={listRef} className="mt-10 grid grid-cols-2 gap-3 md:mt-14 md:gap-4 lg:grid-cols-12">
           {/* pledges: the big tile */}
-          <motion.li {...wipe(0)} className="live-tile col-span-2 flex flex-col justify-between bg-pkf-gold p-6 md:p-8 lg:col-span-6 lg:row-span-2 lg:p-10">
+          <li data-tile className="live-tile col-span-2 flex flex-col justify-between bg-pkf-gold p-6 md:p-8 lg:col-span-6 lg:row-span-2 lg:p-10">
             <div>
               <RollingNumber value={pledges.data} locale={locale} placeholder="00,000,000" className="giant block text-[clamp(3rem,1.2rem+6vw,7.2rem)] leading-[0.92]" />
               <p className="mt-3 text-2xl font-extrabold md:text-3xl">{c.pledges}</p>
               <p className="mt-2 max-w-[36ch] text-base font-semibold leading-snug md:text-lg">{c.pledgesNote}</p>
             </div>
             <p className="mt-8 border-t-[3px] border-pkf-navy pt-4 text-lg font-extrabold md:text-xl">{c.goal}</p>
-          </motion.li>
+          </li>
 
-          <Tile i={1} wipe={wipe} className="bg-pkf-sky" link={{ to: "/map", label: c.mapLink }}>
+          <Tile i={1} className="bg-pkf-sky" link={{ to: "/map", label: c.mapLink }}>
             <RollingNumber value={countries} locale={locale} placeholder="00" className={big} />
             <p className="mt-2 text-base font-extrabold leading-tight sm:text-lg">{c.countries}</p>
           </Tile>
 
-          <Tile i={2} wipe={wipe} className="border-[3px] border-pkf-navy bg-white" link={{ to: "/partners", label: c.partnersLink }}>
+          <Tile i={2} className="border-[3px] border-pkf-navy bg-white" link={{ to: "/partners", label: c.partnersLink }}>
             <RollingNumber value={partners?.length} locale={locale} placeholder="000" className={big} />
             <p className="mt-2 text-base font-extrabold leading-tight sm:text-lg">{c.partners}</p>
           </Tile>
 
-          <Tile i={3} wipe={wipe} className="bg-pkf-magenta text-white" link={{ to: "/get-involved/ambassadors", label: c.ambassadorsLink }}>
+          <Tile i={3} className="bg-pkf-magenta text-white" link={{ to: "/get-involved/ambassadors", label: c.ambassadorsLink }}>
             <RollingNumber value={ambassadors?.length} locale={locale} placeholder="000" className={big} />
             <p className="mt-2 text-base font-extrabold leading-tight sm:text-lg">{c.ambassadors}</p>
           </Tile>
 
-          <Tile i={4} wipe={wipe} className="bg-pkf-orange">
+          <Tile i={4} className="bg-pkf-orange">
             {days > 0 ? (
               <>
                 <RollingNumber value={days} locale={locale} placeholder="00" className={big} />
@@ -138,20 +131,17 @@ export default function LiveNumbers() {
 }
 
 function Tile({
-  i,
-  wipe,
   className,
   link,
   children,
 }: {
   i: number;
-  wipe: (i: number) => object;
   className: string;
   link?: { to: string; label: string };
   children: ReactNode;
 }) {
   return (
-    <motion.li {...wipe(i)} className={`live-tile group col-span-1 flex flex-col justify-between p-5 md:p-6 lg:col-span-3 ${className}`}>
+    <li data-tile className={`live-tile group col-span-1 flex flex-col justify-between p-5 md:p-6 lg:col-span-3 ${className}`}>
       <div>{children}</div>
       {link && (
         <Link
@@ -162,6 +152,6 @@ function Tile({
           <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
         </Link>
       )}
-    </motion.li>
+    </li>
   );
 }
