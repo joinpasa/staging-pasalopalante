@@ -1,0 +1,113 @@
+/*
+ * /meditation-day (World Meditation Day, 21 December 2026). Calm and bright: white ground, one full-bleed sky field
+ * for the five-minute pause, a gold sun that rises and breathes, real photos. Every animation here stops for people
+ * who ask for reduced motion (the global rule in styles/brand.css also caps them).
+ */
+
+/* ---------------------------------------------------------------- hero */
+
+/* the sun behind the hero photo: rises once, then breathes slowly (in 4 s, out 6 s, like the pause) */
+.md-sun {
+  /* a flat, full-strength gold disc: a sun, not a glowing orb */
+  border-radius: 50%;
+  background: var(--pkf-gold);
+}
+.md-sun--breathe { animation: md-breathe 10s ease-in-out infinite; }
+@keyframes md-breathe {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+
+/* countdown tiles: white, a colour bar on top, big navy digits */
+.md-tile {
+  position: relative;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--pkf-hair), 0 18px 34px -26px rgba(14, 35, 75, 0.55);
+  overflow: hidden;
+}
+.md-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: var(--md-bar, var(--pkf-sky));
+}
+
+/* the lockup: the World Meditation Day name next to the Heartfulness logo */
+.md-lockup-rule { width: 2px; align-self: stretch; background: var(--pkf-hair); }
+
+/* ---------------------------------------------------------------- pulse map */
+
+.md-map {
+  -webkit-mask: url("/world-map.svg") center / 100% 100% no-repeat;
+          mask: url("/world-map.svg") center / 100% 100% no-repeat;
+  background: #cfeaf6;
+}
+
+/* ---------------------------------------------------------------- the pause */
+
+.md-pause-sky { background: var(--pkf-sky); }
+.md-stage-btn { transition: background-color 0.25s, box-shadow 0.25s, transform 0.25s var(--ease-out-soft); }
+.md-stage-btn:hover { transform: translateY(-4px); }
+.md-stage-btn[aria-current="step"] { background: #fff; box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--pkf-gold), 0 30px 50px -30px rgba(14, 35, 75, 0.8); }
+.md-stage-btn[aria-current="step"] > span:last-child { padding-left: 0.9rem; padding-right: 0.9rem; }
+
+.md-progress { height: 12px; border-radius: 3px; background: rgba(14, 35, 75, 0.1); overflow: hidden; }
+.md-progress > span { display: block; height: 100%; background: linear-gradient(90deg, #fdb813, #f37023); transform-origin: 0 50%; }
+
+/* ---------------------------------------------------------------- form */
+
+.md-field {
+  height: 3.4rem;
+  width: 100%;
+  border-radius: 3px;
+  border: 2px solid var(--pkf-navy);
+  background: #fff;
+  padding: 0 0.95rem;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--pkf-navy);
+  outline: none;
+}
+.md-field:focus { border-color: var(--pkf-sky); box-shadow: 0 0 0 3px var(--pkf-sky); }
+.md-field::placeholder { color: #5d6b85; font-weight: 500; }
+.md-field[aria-invalid="true"] { border-color: var(--pkf-magenta); }
+select.md-field { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--pkf-navy) 50%), linear-gradient(135deg, var(--pkf-navy) 50%, transparent 50%); background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 2.4rem; }
+.md-check { width: 1.25rem; height: 1.25rem; margin-top: 0.15rem; flex-shrink: 0; accent-color: var(--pkf-magenta); cursor: pointer; }
+
+.md-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 4px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  background: #fff;
+  color: var(--pkf-navy);
+  box-shadow: 0 0 0 2px rgba(14, 35, 75, 0.14);
+  transition: transform 0.2s var(--ease-out-soft), box-shadow 0.2s, color 0.2s;
+}
+.md-chip:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--pkf-magenta); color: var(--pkf-magenta); }
+
+/* phones first: most people arrive from Instagram or WhatsApp, so body copy is never under 16 px on a phone or tablet. Labels (the
+   countdown units, the "Your time" tag, the lockup date) keep their own sizes. */
+@media (max-width: 1023.98px) {
+  .md-page :is(.text-sm, .text-\[0\.95rem\], .text-\[0\.96rem\], .text-\[0\.98rem\]):not(.md-label),
+  .md-page .md-chip { font-size: 1rem; line-height: 1.55; }
+}
+
+/* a link that sits on its own line still gets a full 44 px tap height */
+.md-tap { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* the "keep scrolling" arrow in the opening: a slow nod */
+.md-nudge { animation: md-nudge 2.2s ease-in-out infinite; }
+@keyframes md-nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .md-sun--breathe, .md-nudge { animation: none; }
+  .md-stage-btn:hover, .md-chip:hover { transform: none; }
+}

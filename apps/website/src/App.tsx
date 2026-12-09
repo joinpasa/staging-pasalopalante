@@ -40,6 +40,7 @@ const CommunityGuidelinesPage = lazy(() => import("./pages/CommunityGuidelinesPa
 const ContactPage = lazy(() => import("./pages/ContactPage.tsx"));
 const AboutPage = lazy(() => import("./pages/AboutPage.tsx"));
 const LivePage = lazy(() => import("./pages/LivePage.tsx"));
+const MeditationDayPage = lazy(() => import("./pages/MeditationDayPage.tsx"));
 const MediaPage = lazy(() => import("./pages/MediaPage.tsx"));
 const JoinPage = lazy(() => import("./pages/JoinPage.tsx"));
 const PartnersPage = lazy(() => import("./pages/PartnersPage.tsx"));
@@ -54,6 +55,7 @@ const NonprofitsFaithPage = lazy(() => import("./pages/NonprofitsFaithPage.tsx")
 const AmbassadorsPage = lazy(() => import("./pages/AmbassadorsPage.tsx"));
 const MunicipalitiesPage = lazy(() => import("./pages/MunicipalitiesPage.tsx"));
 const CompaniesPage = lazy(() => import("./pages/CompaniesPage.tsx"));
+const AmbassadorRequestPage = lazy(() => import("./pages/AmbassadorRequestPage.tsx"));
 import ScrollToTopOnRouteChange from "@shared/components/ScrollToTopOnRouteChange";
 import StandaloneHomeRedirect from "./components/StandaloneHomeRedirect";
 import CanonicalDomainGate from "./components/CanonicalDomainGate";
@@ -132,6 +134,8 @@ const App = () => (
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/live" element={<LivePage />} />
+              {/* World Meditation Day with Heartfulness, 21 Dec 2026 (pre-registration page). */}
+              <Route path="/meditation-day" element={<MeditationDayPage />} />
               {/* Public: linked from the Explore menu, prerendered, in the sitemap. */}
               <Route path="/media" element={<MediaPage />} />
               <Route path="/join" element={<JoinPage />} />
@@ -144,6 +148,9 @@ const App = () => (
                   (public/_redirects); this covers in-app navigation. The page
                   itself (pages/GlobalAmbassadorsPage.tsx) is kept, unrouted. */}
               <Route path="/ambassadors" element={<Navigate to="/partners" replace />} />
+              {/* Ambassadors' requests to the team (Edith, 9 Dec 2026). Linked from /get-involved/ambassadors,
+                  kept out of the sitemap; the host's /ambassadors redirect matches that exact path only. */}
+              <Route path="/ambassadors/request" element={<AmbassadorRequestPage />} />
               <Route path="/programs" element={<ProgramsPage />} />
               {/* Old alias — same page as /programs; the host also 301s it
                   (public/_redirects), this covers in-app navigation. */}

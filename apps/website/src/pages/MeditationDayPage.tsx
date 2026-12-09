@@ -1,0 +1,71 @@
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import ScrollToTop from "@/components/ScrollToTop";
+import SEO from "@/components/SEO";
+import { SmoothScroll } from "@/lib/motion";
+import { useScrollToHash } from "@/hooks/useScrollToHash";
+import { useScrollTriggerRefresh } from "@/components/home/motion";
+import { useMeditationCopy } from "@/components/redesign/meditation/copy";
+import { EVENT_END, EVENT_START, HEARTFULNESS_REGISTER_URL, PAGE_URL } from "@/components/redesign/meditation/config";
+import MeditationHero from "@/components/redesign/meditation/MeditationHero";
+import BigMoment from "@/components/redesign/meditation/BigMoment";
+import Coherence from "@/components/redesign/meditation/Coherence";
+import FivePause from "@/components/redesign/meditation/FivePause";
+import InTruthBlock from "@/components/redesign/meditation/InTruthBlock";
+import WhenBlock from "@/components/redesign/meditation/WhenBlock";
+import PreRegister from "@/components/redesign/meditation/PreRegister";
+import Finale from "@/components/redesign/meditation/Finale";
+import StickyRegister from "@/components/redesign/meditation/StickyRegister";
+import "@/components/redesign/meditation/meditation.css";
+
+/*
+ * /meditation-day: World Meditation Day with Heartfulness, Monday 21 December 2026 (Chin's ask, 8 Dec; see
+ * D:/PKF/website-golive/CHANGES.md item 2). English and Spanish through the language toggle. The order follows Chin:
+ * how big this is, why it matters (global coherence), the five-minute pause, IN TRUTH, then when, pre-registration and
+ * the calls to action. Constants the team may change are in components/redesign/meditation/config.ts.
+ */
+export default function MeditationDayPage() {
+  const m = useMeditationCopy();
+  useScrollToHash();
+  useScrollTriggerRefresh();
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: "World Meditation Day with Heartfulness",
+    description: m.seoDesc,
+    startDate: new Date(EVENT_START).toISOString(),
+    endDate: new Date(EVENT_END).toISOString(),
+    eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+    eventStatus: "https://schema.org/EventScheduled",
+    isAccessibleForFree: true,
+    location: { "@type": "VirtualLocation", url: HEARTFULNESS_REGISTER_URL },
+    organizer: [
+      { "@type": "Organization", name: "Heartfulness", url: "https://heartfulness.org" },
+      { "@type": "Organization", name: "Kindness Forward", url: "https://passkindnessforward.com" },
+    ],
+    url: PAGE_URL,
+  };
+
+  return (
+    <SmoothScroll>
+      <div className="min-h-screen bg-white [&_h1]:text-balance [&_h2]:text-balance [&_h3]:text-balance">
+        <SEO title={m.seoTitle} description={m.seoDesc} path="/meditation-day" schema={schema} />
+        <Navbar />
+        <main className="md-page">
+          <MeditationHero />
+          <BigMoment />
+          <Coherence />
+          <FivePause />
+          <InTruthBlock />
+          <WhenBlock />
+          <PreRegister />
+          <Finale />
+        </main>
+        <Footer />
+        <StickyRegister />
+        <ScrollToTop />
+      </div>
+    </SmoothScroll>
+  );
+}
