@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import WhyStory from "./WhyStory";
 import { MeditationDayCta } from "./MeditationDay";
-import WorldStrip from "./WorldStrip";
+import OurVideos from "./OurVideos";
 import RippleIdea from "./RippleIdea";
 import JoinSteps from "./JoinSteps";
 import FourWays from "./FourWays";
@@ -17,9 +17,9 @@ const WaveMap = lazy(() => import("./WaveMap"));
 /**
  * Everything below the hero, loaded as one chunk after the first paint (see pages/Index.tsx). Go-live order (9 Dec
  * 2026, Chin: "start with a why"): the why story (connected, the reasons, kindness, Puerto Rico, the world), World
- * Meditation Day, then "your turn": how to join and the pledge form (follow and share first), four ways to take
- * part, the live numbers, the globe with the latest pledges, the world strip (real footage and the film), the
- * ripple, proof, real stories, and the finale.
+ * Meditation Day, our films and posts (OurVideos, which replaced the world strip on 9 Dec), then "your turn": how to
+ * join and the pledge form (follow and share first), four ways to take part, the live numbers, the globe with the
+ * latest pledges, the ripple, proof, real stories, and the finale.
  *
  * Pinned sections are created in page order (the story first), which ScrollTrigger needs to place them right.
  */
@@ -35,7 +35,9 @@ export default function HomeSections() {
       <Suspense fallback={<div className="min-h-[900px] bg-pkf-gold" />}>
         <WaveMap />
       </Suspense>
-      <WorldStrip />
+      {/* Our films, real moments and posts (Simone, 9 Dec: "the side scrolling thing with our contents back"),
+          in the old world strip's place, after the pledge ask rather than before it. */}
+      <OurVideos />
       <RippleIdea />
       <ProofSection />
       <RealStories />
