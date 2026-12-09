@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import SEO from "@/components/SEO";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { usePledgeTotal } from "@/components/home/data";
@@ -13,6 +15,7 @@ import FormSection from "./FormSection";
 import { CrestWall, LogoWall } from "./Proof";
 import OtherDoors from "./OtherDoors";
 import AmbassadorCount from "./AmbassadorCount";
+import RequestBand, { REQUEST_PATH } from "../request/RequestBand";
 
 type FormKeys = {
   seoTitle: string;
@@ -86,6 +89,14 @@ export default function AudiencePage({ audience }: { audience: AudienceKey }) {
         sticker={sticker}
         secondary={secondary}
         videoLabel={"videoLabel" in ac ? (ac as { videoLabel: string }).videoLabel : undefined}
+        aside={
+          audience === "ambassadors" ? (
+            <Link to={REQUEST_PATH} className="link-draw mt-6 inline-flex min-h-[44px] items-center gap-1.5 text-[0.98rem]">
+              {copy.ambassadorRequest.heroLink}
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          ) : undefined
+        }
       />
       <StepsRibbon
         kicker={copy.common.howItWorks}
@@ -97,11 +108,14 @@ export default function AudiencePage({ audience }: { audience: AudienceKey }) {
       />
       <FormSection a={a} heading={ac.formHeading} gets={ac.gets} formTitle={k.formTitle} />
       {audience === "municipalities" ? (
-        <CrestWall heading={ac.proof} />
+        <CrestWall heading={ac.proof} color={a.color} ink={a.ink} />
       ) : audience === "ambassadors" ? (
-        <AmbassadorCount />
+        <>
+          <AmbassadorCount />
+          <RequestBand />
+        </>
       ) : (
-        a.categories && <LogoWall categories={a.categories} heading={ac.proof} />
+        a.groups && <LogoWall groups={a.groups} heading={ac.proof} color={a.color} ink={a.ink} />
       )}
       <OtherDoors current={audience} />
     </InvolveShell>

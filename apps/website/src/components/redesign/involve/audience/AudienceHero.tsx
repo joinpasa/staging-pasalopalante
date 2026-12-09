@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowLeft } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -28,8 +29,12 @@ export default function AudienceHero({
   sticker,
   secondary,
   videoLabel,
+  back,
+  cta,
+  aside,
 }: {
-  a: AudienceConfig;
+  /** the colour, photo and ribbon (an audience's config, or any page in the same family) */
+  a: Pick<AudienceConfig, "color" | "ink" | "ribbon" | "photo" | "video" | "flip">;
   label: string;
   line1: string;
   line2: string;
@@ -38,6 +43,12 @@ export default function AudienceHero({
   sticker?: HeroSticker;
   secondary?: { src: string; alt: string; position?: string };
   videoLabel?: string;
+  /** where the small link above the label goes (default: all the ways to take part) */
+  back?: { to: string; label: string };
+  /** the button's words (default: fill in the form); it always scrolls to #form */
+  cta?: string;
+  /** a line under the button */
+  aside?: ReactNode;
 }) {
   const c = useInvolveCopy().common;
   const reduce = useReducedMotion();
@@ -48,9 +59,9 @@ export default function AudienceHero({
       <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-5 pb-16 pt-8 md:px-10 md:pb-20 md:pt-12 lg:min-h-[calc(92svh-72px)] lg:grid-cols-12 lg:gap-10 lg:px-14 lg:py-14">
         <div className={`relative z-[3] lg:col-span-7 ${flip ? "lg:order-2 lg:col-start-6" : ""}`}>
           <FadeUp y={12}>
-            <Link to="/get-involved" className="group inline-flex min-h-[44px] items-center gap-2 text-sm font-bold">
+            <Link to={back?.to ?? "/get-involved"} className="group inline-flex min-h-[44px] items-center gap-2 text-sm font-bold">
               <ArrowLeft size={16} className="transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true" />
-              {c.back}
+              {back?.label ?? c.back}
             </Link>
           </FadeUp>
           <motion.p
@@ -78,11 +89,12 @@ export default function AudienceHero({
           <FadeUp delay={0.65} className="mt-9">
             <Magnetic>
               <button type="button" onClick={() => smoothScrollTo("form")} className="inv-btn-navy">
-                {c.formCta}
+                {cta ?? c.formCta}
                 <ArrowDown size={20} className="btn-arrow" aria-hidden="true" />
               </button>
             </Magnetic>
           </FadeUp>
+          {aside && <FadeUp delay={0.8}>{aside}</FadeUp>}
         </div>
 
         {/* media: real photo or clip on a block of the audience colour, wrapped by the ribbon */}

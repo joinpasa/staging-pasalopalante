@@ -11,6 +11,7 @@ import { FadeUp, Magnetic, RiseHeadline } from "@/components/home/motion";
 import RollingNumber from "@/components/brand/RollingNumber";
 import { useInvolveCopy } from "../copy";
 import { hasLogo } from "../audience/Proof";
+import { featuredFirst } from "../partnerGroups";
 import tvMorning from "@/assets/getinvolved-door-3.jpg";
 import campus from "@/assets/home/story-06.webp";
 
@@ -34,10 +35,10 @@ export default function PartnersHero({ partners, loading }: { partners: PartnerE
   const sectionRef = useRef<HTMLElement>(null);
   const colRefs = useRef<(HTMLUListElement | null)[]>([]);
 
-  // Organizations with a logo made for a light background, then a few town crests, spread over three columns, with
-  // two real photos of partners on air set among them.
+  // Organizations with a logo made for a light background, the major partners first (partnerGroups.ts), then a few
+  // town crests, spread over three columns, with two real photos of partners on air set among them.
   const columns = useMemo(() => {
-    const orgs = partners.filter((p) => hasLogo(p) && !p.dark && p.category !== "Government");
+    const orgs = featuredFirst(partners.filter((p) => hasLogo(p) && !p.dark && p.category !== "Government"));
     const towns = partners.filter((p) => hasLogo(p) && p.category === "Government").slice(0, 3);
     const pick = [...orgs.slice(0, 8), ...towns];
     const cols: Item[][] = [[], [], []];

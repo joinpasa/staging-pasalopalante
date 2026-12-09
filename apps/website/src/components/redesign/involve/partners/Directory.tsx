@@ -1,13 +1,17 @@
-import { Fragment, useMemo, useState } from "react";
-import { ExternalLink, Facebook, Search, Star } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, ExternalLink, Facebook, Search, Star } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { Skeleton } from "@shared/components/ui/skeleton";
 import type { PartnerEntry } from "@/hooks/usePartnerDirectory";
 import { EASE } from "@/lib/motion";
 import { FadeUp, RiseHeadline } from "@/components/home/motion";
+import { smoothScrollTo } from "@shared/lib/smoothScrollTo";
 import { useInvolveCopy } from "../copy";
 import { hasLogo, website } from "../audience/Proof";
+import { GROUP_STYLE, groupPartners, type PartnerGroupKey } from "../partnerGroups";
+import ManyMore, { manyMoreLink } from "./ManyMore";
 
 const INITIALS_STOPWORDS = new Set(["and", "of", "the", "&", "de", "la", "el"]);
 
@@ -118,40 +122,144 @@ function PartnerTile({ partner, index, featured = false }: { partner: PartnerEnt
   );
 }
 
+type Tab = "all" | PartnerGroupKey;
+
+/** How many partners a group shows before "and many more": the sample fills whole rows at every width. */
+const SAMPLE = 9;
+// 5 on phones (one per row), 8 at three columns, 7 at four, 9 at five; the "and many more" card always ends the row
+function sampleClass(i: number) {
+  if (i < 5) return "";
+  if (i < 7) return "hidden sm:block";
+  if (i === 7) return "hidden sm:block lg:hidden xl:block";
+  return "hidden xl:block";
+}
+
+const GRID = "grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5";
+
+/** "See the full list" only at the widths where the sample above hides someone. */
+function seeAllClass(n: number) {
+  return [n > 5 ? "inline-flex" : "hidden", n > 8 ? "sm:inline-flex" : "sm:hidden", n > 7 ? "lg:inline-flex" : "lg:hidden", n > 9 ? "xl:inline-flex" : "xl:hidden"].join(" ");
+}
+
 /**
- * The partner directory, with the same rules as before the redesign: organizations A to Z, then the municipalities
- * A to Z; a featured row only when the sheet marks partners as featured; search by name or website; a loading
- * skeleton; and a friendly empty state with "show all". The search bar sticks to the top while browsing.
+ * One partner group: its name on a tag bar in the group's colour, one line about who is in it, the major partners
+ * first, then a sample of the rest, and always "and many more" at the end, with the full list and a way to join.
+ */
+function GroupBlock({
+  k,
+  partners,
+  sample,
+  first,
+  onSeeAll,
+}: {
+  k: PartnerGroupKey;
+  partners: PartnerEntry[];
+  sample: boolean;
+  first: boolean;
+  onSeeAll: () => void;
+}) {
+  const c = useInvolveCopy().partners;
+  const g = c.groups[k];
+  const style = GROUP_STYLE[k];
+  const shown = sample ? partners.slice(0, SAMPLE) : partners;
+  const more = partners.slice(SAMPLE).filter(hasLogo);
+  const canSeeAll = sample && partners.length > 5;
+  const seeAll = seeAllClass(partners.length);
+
+  return (
+    <div className={first ? "" : "mt-16 md:mt-24"} aria-labelledby={`group-${k}`}>
+      <div className="mb-7 flex flex-col gap-3 border-t-[3px] border-pkf-navy pt-7 md:flex-row md:items-end md:justify-between md:gap-8">
+        <div>
+          <h3 id={`group-${k}`} className="font-850 leading-[1.05] tracking-[-0.03em]" style={{ fontSize: "clamp(1.7rem, 1.1rem + 1.6vw, 2.6rem)" }}>
+            <span className="tag-bar rotate-[-1.2deg]" style={{ background: style.color, color: style.ink === "white" ? "#fff" : "#0e234b" }}>
+              {g.label}
+            </span>
+          </h3>
+          <p className="mt-3 text-lg font-semibold leading-snug">{g.blurb}</p>
+        </div>
+        {canSeeAll && (
+          <button type="button" onClick={onSeeAll} className={`link-draw ${seeAll} min-h-[44px] shrink-0 items-center gap-1.5 self-start text-[0.98rem] md:self-auto`}>
+            {c.seeFullList}
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      <ul className={GRID}>
+        {shown.map((p, i) => (
+          <li key={p.id} className={sample ? sampleClass(i) : ""}>
+            <PartnerTile partner={p} index={i} />
+          </li>
+        ))}
+        <li>
+          <ManyMore
+            variant="tile"
+            color={style.color}
+            ink={style.ink}
+            logos={more}
+            title={sample ? c.manyMore : c.manyMoreToCome}
+            body={c.manyMoreBody}
+          >
+            {canSeeAll && (
+              <button type="button" onClick={onSeeAll} className={`${manyMoreLink(style.ink)} ${seeAll}`}>
+                {c.seeFullList}
+              </button>
+            )}
+            <Link to={style.join} className={manyMoreLink(style.ink)}>
+              {c.joinThem}
+              <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+            </Link>
+          </ManyMore>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * The partner directory, grouped by type (Chin, 8 Dec 2026): Education, nonprofits and faith communities, companies,
+ * media and municipalities. Each group leads with its major partners (partnerGroups.ts), shows a sample and ends with
+ * "and many more"; "See the full list" or a group button opens the whole group. Search still looks through everyone.
+ * A featured row shows when the sheet marks partners as featured. The search bar and group buttons stick to the top.
  */
 export default function Directory({ entries, isLoading }: { entries: PartnerEntry[] | undefined; isLoading: boolean }) {
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
   const tp = t.partnersPage;
   const c = useInvolveCopy().partners;
-  const locale = lang;
   const [query, setQuery] = useState("");
+  const [tab, setTab] = useState<Tab>("all");
+  const listRef = useRef<HTMLDivElement>(null);
 
-  // Organizations first A–Z, then the municipalities A–Z, so the long list of towns doesn't bury them.
-  const partners = useMemo(() => {
-    const all = entries ?? [];
-    const byName = (a: PartnerEntry, b: PartnerEntry) => a.name.localeCompare(b.name, locale);
-    const orgs = all.filter((p) => p.category !== "Government").sort(byName);
-    const towns = all.filter((p) => p.category === "Government").sort(byName);
-    return [...orgs, ...towns];
-  }, [entries, locale]);
-  const totalPartners = partners.length;
-  // Sheet order (sort_order, then name); featured partners still also appear in the full directory.
+  const groups = useMemo(() => groupPartners(entries ?? []), [entries]);
+  // everyone once, in group order (a partner who leads two groups is listed once), for search
+  const everyone = useMemo(() => {
+    const seen = new Set<string>();
+    return groups.flatMap((g) => g.partners).filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
+  }, [groups]);
+  const totalPartners = everyone.length;
+  // Sheet order (sort_order, then name); featured partners still also appear in their group.
   const featuredPartners = useMemo(() => (entries ?? []).filter((p) => p.featured), [entries]);
 
   const q = query.trim().toLowerCase();
-  const matchesQuery = (p: PartnerEntry) => !q || p.name.toLowerCase().includes(q) || (p.website ?? "").includes(q);
-
-  const items = useMemo(
-    () => partners.filter(matchesQuery),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [partners, q],
+  const results = useMemo(
+    () => (q ? everyone.filter((p) => p.name.toLowerCase().includes(q) || (p.website ?? "").toLowerCase().includes(q)) : []),
+    [everyone, q],
   );
-  const shown = items.length;
-  const firstTown = items.findIndex((p) => p.category === "Government");
+
+  const pick = (next: Tab) => {
+    setTab(next);
+    setQuery("");
+    // bring the top of the list back into view when the group starts above the screen
+    requestAnimationFrame(() => {
+      const top = listRef.current?.getBoundingClientRect().top ?? 0;
+      if (top < 0) smoothScrollTo("directory-list");
+    });
+  };
+
+  const tabs: { key: Tab; label: string; color: string; ink: "navy" | "white" }[] = [
+    { key: "all", label: c.tabAll, color: "#0e234b", ink: "white" },
+    ...groups.map((g) => ({ key: g.key as Tab, label: c.groups[g.key].tab, ...GROUP_STYLE[g.key] })),
+  ];
+  const visible = tab === "all" ? groups : groups.filter((g) => g.key === tab);
 
   return (
     <section id="directory" aria-labelledby="directory-heading" className="bg-white text-pkf-navy">
@@ -190,10 +298,10 @@ export default function Directory({ entries, isLoading }: { entries: PartnerEntr
         </div>
       )}
 
-      {/* sticky search bar */}
+      {/* sticky bar: search everyone, or pick a group */}
       <div className="sticky top-0 z-20 border-y border-pkf-hair bg-white">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4 md:px-10 lg:px-14">
-          <div className="relative min-w-[220px] flex-[999_1_320px] md:max-w-[560px]">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-5 py-3 md:px-10 md:py-4 lg:flex-row lg:items-center lg:gap-6 lg:px-14">
+          <div className="relative w-full lg:max-w-[360px] lg:shrink-0">
             <Search size={20} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-pkf-navy" aria-hidden="true" />
             <label htmlFor="partner-search" className="sr-only">
               {tp.searchPartners}
@@ -204,50 +312,70 @@ export default function Directory({ entries, isLoading }: { entries: PartnerEntr
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={tp.searchPartners}
-              className="h-14 w-full rounded-[4px] border-2 border-pkf-navy bg-white pe-4 ps-12 text-lg font-semibold text-pkf-navy outline-none placeholder:text-pkf-navy/60 focus:border-pkf-sky focus:ring-4 focus:ring-pkf-sky/25"
+              className="h-12 w-full rounded-[4px] border-2 border-pkf-navy bg-white pe-4 ps-12 text-lg font-semibold text-pkf-navy outline-none placeholder:text-pkf-navy/60 focus:border-pkf-sky focus:ring-4 focus:ring-pkf-sky/25 md:h-14"
             />
           </div>
-          <span className="text-base font-bold" aria-live="polite">
-            {tp.showing.replace("{shown}", String(shown)).replace("{total}", String(totalPartners))}
-          </span>
+          {q ? (
+            <span className="text-base font-bold" aria-live="polite">
+              {tp.showing.replace("{shown}", String(results.length)).replace("{total}", String(totalPartners))}
+            </span>
+          ) : (
+            <div
+              role="group"
+              aria-label={c.tabsLabel}
+              className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:-mx-10 md:px-10 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+            >
+              {tabs.map((b) => {
+                const on = tab === b.key;
+                return (
+                  <button
+                    key={b.key}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => pick(b.key)}
+                    className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-[4px] border-2 px-3.5 text-[0.95rem] font-bold transition-[border-color,transform] duration-200 ${
+                      on ? "" : "border-pkf-navy/15 bg-white text-pkf-navy hover:-translate-y-0.5 hover:border-pkf-navy"
+                    }`}
+                    style={on ? { background: b.color, borderColor: b.color, color: b.ink === "white" ? "#fff" : "#0e234b" } : undefined}
+                  >
+                    {b.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1440px] px-5 pb-24 pt-10 md:px-10 lg:px-14">
+      <div id="directory-list" ref={listRef} className="mx-auto max-w-[1440px] scroll-mt-28 px-5 pb-24 pt-10 md:px-10 md:pt-14 lg:px-14">
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5">
+          <div className={GRID}>
             {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
               <Skeleton key={i} className="h-56 rounded-[4px]" />
             ))}
           </div>
-        ) : shown > 0 ? (
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5">
-            {items.map((p, i) => (
-              <Fragment key={p.id}>
-                {i === 0 && firstTown !== 0 && !q && (
-                  <li className="col-span-full -mb-1">
-                    <h3 className="text-2xl font-850">{c.orgsHeading}</h3>
-                  </li>
-                )}
-                {i === firstTown && !q && (
-                  <li className="col-span-full -mb-1 mt-10 border-t-[3px] border-pkf-navy pt-6">
-                    <h3 className="text-2xl font-850">{c.townsHeading}</h3>
-                  </li>
-                )}
-                <li>
+        ) : q ? (
+          results.length > 0 ? (
+            <ul className={GRID}>
+              {results.map((p, i) => (
+                <li key={p.id}>
                   <PartnerTile partner={p} index={i} />
                 </li>
-              </Fragment>
-            ))}
-          </ul>
+              ))}
+            </ul>
+          ) : (
+            <div className="flex flex-col items-start gap-3 rounded-[6px] bg-white px-6 py-14 shadow-[0_0_0_1px_#dcecf5] md:px-12">
+              <h3 className="text-3xl font-850">{tp.noMatchHeading}</h3>
+              <p className="text-lg font-semibold">{tp.noMatchBody}</p>
+              <button type="button" onClick={() => setQuery("")} className="inv-btn-navy mt-3">
+                {tp.showAll}
+              </button>
+            </div>
+          )
         ) : (
-          <div className="flex flex-col items-start gap-3 rounded-[6px] bg-white px-6 py-14 shadow-[0_0_0_1px_#dcecf5] md:px-12">
-            <h3 className="text-3xl font-850">{tp.noMatchHeading}</h3>
-            <p className="text-lg font-semibold">{tp.noMatchBody}</p>
-            <button type="button" onClick={() => setQuery("")} className="inv-btn-navy mt-3">
-              {tp.showAll}
-            </button>
-          </div>
+          visible.map((g, i) => (
+            <GroupBlock key={g.key} k={g.key} partners={g.partners} sample={tab === "all"} first={i === 0} onSeeAll={() => pick(g.key)} />
+          ))
         )}
       </div>
     </section>

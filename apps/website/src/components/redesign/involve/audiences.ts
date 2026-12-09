@@ -1,5 +1,6 @@
 import type { GHLFormAudience } from "@/components/GHLFormEmbed";
 import type { RibbonTone } from "@/lib/ribbon";
+import type { PartnerGroupKey } from "./partnerGroups";
 import doorTwo from "@/assets/getinvolved-door-2.jpg";
 import doorOne from "@/assets/getinvolved-door-1.jpg";
 import educator from "@/assets/home/story-06.webp";
@@ -25,8 +26,8 @@ export interface AudienceConfig {
   /** GoHighLevel survey: kept exactly as on the live site */
   formId: string;
   formAudience: GHLFormAudience;
-  /** partner directory categories shown as proof */
-  categories?: string[];
+  /** partner groups shown as proof (see partnerGroups.ts: groups fold the sheet's free-text categories together) */
+  groups?: PartnerGroupKey[];
 }
 
 /**
@@ -43,7 +44,7 @@ export const AUDIENCES: Record<AudienceKey, AudienceConfig> = {
     photo: { src: educator, position: "50% 30%", aspect: "4 / 5" },
     formId: "OqzUF77KFz5ITOzB1fqi",
     formAudience: "schools",
-    categories: ["Education"],
+    groups: ["education"],
   },
   nonprofits: {
     key: "nonprofits",
@@ -55,7 +56,7 @@ export const AUDIENCES: Record<AudienceKey, AudienceConfig> = {
     flip: true,
     formId: "Edsaxkyfgv3WcWT0Ga9O",
     formAudience: "nonprofits",
-    categories: ["Nonprofits", "Non-profit", "NGO", "Faith-Based", "Faith / Spiitual Group"],
+    groups: ["nonprofits"],
   },
   ambassadors: {
     key: "ambassadors",
@@ -78,7 +79,7 @@ export const AUDIENCES: Record<AudienceKey, AudienceConfig> = {
     flip: true,
     formId: "zDSXQsaqkVRmj7xZ3WIT",
     formAudience: "municipalities",
-    categories: ["Government"],
+    groups: ["municipalities"],
   },
   companies: {
     key: "companies",
@@ -89,7 +90,7 @@ export const AUDIENCES: Record<AudienceKey, AudienceConfig> = {
     photo: { src: "/involve/img/companies-900.webp", srcSet: "/involve/img/companies-900.webp 900w, /involve/img/companies-1600.webp 1600w", position: "45% 40%", aspect: "5 / 4" },
     formId: "leYKa0jMyupZbzUjDi2v",
     formAudience: "companies",
-    categories: ["Corporate", "Company", "Businesses"],
+    groups: ["companies"],
   },
   partners: {
     key: "partners",
@@ -100,7 +101,7 @@ export const AUDIENCES: Record<AudienceKey, AudienceConfig> = {
     photo: { src: doorOne, position: "50% 40%", aspect: "5 / 4" },
     formId: "Od6Vms5T0VCdams7JT9b",
     formAudience: "partners",
-    categories: ["Media & Press", "Nonprofits", "Education", "Corporate", "Faith-Based"],
+    groups: ["education", "nonprofits", "companies", "media"],
   },
 };
 
