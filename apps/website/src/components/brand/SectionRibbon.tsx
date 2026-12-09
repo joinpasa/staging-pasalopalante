@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Ribbon, { type RibbonProps } from "@/components/brand/Ribbon";
+import type { RibbonWrap } from "@/components/brand/Ribbon3DLayer";
 import type { Anchor } from "@/lib/ribbon";
 
 type Rect = { x: number; y: number; w: number; h: number };
@@ -8,8 +9,13 @@ export interface SectionRibbonProps
   extends Omit<RibbonProps, "anchors" | "width" | "height" | "frontRects" | "preserveAspectRatio"> {
   /** anchors as fractions of this box (0..1; a little outside is fine, the ribbon runs off the edge) */
   anchors: Anchor[];
-  /** in-front rectangles, as fractions of this box */
+  /** in-front rectangles, as fractions of this box (the flat SVG wrap; the 3D ribbon ignores this copy) */
   front?: Rect[];
+  /**
+   * 3D wraps (see Ribbon3D.tsx). `el` is measured live; `rect`, `circle` and `front` are fractions of this box, like the
+   * anchors (a circle's radius is a fraction of the box width).
+   */
+  wraps?: RibbonWrap[];
   /** body widths, tip length and loop size in px for a 1440 px wide box; scaled with the box */
   wmin?: number;
   wmax?: number;
@@ -31,6 +37,7 @@ export interface SectionRibbonProps
 export default function SectionRibbon({
   anchors,
   front,
+  wraps,
   wmin = 70,
   wmax = 90,
   tip = 240,
@@ -68,6 +75,12 @@ export default function SectionRibbon({
           {...rest}
           anchors={anchors.map((a) => ({ ...a, x: a.x * box.w, y: a.y * box.h }))}
           frontRects={front?.map((r) => ({ x: r.x * box.w, y: r.y * box.h, w: r.w * box.w, h: r.h * box.h }))}
+          wraps={wraps?.map((w) => ({
+            ...w,
+            rect: w.rect && { x: w.rect.x * box.w, y: w.rect.y * box.h, w: w.rect.w * box.w, h: w.rect.h * box.h },
+            circle: w.circle && { cx: w.circle.cx * box.w, cy: w.circle.cy * box.h, r: w.circle.r * box.w },
+            front: w.front?.map((r) => ({ x: r.x * box.w, y: r.y * box.h, w: r.w * box.w, h: r.h * box.h })),
+          }))}
           width={box.w}
           height={box.h}
           wmin={wmin * s}

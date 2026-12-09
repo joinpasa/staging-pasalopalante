@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import SectionRibbon from "@/components/brand/SectionRibbon";
+import { useRibbon3D } from "@/components/brand/Ribbon3DLayer";
 import { pt, type Anchor, type RibbonTone } from "@/lib/ribbon";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import Navbar from "@/components/Navbar";
@@ -175,10 +176,36 @@ export function useMounted() {
   return m;
 }
 
+/** the photo frame's place in its box, in px, so the ribbon can be laid round the frame itself */
+function useFrame(box: RefObject<HTMLDivElement | null>, card: RefObject<HTMLDivElement | null>) {
+  const [f, setF] = useState<{ w: number; h: number; top: number; bottom: number } | null>(null);
+  useEffect(() => {
+    const b = box.current;
+    const c = card.current;
+    if (!b || !c) return;
+    const measure = () => {
+      const w = b.clientWidth;
+      const h = b.clientHeight;
+      if (!w || !h) return;
+      const top = c.offsetTop;
+      const bottom = c.offsetTop + c.offsetHeight;
+      setF((p) => (p && p.w === w && p.h === h && p.top === top && p.bottom === bottom ? p : { w, h, top, bottom }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(b);
+    ro.observe(c);
+    return () => ro.disconnect();
+  }, [box, card]);
+  return f;
+}
+
 /**
- * A real photo (or clip) in a slightly tilted frame with a thick ribbon wrapped around it: drawn once behind the
- * frame and once in front across its lower corner only, so it never crosses a face. It settles into its frame when
- * it scrolls into view (or straight away with `play="load"` for a hero). `flip` mirrors the ribbon's path.
+ * A real photo (or clip) in a slightly tilted frame with a thick ribbon wrapped round it, like a real ribbon tied
+ * round a card: it comes in from the side, crosses the frame's lower corner in front (never a face), dips under the
+ * frame's bottom edge and goes up behind it, coming out on the far side with a tapered tip. Every change between in
+ * front and behind happens off the photo, so there is no seam. It settles into its frame when it scrolls into view (or
+ * straight away with `play="load"` for a hero). `flip` mirrors the ribbon's path.
  */
 export function WrappedPhoto({
   src,
@@ -213,8 +240,24 @@ export function WrappedPhoto({
   children?: ReactNode;
 }) {
   const reduce = useReducedMotion();
+  const boxRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const frame = useFrame(boxRef, cardRef);
+  const in3D = useRibbon3D();
+  // the flat pair (behind + in front) always sits underneath; it hides only once the 3D ribbon is actually drawn, so a
+  // phone that can't spare a 3D context, or a slow first frame, still shows a correct wrap and never a face crossed
+  const [live3D, setLive3D] = useState(false);
+  const flatStyle = live3D ? { visibility: "hidden" as const } : undefined;
   const xs = (x: number) => (flip ? 1 - x : x);
-  const anchors: Anchor[] = [pt(xs(-0.02), 1.24), pt(xs(0.3), 0.9), pt(xs(0.76), 0.5), pt(xs(1.32), 0.14)];
+  // the path in units of the frame's width (the frame fills the box's width), measured from its bottom edge
+  const f = frame ?? { w: 1, h: 1.33, top: 0.06, bottom: 1.27 };
+  const fy = (y: number) => y / f.h;
+  const bottom = f.bottom;
+  const anchors: Anchor[] = [
+    pt(xs(-0.14), fy(bottom - 0.36 * f.w)), // in from the side, above the lower corner
+    pt(xs(0.46), fy(bottom + 0.11 * f.w)), // across the corner in front, dipping clear of the bottom edge
+    pt(xs(1.3), fy(f.top + 0.06 * f.w)), // up behind the frame and out at the far top corner
+  ];
   const ribbon = {
     anchors,
     tone,
@@ -223,17 +266,23 @@ export function WrappedPhoto({
     tip: 200,
     minScale: 0.6,
     px: 62,
-    pxSmall: 40,
+    pxSmall: 28,
     base: 600,
     duration: 1.7,
     delay: play === "load" ? 0.6 : 0.3,
   } as const;
-  const front = [{ x: flip ? 0.45 : -0.3, y: 0.7, w: 0.85, h: 0.7 }];
+  // flat SVG: the copy over the frame is cut along the frame's own bottom edge and off to the side of it, so the
+  // cut never shows. 3D: one ribbon, told to pass the frame in front first and behind second.
+  const mirror = (r: { x: number; y: number; w: number; h: number }) => (flip ? { ...r, x: 1 - r.x - r.w } : r);
+  const front = [
+    mirror({ x: -0.5, y: fy(bottom - 0.45 * f.w), w: 0.935, h: 2 }),
+    { x: -0.5, y: fy(bottom), w: 2, h: 2 },
+  ];
   const show = play === "load" ? { animate: { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 } } : { whileInView: { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 } };
   const zoom = play === "load" ? { animate: { scale: 1 } } : { whileInView: { scale: 1 } };
 
   return (
-    <div className={`relative mx-auto w-full max-w-[560px] py-6 md:py-10 ${className}`}>
+    <div ref={boxRef} className={`relative mx-auto w-full max-w-[560px] py-6 md:py-10 ${className}`}>
       {block && (
         <motion.div
           aria-hidden="true"
@@ -245,8 +294,10 @@ export function WrappedPhoto({
           transition={{ duration: 1, ease: EASE, delay: 0.05 }}
         />
       )}
-      <SectionRibbon {...ribbon} className="z-0" />
+      {frame && <SectionRibbon {...ribbon} engine="svg" className="z-0" style={flatStyle} />}
+      {frame && in3D && <SectionRibbon {...ribbon} wraps={[{ el: cardRef, over: ["front", "behind"] }]} onLive={setLive3D} className="z-[2]" />}
       <motion.div
+        ref={cardRef}
         className={`photo-card relative z-[1] w-full ${flip ? "rotate-[-1.2deg]" : "rotate-[1.2deg]"}`}
         style={{ aspectRatio: aspect }}
         initial={reduce ? false : { clipPath: "inset(8% 8% 8% 8%)", opacity: 0 }}
@@ -277,7 +328,7 @@ export function WrappedPhoto({
           )}
         </motion.div>
       </motion.div>
-      <SectionRibbon {...ribbon} front={front} className="z-[2]" />
+      {frame && <SectionRibbon {...ribbon} engine="svg" front={front} className="z-[2]" style={flatStyle} />}
       {children}
     </div>
   );

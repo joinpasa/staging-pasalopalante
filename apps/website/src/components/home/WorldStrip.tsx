@@ -72,7 +72,12 @@ export default function WorldStrip() {
         label={`${c.line1} ${c.line2}`}
         className="bg-white"
         intro={intro}
-        behind={<SectionRibbon anchors={WEAVE} tone="sun" wmin={70} wmax={88} tip={320} px={68} pxSmall={42} base={1e6} minScale={1} viewAmount={0} duration={3.2} />}
+        // wide screens only: on phones the strip is a swipe row whose scroll box would cut the ribbon flat (9 Dec)
+        behind={
+          <div className="hidden lg:contents">
+            <SectionRibbon anchors={WEAVE} tone="sun" wmin={70} wmax={88} tip={320} px={68} base={1e6} minScale={1} viewAmount={0} duration={3.2} />
+          </div>
+        }
       >
         {/* the film: the first tile, opens in a lightbox with sound */}
         <FilmTile shape="portrait" className="group">

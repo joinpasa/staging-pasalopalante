@@ -53,15 +53,16 @@ export default function StepsRibbon({
       list.push(pt(1.04, y - 0.16));
     } else {
       // stacked: down through each square, swinging a little to the right between them (in px, so the ribbon
-      // stays in the gutter beside the words at every width)
+      // stays in the gutter beside the words at every width). The points run downward ("v"): level ones would
+      // hook at every square, which tears the 3D ribbon.
       const sw = 16 / b.width;
-      list = [pt(pts[0].x, -0.04)];
+      list = [pt(pts[0].x, -0.04, "v")];
       pts.forEach((p, i) => {
-        list.push(pt(p.x, p.y));
+        list.push(pt(p.x, p.y, "v"));
         const next = pts[i + 1];
-        if (next) list.push(pt(p.x + sw, (p.y + next.y) / 2));
+        if (next) list.push(pt(p.x + sw, (p.y + next.y) / 2, "v"));
       });
-      list.push(pt(pts[pts.length - 1].x + sw, 1.04));
+      list.push(pt(pts[pts.length - 1].x + sw, 1.04, "v"));
     }
     setAnchors(list);
     setKey(`${row ? "r" : "c"}-${Math.round(b.width)}-${Math.round(b.height)}`);

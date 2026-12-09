@@ -1,12 +1,20 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { RIBBON_GRADIENTS, ribbonGeometry, type Anchor, type RibbonOptions, type RibbonTone } from "@/lib/ribbon";
+import { RIBBON_GRADIENTS, progressRange, ribbonDepthOn, ribbonOriginal, type RibbonProgress, ribbonGeometry, type Anchor, type RibbonOptions, type RibbonTone } from "@/lib/ribbon";
+import type { DepthOptions } from "@/lib/ribbonDepth";
 import { gsap, ScrollTrigger } from "@/lib/motion";
+import RibbonDepthSvg from "./RibbonDepth";
+import { Ribbon3DLayer, useRibbon3D, type Ribbon3DOptions } from "./Ribbon3DLayer";
 
 /**
  * A brand ribbon (see lib/ribbon.ts for the rules). Draws itself on when it scrolls into view, by revealing the
  * filled ribbon through a mask whose centre-line stroke grows from tip to tip, then lets one soft glint run along it
- * once (the "a bit glossy" finish; the ribbon itself stays flat, full-strength colour).
+ * once (the "a bit glossy" finish; the ribbon itself stays full-strength colour).
+ *
+ * 3D (9 Dec 2026): with RIBBON_3D on in lib/ribbon.ts, the ribbon is drawn with three.js as a real 3D ribbon
+ * (Ribbon3DLayer.tsx, lib/ribbon3d/): same outline and thickness, soft light, both faces, and it can wrap round page
+ * elements (`wraps`). Reduced motion, no WebGL or a low-powered device get this flat SVG ribbon. `engine="svg"` keeps
+ * one ribbon flat. With RIBBON_3D off, RIBBON_DEPTH switches on the older SVG-only depth look (RibbonDepth.tsx).
  *
  * `scrub`: instead of playing once, the drawing follows the scroll (GSAP ScrollTrigger), so the ribbon grows as the
  * visitor moves down the page and runs its glint when it is complete. `scrubStart`/`scrubEnd` are ScrollTrigger
@@ -17,7 +25,12 @@ import { gsap, ScrollTrigger } from "@/lib/motion";
  *
  * Place it absolutely inside a positioned parent; it is decorative (aria-hidden) and never takes pointer events.
  */
-export interface RibbonProps extends RibbonOptions {
+export interface RibbonProps extends RibbonOptions, Ribbon3DOptions {
+  /** "auto" follows RIBBON_3D; "webgl" always tries 3D; "svg" always draws the SVG ribbon */
+  engine?: "auto" | "webgl" | "svg";
+  /** told true once the 3D ribbon is on screen and false if it goes (e.g. given up on a phone); with `wraps`, use it to
+   * hide the page's own flat pair of copies while the 3D one shows */
+  onLive?: (live: boolean) => void;
   anchors: Anchor[];
   /** viewBox width and height the anchors are drawn in */
   width: number;
@@ -48,8 +61,13 @@ export interface RibbonProps extends RibbonOptions {
    * itself). wmin keeps its ratio to wmax (default 0.82) and the tips scale with it. Brief: 56 to 72 on desktop.
    */
   px?: number;
-  /** the same for viewports under 640 px wide (default px x 0.62; brief: about 34 to 44) */
+  /** the same for viewports under 640 px wide (default px x 0.42); always held to 22 to 32 px on phones */
   pxSmall?: number;
+  /**
+   * Depth (lib/ribbonDepth.ts). Leave it out to follow the global RIBBON_DEPTH switch; false keeps this ribbon flat;
+   * an object turns depth on for it with those options (e.g. `{ turn: "none" }` or `{ loopOver: "entry" }`).
+   */
+  depth?: boolean | DepthOptions;
 }
 
 export default function Ribbon({
@@ -72,26 +90,34 @@ export default function Ribbon({
   viewAmount = 0.2,
   px,
   pxSmall,
+  depth,
+  engine = "auto",
+  onLive,
+  wraps,
+  twists,
+  bank,
+  progress,
+  drift,
+  sheen,
   ...given
 }: RibbonProps) {
   const uid = useId().replace(/:/g, "");
   const reduce = useReducedMotion();
   const svgRef = useRef<SVGSVGElement>(null);
-  const maskPathRef = useRef<SVGPathElement>(null);
-  const glintRef = useRef<SVGLinearGradientElement>(null);
-  // `px`: measure how the SVG is scaled on screen and size the ribbon in viewBox units to match.
-  const [fit, setFit] = useState<{ scale: number; small: boolean } | null>(null);
+  // Measure how the SVG is scaled on screen and size the ribbon in viewBox units to match: `px` / `pxSmall` when given,
+  // and in every case held to Simone's thickness rule for the screen it is on (see THICKNESS below).
+  const [fit, setFit] = useState<{ scale: number; vw: number } | null>(null);
   useEffect(() => {
     const svg = svgRef.current;
-    if (!px || !svg) return;
+    if (!svg) return;
     const measure = () => {
       const r = svg.getBoundingClientRect();
       if (!r.width || !r.height) return;
       const sx = r.width / width;
       const sy = r.height / height;
       const scale = preserveAspectRatio.includes("slice") ? Math.max(sx, sy) : preserveAspectRatio === "none" ? (sx + sy) / 2 : Math.min(sx, sy);
-      const small = window.innerWidth < 640;
-      setFit((f) => (f && Math.abs(f.scale - scale) < 0.002 && f.small === small ? f : { scale, small }));
+      const vw = window.innerWidth;
+      setFit((f) => (f && Math.abs(f.scale - scale) < 0.002 && f.vw === vw ? f : { scale, vw }));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -101,25 +127,234 @@ export default function Ribbon({
       ro.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [px, width, height, preserveAspectRatio]);
+  }, [width, height, preserveAspectRatio]);
 
+  const [orig] = useState(ribbonOriginal);
   const geo = useMemo(() => {
-    if (!px || !fit) return given;
-    const target = fit.small ? (pxSmall ?? px * 0.62) : px;
+    if (orig) {
+      // dev `?ribbons=orig`: exactly as before 9 Dec, for before/after shots
+      if (!px || !fit) return { ...given, tipCap: 1 };
+      const w = (fit.vw < 640 ? (pxSmall ?? px * 0.62) : px) / fit.scale;
+      const rt = given.wmin != null && given.wmax ? given.wmin / given.wmax : 0.82;
+      return { ...given, wmax: w, wmin: w * rt, tip: ((given.tip ?? 220) * w) / (given.wmax ?? 80), tipCap: 1 };
+    }
+    if (!fit) return given;
+    const wmax0 = given.wmax ?? 80;
+    const small = fit.vw < 640;
+    // the widest part on screen: as asked (px / pxSmall), or as drawn, then held inside the rule for this screen
+    const asked = px ? (small ? (pxSmall ?? px * 0.42) : px) : wmax0 * fit.scale;
+    const [lo, hi] = thickness(fit.vw);
+    const target = Math.min(hi, Math.max(lo, asked));
+    if (!px && Math.abs(target - asked) < 0.5) return given;
     const wmax = target / fit.scale;
     const ratio = given.wmin != null && given.wmax ? given.wmin / given.wmax : 0.82;
-    return { ...given, wmax, wmin: wmax * ratio, tip: ((given.tip ?? 220) * wmax) / (given.wmax ?? 80) };
+    return { ...given, wmax, wmin: wmax * ratio, tip: ((given.tip ?? 220) * wmax) / wmax0 };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [px, pxSmall, fit, given.wmin, given.wmax, given.tip, given.loopA, given.loopB, given.capStart, given.capEnd]);
-  const hidden = !!px && !fit;
+  }, [orig, px, pxSmall, fit, given.wmin, given.wmax, given.tip, given.loopA, given.loopB, given.capStart, given.capEnd]);
+  const hidden = orig ? !!px && !fit : !fit;
+  const shownStyle = hidden ? { ...style, opacity: 0 } : style;
+  const animate = draw && !reduce;
 
-  const { outline, centre } = useMemo(
+  // 3D when the switch (or this ribbon) asks for it and the device can draw it
+  const webgl = useRibbon3D(engine);
+  const [ready3D, setReady3D] = useState(false);
+  const onLiveRef = useRef(onLive);
+  onLiveRef.current = onLive;
+  useEffect(() => {
+    onLiveRef.current?.(ready3D);
+  }, [ready3D]);
+  const [globalDepth] = useState(ribbonDepthOn);
+  if (webgl) {
+    // the in-front copy of an SVG wrap (`frontRects`) is not needed in 3D: the one 3D ribbon takes `wraps` instead,
+    // and without them it stays whole behind what it was wrapping (never a seam)
+    if (frontRects) return null;
+    // the flat ghost stands in until the 3D ribbon is drawn. A wrapped ribbon's ghost never shows: drawn flat in one
+    // piece above what it wraps it would cross faces, so the page draws its own flat pair underneath instead and hides
+    // it when `onLive` says the 3D ribbon is up (see WrappedPhoto in involve/ui.tsx)
+    const ghostStyle = ready3D || wraps?.length ? { ...shownStyle, visibility: "hidden" as const } : shownStyle;
+    return (
+      <>
+        <FlatRibbonSvg
+          svgRef={svgRef}
+          uid={uid}
+          anchors={anchors}
+          geo={geo}
+          width={width}
+          height={height}
+          tone={tone}
+          reverse={reverse}
+          animate={animate && progress == null}
+          progress={progress}
+          duration={duration}
+          delay={delay}
+          glint={false}
+          scrub={scrub}
+          scrubStart={scrubStart}
+          scrubEnd={scrubEnd}
+          className={className}
+          style={ghostStyle}
+          preserveAspectRatio={preserveAspectRatio}
+          viewAmount={viewAmount}
+        />
+        {!hidden && (
+          <Ribbon3DLayer
+            svgRef={svgRef}
+            anchors={anchors}
+            geo={geo}
+            width={width}
+            height={height}
+            tone={tone}
+            reverse={reverse}
+            preserveAspectRatio={preserveAspectRatio}
+            animate={animate}
+            duration={duration}
+            delay={delay}
+            scrub={scrub}
+            scrubStart={scrubStart}
+            scrubEnd={scrubEnd}
+            viewAmount={viewAmount}
+            wraps={wraps}
+            twists={twists}
+            bank={bank}
+            progress={progress}
+            drift={drift}
+            sheen={sheen}
+            onReady={setReady3D}
+          />
+        )}
+      </>
+    );
+  }
+
+  // the SVG ribbons: flat, or the older SVG depth look when RIBBON_DEPTH is on
+  const withDepth = depth === undefined ? globalDepth : depth !== false;
+  if (withDepth) {
+    return (
+      <RibbonDepthSvg
+        svgRef={svgRef}
+        uid={uid}
+        anchors={anchors}
+        geo={geo}
+        depth={typeof depth === "object" ? depth : undefined}
+        width={width}
+        height={height}
+        tone={tone}
+        reverse={reverse}
+        animate={animate}
+        duration={duration}
+        delay={delay}
+        glint={glint}
+        scrub={scrub}
+        scrubStart={scrubStart}
+        scrubEnd={scrubEnd}
+        frontRects={frontRects}
+        className={className}
+        style={shownStyle}
+        preserveAspectRatio={preserveAspectRatio}
+        viewAmount={viewAmount}
+      />
+    );
+  }
+  return (
+    <FlatRibbonSvg
+      svgRef={svgRef}
+      uid={uid}
+      anchors={anchors}
+      geo={geo}
+      width={width}
+      height={height}
+      tone={tone}
+      reverse={reverse}
+      animate={animate && progress == null}
+      progress={progress}
+      duration={duration}
+      delay={delay}
+      glint={glint}
+      scrub={scrub}
+      scrubStart={scrubStart}
+      scrubEnd={scrubEnd}
+      frontRects={frontRects}
+      className={className}
+      style={shownStyle}
+      preserveAspectRatio={preserveAspectRatio}
+      viewAmount={viewAmount}
+    />
+  );
+}
+
+interface FlatRibbonSvgProps {
+  svgRef: RefObject<SVGSVGElement>;
+  /** controlled drawing: a number or a [tail, head] range (see RibbonProgress) */
+  progress?: RibbonProgress;
+  uid: string;
+  anchors: Anchor[];
+  geo: RibbonOptions;
+  width: number;
+  height: number;
+  tone: RibbonTone;
+  reverse: boolean;
+  animate: boolean;
+  duration: number;
+  delay: number;
+  glint: boolean;
+  scrub: boolean;
+  scrubStart: string;
+  scrubEnd: string;
+  frontRects?: { x: number; y: number; w: number; h: number }[];
+  className: string;
+  style?: React.CSSProperties;
+  preserveAspectRatio: string;
+  viewAmount: number;
+}
+
+/** The flat ribbon, exactly as before depth was added (RIBBON_DEPTH = false, or depth={false}). */
+function FlatRibbonSvg({
+  svgRef,
+  uid,
+  anchors,
+  geo,
+  width,
+  height,
+  tone,
+  reverse,
+  animate,
+  progress,
+  duration,
+  delay,
+  glint,
+  scrub,
+  scrubStart,
+  scrubEnd,
+  frontRects,
+  className,
+  style,
+  preserveAspectRatio,
+  viewAmount,
+}: FlatRibbonSvgProps) {
+  const maskPathRef = useRef<SVGPathElement>(null);
+  const glintRef = useRef<SVGLinearGradientElement>(null);
+  const { outline: fullOutline, centre, length, part } = useMemo(
     () => ribbonGeometry(anchors, geo),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [JSON.stringify(anchors), geo.wmin, geo.wmax, geo.tip, geo.loopA, geo.loopB, geo.capStart, geo.capEnd],
+    [JSON.stringify(anchors), geo.wmin, geo.wmax, geo.tip, geo.loopA, geo.loopB, geo.capStart, geo.capEnd, geo.tipCap],
+  );
+  // controlled progress: the drawn part, each moving end tapered (same maths as the 3D ribbon)
+  const range = progress == null ? null : progressRange(progress);
+  const outline = useMemo(
+    () => (range && (range[0] > 0 || range[1] < 1) ? part(range[0], range[1]) : fullOutline),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [fullOutline, part, range?.[0], range?.[1]],
   );
   const [c0, c1] = RIBBON_GRADIENTS[tone];
-  const animate = draw && !reduce;
+  // The colours run left to right across the box, like the 3D ribbon's run along its length. A ribbon that mostly runs
+  // up or down the page (steps in a column on a phone) would stay one colour that way, so its gradient runs from its
+  // first point to its last instead.
+  const a0 = anchors[0];
+  const a1 = anchors[anchors.length - 1];
+  const upright = !!a0 && !!a1 && Math.abs(a1.y - a0.y) > 1.5 * Math.abs(a1.x - a0.x);
+  const gv = upright
+    ? { x1: 0, y1: reverse ? a1.y : a0.y, x2: 0, y2: reverse ? a0.y : a1.y }
+    : { x1: reverse ? width : 0, y1: 0, x2: reverse ? 0 : width, y2: 0 };
   const scrubbing = animate && scrub;
   const maskStroke = (geo.wmax ?? 80) * 2.2;
 
@@ -151,7 +386,7 @@ export default function Ribbon({
       },
     });
     return () => st.kill();
-  }, [scrubbing, centre, scrubStart, scrubEnd, glint, width]);
+  }, [scrubbing, centre, scrubStart, scrubEnd, glint, width, svgRef]);
 
   return (
     <svg
@@ -159,12 +394,17 @@ export default function Ribbon({
       aria-hidden="true"
       focusable="false"
       className={`pointer-events-none ${className}`}
-      style={hidden ? { ...style, opacity: 0 } : style}
+      style={style}
       viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio={preserveAspectRatio}
+      data-ribbon="svg"
+      data-wmax={Math.round((geo.wmax ?? 80) * 10) / 10}
+      data-tip={Math.round(geo.tip ?? 220)}
+      data-length={Math.round(length)}
+      data-scrub={scrub ? "1" : undefined}
     >
       <defs>
-        <linearGradient id={`g${uid}`} gradientUnits="userSpaceOnUse" x1={reverse ? width : 0} y1="0" x2={reverse ? 0 : width} y2="0">
+        <linearGradient id={`g${uid}`} gradientUnits="userSpaceOnUse" {...gv}>
           <stop offset="0" stopColor={c0} />
           <stop offset="1" stopColor={c1} />
         </linearGradient>
@@ -226,7 +466,7 @@ export default function Ribbon({
         )}
       </defs>
       <g mask={`url(#m${uid})`} clipPath={frontRects ? `url(#c${uid})` : undefined}>
-        <path d={outline} fill={`url(#g${uid})`} />
+        <path d={outline} fill={`url(#g${uid})`} data-outline="" />
         {glint && animate && <path d={outline} fill={`url(#s${uid})`} />}
       </g>
     </svg>
@@ -243,4 +483,14 @@ function GlintStops() {
       <stop offset="1" stopColor="#fff" stopOpacity="0" />
     </>
   );
+}
+
+/**
+ * THICKNESS: the widest part of a ribbon on screen, in CSS px, by viewport width (Simone, 24 Nov and 9 Dec 2026:
+ * thick, never thin; "make sure mobile friendly"). Phones 22 to 32, tablets 30 to 60, desktops 50 to 92.
+ */
+export function thickness(vw: number): [number, number] {
+  if (vw < 640) return [22, 32];
+  if (vw < 1100) return [30, 60];
+  return [50, 92];
 }

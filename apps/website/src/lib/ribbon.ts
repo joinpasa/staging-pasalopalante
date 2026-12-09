@@ -11,10 +11,77 @@
  * Coordinates are in the SVG's own viewBox units.
  */
 export type Pt = [number, number];
-export type Anchor = { kind: "pt"; x: number; y: number } | { kind: "loop"; x: number; y: number };
 
-export const pt = (x: number, y: number): Anchor => ({ kind: "pt", x, y });
-export const loop = (x: number, y: number): Anchor => ({ kind: "loop", x, y });
+/**
+ * THE SWITCHES (9 Dec 2026).
+ *
+ * RIBBON_3D: true draws every ribbon as a real 3D ribbon with three.js (components/brand/Ribbon3D.tsx and
+ * lib/ribbon3d/): a flat strip in space, lit softly, that turns over so both faces show, passes in front of and behind
+ * photos, people and the globe, and keeps the same outline and thickness as the flat ribbon. Phones and laptops that
+ * ask for reduced motion, have no WebGL or are low-powered get the flat SVG ribbon instead. false brings the flat SVG
+ * ribbons back everywhere at once.
+ *
+ * RIBBON_DEPTH: the earlier SVG-only depth look (shaded reverse faces drawn in SVG, ./ribbonDepth.ts), used only when
+ * RIBBON_3D is off. Kept off: the flat ribbon is the fallback.
+ *
+ * While developing, `?ribbons=flat`, `?ribbons=svg3d` or `?ribbons=webgl` on any page overrides both for that visit
+ * (dev server only, remembered for the tab), so the looks can be compared side by side.
+ */
+export const RIBBON_3D = true;
+export const RIBBON_DEPTH = false;
+
+function devOverride(): string | null {
+  if (!import.meta.env?.DEV || typeof window === "undefined") return null;
+  try {
+    const q = new URLSearchParams(window.location.search).get("ribbons");
+    if (q === "flat" || q === "svg3d" || q === "webgl" || q === "3d" || q === "orig") window.sessionStorage.setItem("ribbons", q);
+    return q ?? window.sessionStorage.getItem("ribbons");
+  } catch {
+    return null; // storage blocked: use the switches
+  }
+}
+
+/** dev only, `?ribbons=orig`: the ribbons exactly as they were before 9 Dec (flat, no thickness rule, no tip cap) */
+export function ribbonOriginal(): boolean {
+  return devOverride() === "orig";
+}
+
+export function ribbon3DOn(): boolean {
+  const v = devOverride();
+  if (v === "flat" || v === "svg3d" || v === "3d" || v === "orig") return false;
+  if (v === "webgl") return true;
+  return RIBBON_3D;
+}
+
+export function ribbonDepthOn(): boolean {
+  const v = devOverride();
+  if (v === "flat" || v === "webgl" || v === "orig") return false;
+  if (v === "svg3d" || v === "3d") return true;
+  return RIBBON_DEPTH;
+}
+
+export type Anchor =
+  | { kind: "pt"; x: number; y: number; dir?: "h" | "v" }
+  | { kind: "loop"; x: number; y: number; squash?: number; until?: number };
+
+/**
+ * A point the ribbon passes through. It passes level ("h", the default). Use "v" where the ribbon runs up or down the
+ * page (a column of steps on a phone): a level tangent there would put a sharp hook at the point, which the 3D ribbon
+ * shows as a tear.
+ */
+export const pt = (x: number, y: number, dir?: "h" | "v"): Anchor => (dir === "v" ? { kind: "pt", x, y, dir } : { kind: "pt", x, y });
+/**
+ * One loop centred on (x, y). `squash` (0.3 to 1) flattens it into a tilted ring, e.g. round a globe. `until` (0 to 1)
+ * ends the ribbon part way round, for a ribbon that wraps once round something and stops: it must be the last anchor,
+ * and a loop that stops before it crosses itself has no crossing (no twist under it).
+ */
+export const loop = (x: number, y: number, squash?: number, until?: number): Anchor => ({
+  kind: "loop",
+  x,
+  y,
+  ...(squash != null && squash !== 1 ? { squash } : {}),
+  ...(until != null && until < 1 ? { until } : {}),
+});
 
 function cubic(p0: Pt, p1: Pt, p2: Pt, p3: Pt, n: number): Pt[] {
   const out: Pt[] = [];
@@ -30,17 +97,22 @@ function cubic(p0: Pt, p1: Pt, p2: Pt, p3: Pt, n: number): Pt[] {
 }
 
 /** Smooth join with level tangents at both ends, so successive anchors never kink. */
-function join(p1: Pt, p2: Pt, n = 56): Pt[] {
-  const k = (p2[0] - p1[0]) * 0.45;
-  return cubic(p1, [p1[0] + k, p1[1]], [p2[0] - k, p2[1]], p2, n);
+function join(p1: Pt, p2: Pt, d1: "h" | "v" = "h", d2: "h" | "v" = "h", n = 56): Pt[] {
+  const kx = (p2[0] - p1[0]) * 0.45;
+  const ky = (p2[1] - p1[1]) * 0.45;
+  const c1: Pt = d1 === "v" ? [p1[0], p1[1] + ky] : [p1[0] + kx, p1[1]];
+  const c2: Pt = d2 === "v" ? [p2[0], p2[1] - ky] : [p2[0] - kx, p2[1]];
+  return cubic(p1, c1, c2, p2, n);
 }
 
 /** One cycloid loop centred on (cx, cy): a is the forward drift, b the loop radius. */
-function cycloid(cx: number, cy: number, a: number, b: number, n = 96): Pt[] {
+function cycloid(cx: number, cy: number, a: number, b: number, n = 96, squash = 1, until = 1): Pt[] {
   const out: Pt[] = [];
-  for (let i = 0; i <= n; i++) {
+  const k = Math.min(1, Math.max(0.3, squash));
+  const m = Math.max(2, Math.round(n * Math.min(1, Math.max(0.05, until))));
+  for (let i = 0; i <= m; i++) {
     const t = -Math.PI + (2 * Math.PI * i) / n;
-    out.push([cx + a * t - b * Math.sin(t), cy - b * Math.cos(t)]);
+    out.push([cx + a * t - b * Math.sin(t), cy - b * k * Math.cos(t)]);
   }
   return out;
 }
@@ -58,6 +130,8 @@ export interface RibbonOptions {
    * and carries on in the next section) */
   capStart?: boolean;
   capEnd?: boolean;
+  /** each tip at most this share of the length (default 0.3), so a short ribbon never becomes a lens or a wedge */
+  tipCap?: number;
 }
 
 export interface RibbonGeometry {
@@ -67,19 +141,48 @@ export interface RibbonGeometry {
   centre: string;
   /** centre line length, in viewBox units */
   length: number;
+  /** the outline of the part between `from` and `to` (0..1 of the drawing), each moving end a tapered tip */
+  part: (from: number, to: number) => string;
 }
 
-export function centreline(anchors: Anchor[], loopA = 34, loopB = 110): Pt[] {
+/**
+ * How far a ribbon is drawn: a number (0..1, the head) or a range [tail, head] (0..1 each), so a ribbon can pull its
+ * tail through as well as grow its head. 0.5 is the same as [0, 0.5]; [0.4, 1] has the first 40% gone.
+ */
+export type RibbonProgress = number | readonly [number, number];
+export function progressRange(p: RibbonProgress): [number, number] {
+  const clamp = (v: number) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
+  if (typeof p === "number") return [0, clamp(p)];
+  const a = clamp(p[0]);
+  return [a, Math.max(a, clamp(p[1]))];
+}
+
+/** Where a loop sits on the centre line: sample `start` is the cycloid's t = -pi and `start + n` its t = +pi. */
+export interface LoopMark {
+  start: number;
+  n: number;
+  a: number;
+  b: number;
+}
+
+export function centreline(anchors: Anchor[], loopA = 34, loopB = 110, marks?: LoopMark[]): Pt[] {
   if (anchors.length === 0) return [];
   const first = anchors[0];
   let pts: Pt[] = [[first.x, first.y]];
+  let dir: "h" | "v" = first.kind === "pt" ? first.dir ?? "h" : "h";
   for (const a of anchors.slice(1)) {
     const last = pts[pts.length - 1];
     if (a.kind === "pt") {
-      pts = pts.concat(join(last, [a.x, a.y]).slice(1));
+      pts = pts.concat(join(last, [a.x, a.y], dir, a.dir ?? "h").slice(1));
+      dir = a.dir ?? "h";
     } else {
-      const lp = cycloid(a.x, a.y, loopA, loopB);
-      pts = pts.concat(join(last, lp[0]).slice(1), lp.slice(1));
+      const until = a.until ?? 1;
+      const lp = cycloid(a.x, a.y, loopA, loopB, 96, a.squash ?? 1, until);
+      const lead = join(last, lp[0], dir, "h").slice(1);
+      dir = "h";
+      if (until >= 1) marks?.push({ start: pts.length + lead.length - 1, n: lp.length - 1, a: loopA, b: loopB });
+      pts = pts.concat(lead, lp.slice(1));
+      if (until < 1) break;
     }
   }
   return pts;
@@ -98,7 +201,7 @@ export function openLoop(wmax: number, loopA = 34, loopB = 110): { loopA: number
 }
 
 export function ribbonGeometry(anchors: Anchor[], opts: RibbonOptions = {}): RibbonGeometry {
-  const { wmin = 66, wmax = 80, tip = 220, capStart = false, capEnd = false } = opts;
+  const { wmin = 66, wmax = 80, capStart = false, capEnd = false, tipCap = 0.3 } = opts;
   const { loopA, loopB } = openLoop(wmax, opts.loopA, opts.loopB);
   const pts = centreline(anchors, loopA, loopB);
   const acc = [0];
@@ -106,8 +209,11 @@ export function ribbonGeometry(anchors: Anchor[], opts: RibbonOptions = {}): Rib
     acc.push(acc[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
   }
   const total = acc[acc.length - 1] || 1;
+  const tip = Math.min(opts.tip ?? 220, total * tipCap);
   const left: Pt[] = [];
   const right: Pt[] = [];
+  const norms: Pt[] = [];
+  const hws: number[] = [];
   for (let i = 0; i < pts.length; i++) {
     const p = pts[Math.max(0, i - 1)];
     const q = pts[Math.min(pts.length - 1, i + 1)];
@@ -127,12 +233,51 @@ export function ribbonGeometry(anchors: Anchor[], opts: RibbonOptions = {}): Rib
     const hw = (w / 2) * taper;
     left.push([pts[i][0] + nx * hw, pts[i][1] + ny * hw]);
     right.push([pts[i][0] - nx * hw, pts[i][1] - ny * hw]);
+    norms.push([nx, ny]);
+    hws.push(hw);
   }
   const f = (n: number) => n.toFixed(1);
   const outline =
     "M " + left.concat(right.reverse()).map(([x, y]) => `${f(x)} ${f(y)}`).join(" L ") + " Z";
   const centre = "M " + pts.map(([x, y]) => `${f(x)} ${f(y)}`).join(" L ");
-  return { outline, centre, length: total };
+  // Part of the ribbon, for `progress`: the head runs from the start to past the end (so at 1 the ribbon keeps its own
+  // tip), the tail follows the same way, and each moving end tapers over `head` like a tip. Same maths as the 3D shader.
+  const head = Math.max(tip, 40);
+  const part = (from: number, to: number) => {
+    const H = to >= 1 ? Infinity : to * (total + head);
+    const T = from <= 0 ? -Infinity : from * (total + head) - head;
+    if (H <= 0 || T >= total || H <= T) return "";
+    const ease = (v: number) => Math.sin((Math.min(1, Math.max(0, v)) * Math.PI) / 2) ** 0.75;
+    const L: Pt[] = [];
+    const R: Pt[] = [];
+    const at = (i: number, s: number) => {
+      // a point at arc length s on segment i-1..i
+      const k = (s - acc[i - 1]) / Math.max(1e-6, acc[i] - acc[i - 1]);
+      return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k] as Pt;
+    };
+    for (let i = 0; i < pts.length; i++) {
+      const s = acc[i];
+      if (i > 0 && acc[i - 1] < T && s >= T) {
+        const p = at(i, T);
+        L.push(p);
+        R.push(p);
+      }
+      if (s >= T && s <= H) {
+        const w = hws[i] * Math.min(ease((H - s) / head), ease((s - T) / head));
+        L.push([pts[i][0] + norms[i][0] * w, pts[i][1] + norms[i][1] * w]);
+        R.push([pts[i][0] - norms[i][0] * w, pts[i][1] - norms[i][1] * w]);
+      }
+      if (i > 0 && acc[i - 1] <= H && s > H) {
+        const p = at(i, H);
+        L.push(p);
+        R.push(p);
+        break;
+      }
+    }
+    if (L.length < 2) return "";
+    return "M " + L.concat(R.reverse()).map(([x, y]) => `${f(x)} ${f(y)}`).join(" L ") + " Z";
+  };
+  return { outline, centre, length: total, part };
 }
 
 /** The two brand ribbon gradients (full strength, never tinted). */

@@ -18,7 +18,9 @@ import { Magnetic } from "./motion";
  * from the left, rises into its one loop beside the pledge button, half hidden behind the friends, and runs off to
  * the right behind them.
  */
-const CLOSE = [pt(-0.06, 0.97), pt(0.26, 0.985), loop(0.5, 0.6), pt(1.06, 0.7)];
+// starts with its own tapered tip low in the open space right of the donate link (it used to run along the very
+// bottom and was cut flat by the section's edge), loops once beside the pledge button and runs off the right edge
+const CLOSE = [pt(0.24, 0.92), loop(0.5, 0.6), pt(1.06, 0.7)];
 
 /**
  * The finale (#pledge-now): a full sky field, the call to action set giant in navy with four friends standing in
