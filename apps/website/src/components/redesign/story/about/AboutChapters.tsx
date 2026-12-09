@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { Play } from "lucide-react";
 import { EASE } from "@/lib/motion";
 import { useStoryCopy } from "../copy";
 import { FIELD, LoopVideo, Pop, Wipe, useNavTucked } from "../ui";
@@ -378,7 +379,22 @@ export default function AboutChapters() {
           cap={c.cap}
           flip={i % 2 === 1}
           pictures={pictures[i]}
-          extra={i === 2 && "quote" in c ? <StackedQuote lines={c.quote as string[]} note={c.quoteNote as string} /> : undefined}
+          extra={
+            i === 2 && "quote" in c ? (
+              <StackedQuote lines={c.quote as string[]} note={c.quoteNote as string} />
+            ) : i === 1 ? (
+              // the anthem itself, on YouTube (the old homepage's link); a plain link, never an autoplaying embed
+              <a
+                href="https://www.youtube.com/watch?v=7QYC6u6xH0o"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-draw mt-5 inline-flex min-h-[44px] items-center gap-2 text-base"
+              >
+                <Play size={18} aria-hidden="true" />
+                {a.anthemLink}
+              </a>
+            ) : undefined
+          }
           setRef={(el) => (refs.current[i] = el)}
         />
       ))}

@@ -30,7 +30,7 @@ const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileGroup, setMobileGroup] = useState<string | null>("involved");
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const nav = useHomeCopy().nav;
   const { user } = useAuth();
   const reduce = useReducedMotion();
@@ -77,13 +77,16 @@ const Navbar = () => {
       key: "resources",
       label: t.navbar.groupResources,
       items: [
+        // 9 Dec 2026: /about (the story page) first; the old "Our story" item jumped to a spot inside "Proof", so it
+        // went; Contact and the 21 December page are now in the menu too
+        { label: t.navbar.about, href: "/about" },
         { label: t.navbar.howItWorks, anchor: "how-it-works" },
         { label: t.navbar.proof, anchor: "proof" },
-        { label: t.navbar.ourStory, anchor: "story" },
         { label: t.navbar.ideas, href: "/ideas" },
         { label: t.mapPage.title, href: "/map" },
-        { label: t.navbar.about, href: "/about" },
         { label: t.navbar.live, href: "/live" },
+        { label: lang === "es" ? "Día Mundial de la Meditación, 21 dic" : "World Meditation Day, 21 Dec", href: "/meditation-day" },
+        { label: t.footer.contact, href: "/contact" },
       ],
     },
   ];

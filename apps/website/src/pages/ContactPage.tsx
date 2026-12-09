@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink, Globe, Instagram, Mail, Phone } from "lucide-react";
+import { ArrowRight, ExternalLink, Globe, Instagram, Mail, MapPin, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import Navbar from "@/components/Navbar";
@@ -30,6 +30,14 @@ const pct = (r: { x: number; y: number; w: number; h: number }) => ({
 
 const EMAIL = "info@passkindnessforward.com";
 const PHONE = "(787) 705-0778";
+// where each topic goes: a form on the site, or an email with the subject line the team already uses (old contact copy)
+const TOPIC_TARGETS: Array<{ to: string } | { subject: string }> = [
+  { to: "/partners/apply" },
+  { to: "/ambassadors/request" },
+  { subject: "School Participation" },
+  { subject: "Press inquiry" },
+  { subject: "Privacy Request" },
+];
 
 export default function ContactPage() {
   const { t } = useLanguage();
@@ -89,7 +97,7 @@ export default function ContactPage() {
                     <Mail size={18} aria-hidden="true" />
                     {c.emailCta}
                   </a>
-                  <a href="tel:+17877050778" className="link-draw inline-flex items-center gap-2 text-base">
+                  <a href="tel:+17877050778" className="link-draw inline-flex min-h-[44px] items-center gap-2 text-base">
                     <Phone size={17} aria-hidden="true" />
                     {PHONE}
                   </a>
@@ -187,7 +195,7 @@ export default function ContactPage() {
                           tile.value
                         )}
                       </span>
-                      <span className="mt-3 inline-flex items-center gap-2 text-[0.95rem] font-semibold">
+                      <span className="mt-3 inline-flex items-center gap-2 text-base font-semibold">
                         {tile.note}
                         {!tile.external && <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />}
                       </span>
@@ -198,13 +206,76 @@ export default function ContactPage() {
             </ul>
           </section>
 
+          {/* what it's about: each topic goes to the right form or opens an email with the right subject; the address */}
+          <section className="bg-white pb-16 md:pb-20" aria-labelledby="contact-topics">
+            <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-12 px-5 md:px-10 lg:grid-cols-12 lg:gap-10 lg:px-14">
+              <div className="lg:col-span-7">
+                <h2 id="contact-topics" className="display-md text-pkf-navy">
+                  <span className="hl-light">{c.topicsTitle1}</span> <span className="hl-heavy">{c.topicsTitle2}</span>
+                </h2>
+                <p className="mt-3 max-w-[44ch] text-base font-medium leading-relaxed text-pkf-navy md:text-[1.06rem]">{c.topicsBody}</p>
+                <ul className="mt-6 border-t-2 border-pkf-navy/10">
+                  {c.topics.map((topic, i) => {
+                    const target = TOPIC_TARGETS[i];
+                    const inner = (
+                      <>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-lg font-extrabold leading-tight">{topic.t}</span>
+                          <span className="mt-1 block text-base font-medium leading-snug">{topic.d}</span>
+                        </span>
+                        {"to" in target ? (
+                          <ArrowRight size={20} className="shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                        ) : (
+                          <Mail size={20} className="shrink-0" aria-hidden="true" />
+                        )}
+                      </>
+                    );
+                    const cls = "group flex min-h-[64px] items-center gap-5 border-b-2 border-pkf-navy/10 py-4 text-pkf-navy transition-colors hover:border-pkf-magenta hover:text-pkf-magenta";
+                    return (
+                      <li key={topic.t}>
+                        {"to" in target ? (
+                          <Link to={target.to} className={cls}>
+                            {inner}
+                          </Link>
+                        ) : (
+                          <a href={`mailto:${EMAIL}?subject=${encodeURIComponent(target.subject)}`} className={cls}>
+                            {inner}
+                          </a>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+              <div className="lg:col-span-5 lg:pt-2">
+                <div className="relative">
+                  <span aria-hidden="true" className="absolute -bottom-3 -right-3 left-6 top-6" style={{ background: FIELD.gold, borderRadius: 6 }} />
+                  <div className="relative bg-white p-6 text-pkf-navy md:p-8" style={{ borderRadius: 6, boxShadow: "0 0 0 2px #e3eef5" }}>
+                    <p className="inline-flex items-center gap-2 text-lg font-extrabold">
+                      <MapPin size={20} aria-hidden="true" />
+                      {c.addressTitle}
+                    </p>
+                    <address className="mt-4 text-lg font-bold not-italic leading-relaxed">
+                      Te Amo PR
+                      <br />
+                      550 Av. de la Constitución #905
+                      <br />
+                      San Juan, PR
+                    </address>
+                    <p className="mt-4 text-base font-medium leading-relaxed">{c.addressNote}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
           {/* press and the official accounts */}
           <section className="bg-white pb-24 md:pb-32">
             <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-10 border-t-2 border-pkf-sky-wash px-5 pt-12 md:grid-cols-2 md:px-10 md:pt-14 lg:px-14">
               <div>
                 <h2 className="text-2xl font-extrabold text-pkf-navy md:text-[1.75rem]">{c.pressTitle}</h2>
                 <p className="mt-2 max-w-[44ch] text-[1.02rem] font-medium leading-relaxed text-pkf-navy">{c.pressBody}</p>
-                <Link to="/media" className="link-draw mt-4 inline-flex items-center gap-2 text-base">
+                <Link to="/media" className="link-draw mt-4 inline-flex min-h-[44px] items-center gap-2 text-base">
                   {c.pressCta}
                   <ArrowRight size={17} aria-hidden="true" />
                 </Link>
@@ -218,7 +289,7 @@ export default function ContactPage() {
                         href={h.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group inline-flex items-center gap-3 text-[1.05rem] font-extrabold text-pkf-navy"
+                        className="group inline-flex min-h-[44px] items-center gap-3 text-[1.05rem] font-extrabold text-pkf-navy"
                       >
                         <span className="flex h-9 w-9 items-center justify-center text-white" style={{ background: FIELD.magenta, borderRadius: 4 }} aria-hidden="true">
                           <Instagram size={18} />

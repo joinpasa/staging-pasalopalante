@@ -71,6 +71,14 @@ export default function JoinPage() {
           a: "No. Pásalo Pa'lante es específico de Puerto Rico; Kindness Forward es la extensión global del mismo movimiento, abierta a cualquier persona, escuela, empresa u organización en cualquier parte del mundo.",
         },
         {
+          q: "¿Por qué hay varios nombres?",
+          a: "Es un solo movimiento. Kindness Forward es la marca global, Pass Kindness Forward es lo que le pedimos a todos, Global Kindness Season es nuestra temporada anual de acción, Pásalo Pa'lante es nuestro nombre en Puerto Rico y Te Amo PR es la organización sin fines de lucro detrás de todo.",
+        },
+        {
+          q: "¿Dónde puedo seguirlos?",
+          a: "En Instagram, en @joinpasa, @te.amo_pr y @passkindnessforward. Síguenos, comparte lo que publicamos y usa #PassKindnessForward cuando compartas tus actos de bondad.",
+        },
+        {
           q: "¿Es esto una organización sin fines de lucro real?",
           a: `Sí. La organización legal detrás del movimiento es Te Amo PR, una 501(c)(3) reconocida por el IRS en Estados Unidos (EIN ${EIN}), con sede en ${ADDRESS}.`,
         },
@@ -95,6 +103,14 @@ export default function JoinPage() {
         {
           q: "Do I need to be in Puerto Rico to take part?",
           a: "No. Pásalo Pa'lante is Puerto Rico–specific; Kindness Forward is the global extension of the same movement, open to anyone, anywhere — individuals, schools, companies, or organizations.",
+        },
+        {
+          q: "Why are there several names?",
+          a: "It is one movement. Kindness Forward is the global brand, Pass Kindness Forward is what we ask of everyone, Global Kindness Season is our yearly season of action, Pásalo Pa'lante is our name in Puerto Rico, and Te Amo PR is the nonprofit behind it all.",
+        },
+        {
+          q: "Where can I follow you?",
+          a: "On Instagram, at @joinpasa, @te.amo_pr and @passkindnessforward. Follow us, share what we post, and use #PassKindnessForward when you share your own acts of kindness.",
         },
         {
           q: "Is this a real nonprofit?",
@@ -139,12 +155,12 @@ export default function JoinPage() {
 
   const steps = isEs
     ? [
-        { n: "1", t: "Comprométete", d: "Haz tu compromiso en /commit — menos de un minuto, sin costo.", img: "/act/smile-card-700.webp", pos: "30% 40%", colour: "#d81b60" },
+        { n: "1", t: "Comprométete", d: "Haz tu compromiso de bondad en línea. Toma menos de un minuto y no cuesta nada.", img: "/act/smile-card-700.webp", pos: "30% 40%", colour: "#d81b60" },
         { n: "2", t: "Haz un acto de bondad", d: "Grande o pequeño: ayuda, escucha, da, anima, perdona.", img: "/act/elders-800.webp", pos: "55% 40%", colour: "#00a3e0" },
         { n: "3", t: "Compártelo", d: "Regístralo para que cuente hacia la meta de mil millones.", img: "/act/friends4-800.webp", pos: "50% 40%", colour: "#f37023" },
       ]
     : [
-        { n: "1", t: "Pledge", d: "Make your pledge at /commit — under a minute, free.", img: "/act/smile-card-700.webp", pos: "30% 40%", colour: "#d81b60" },
+        { n: "1", t: "Pledge", d: "Make your kindness pledge online. It takes under a minute and costs nothing.", img: "/act/smile-card-700.webp", pos: "30% 40%", colour: "#d81b60" },
         { n: "2", t: "Do an act of kindness", d: "Big or small: help, listen, give, encourage, forgive.", img: "/act/elders-800.webp", pos: "55% 40%", colour: "#00a3e0" },
         { n: "3", t: "Share it", d: "Log it so it counts toward the 1 billion goal.", img: "/act/friends4-800.webp", pos: "50% 40%", colour: "#f37023" },
       ];

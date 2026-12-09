@@ -6,13 +6,16 @@ import { SmoothScroll } from "@/lib/motion";
 import { useScrollTriggerRefresh } from "@/components/home/motion";
 import { useStoryCopy } from "@/components/redesign/story/copy";
 import AboutHero from "@/components/redesign/story/about/AboutHero";
+import AboutMission from "@/components/redesign/story/about/AboutMission";
 import AboutChapters from "@/components/redesign/story/about/AboutChapters";
 import PeopleCarousel from "@/components/redesign/story/about/PeopleCarousel";
+import AboutSeason from "@/components/redesign/story/about/AboutSeason";
 import AboutFinale from "@/components/redesign/story/about/AboutFinale";
 import AboutFacts from "@/components/redesign/story/about/AboutFacts";
 
-// /about: the story page (Dec 2026 redesign). Puerto Rico origin, four chapters, the people, the live pledge count and
-// the organisation behind it. No page-specific `schema` prop here: the site-wide Organization @graph in index.html
+// /about: the story page (Dec 2026 redesign). Why we exist and our names, the Puerto Rico origin in four chapters, the
+// people, this season and who is with us, the live pledge count and the organisation behind it.
+// No page-specific `schema` prop here: the site-wide Organization @graph in index.html
 // already declares Pásalo Pa'lante (areaServed Puerto Rico, Te Amo PR as parentOrganization) with a stable @id.
 export default function AboutPage() {
   const s = useStoryCopy();
@@ -25,8 +28,10 @@ export default function AboutPage() {
         <Navbar />
         <main>
           <AboutHero />
+          <AboutMission />
           <AboutChapters />
           <PeopleCarousel />
+          <AboutSeason />
           <AboutFinale />
           <AboutFacts />
         </main>

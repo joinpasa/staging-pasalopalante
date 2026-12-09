@@ -14,6 +14,13 @@ const PinterestIcon = ({ size = 18 }: { size?: number }) => (
   </svg>
 );
 
+/** Our three Instagram accounts, in the team's order (Chin, 2 Dec 2026: follow and share these first). */
+const HANDLES = [
+  { handle: "@joinpasa", href: "https://www.instagram.com/joinpasa/" },
+  { handle: "@te.amo_pr", href: "https://www.instagram.com/te.amo_pr/" },
+  { handle: "@passkindnessforward", href: "https://www.instagram.com/passkindnessforward/" },
+] as const;
+
 const SOCIALS = [
   { icon: Instagram, href: "https://www.instagram.com/passkindnessforward/", label: "Instagram" },
   { icon: Facebook, href: "https://www.facebook.com/passkindnessforward", label: "Facebook" },
@@ -26,14 +33,18 @@ const SOCIALS = [
 
 /**
  * Site footer, light (Dec 2026 redesign): pale sky background, the four-colour brand strip, the official logos,
- * navy type. Same links as before (join, explore, contact, socials and the legal row).
+ * navy type. Join, explore, contact, socials and the legal row. 9 Dec 2026: every label in English and Spanish, links to
+ * /about, the press room, the 21 December page and the contact page, our three Instagram accounts, a tappable phone
+ * number, and 44 px tap targets with 16 px text. /partners/apply and /ambassadors/request stay out of the footer on
+ * purpose (see App.tsx).
  */
 const Footer = () => {
   const { t, lang } = useLanguage();
   const { openShareModal } = useUI();
+  const es = lang === "es";
 
-  const linkClass = "text-[0.94rem] font-medium text-pkf-navy transition-colors hover:text-pkf-magenta";
-  const headClass = "mb-4 text-sm font-extrabold text-pkf-navy";
+  const linkClass = "inline-flex min-h-[44px] min-w-[44px] items-center text-base font-medium leading-snug text-pkf-navy transition-colors hover:text-pkf-magenta";
+  const headClass = "mb-2 text-base font-extrabold text-pkf-navy";
 
   return (
     <footer className="bg-pkf-sky-wash">
@@ -67,7 +78,7 @@ const Footer = () => {
               <span className="h-8 w-px bg-pkf-navy/20" aria-hidden="true" />
               <img src="/logo-PPL.png" alt="Pásalo Pa'lante" width={940} height={474} className="h-8 w-auto" loading="lazy" />
             </a>
-            <p className="mt-5 max-w-md text-[0.95rem] leading-relaxed text-pkf-navy">
+            <p className="mt-5 max-w-md text-base leading-relaxed text-pkf-navy">
               {t.footer.brand}{" "}
               <span className="whitespace-nowrap">
                 {t.footer.poweredBy}{" "}
@@ -82,18 +93,21 @@ const Footer = () => {
                 .
               </span>
             </p>
-            <p className="mt-3 max-w-md text-[0.95rem] leading-relaxed text-pkf-navy">{t.footer.passKindnessForward}</p>
-            <p className="mt-4 max-w-md text-xs leading-relaxed text-[#4a5a78]">
-              Pásalo Pa'lante is a sister initiative of Te Amo PR, a U.S. 501(c)(3) nonprofit. EIN 66-0975633 · 550 Av. de la Constitución #905, San Juan, PR.{" "}
-              {lang === "es" ? "Pass Kindness Forward es una iniciativa de Te Amo PR." : "Pass Kindness Forward is an initiative of Te Amo PR."}
+            <p className="mt-3 max-w-md text-base leading-relaxed text-pkf-navy">{t.footer.passKindnessForward}</p>
+            <p className="mt-4 max-w-md text-base leading-relaxed text-[#4a5a78]">
+              {es
+                ? "Pásalo Pa'lante es una iniciativa hermana de Te Amo PR, una organización sin fines de lucro 501(c)(3) de EE. UU. "
+                : "Pásalo Pa'lante is a sister initiative of Te Amo PR, a U.S. 501(c)(3) nonprofit. "}
+              <span className="whitespace-nowrap">EIN 66-0975633</span> · 550 Av. de la Constitución #905, San Juan, PR.{" "}
+              {es ? "Pass Kindness Forward es una iniciativa de Te Amo PR." : "Pass Kindness Forward is an initiative of Te Amo PR."}
             </p>
           </div>
 
           <div className="md:col-span-3 lg:col-span-2">
             <h4 className={headClass}>{t.footer.joinHeader}</h4>
-            <ul className="space-y-2.5">
+            <ul>
               <li><a href="/get-involved" className={linkClass}>{t.footer.getInvolved}</a></li>
-              <li><a href="/commit" className={linkClass}>Pledge</a></li>
+              <li><a href="/commit" className={linkClass}>{t.navbar.makePledge}</a></li>
               <li>
                 <button type="button" onClick={() => openShareModal()} className={`${linkClass} text-start`}>
                   {t.footer.shareAct}
@@ -105,11 +119,12 @@ const Footer = () => {
 
           <div className="md:col-span-3 lg:col-span-2">
             <h4 className={headClass}>{t.footer.learnHeader}</h4>
-            <ul className="space-y-2.5">
-              <li><a href="/#story" className={linkClass}>{t.footer.ourStory}</a></li>
+            <ul>
+              <li><a href="/about" className={linkClass}>{t.navbar.about}</a></li>
               <li><a href="/programs" className={linkClass}>{t.footer.howItWorks}</a></li>
-              <li><a href="/about" className={linkClass}>About</a></li>
               <li><a href="/partners" className={linkClass}>{t.navbar.partners}</a></li>
+              <li><a href="/media" className={linkClass}>{es ? "Sala de prensa" : "Press room"}</a></li>
+              <li><a href="/meditation-day" className={linkClass}>{es ? "Día Mundial de la Meditación" : "World Meditation Day"}</a></li>
               <li><a href="/ideas" className={linkClass}>{t.footer.ideas}</a></li>
               <li><a href="/wall" className={linkClass}>{t.footer.wallOfKindness}</a></li>
             </ul>
@@ -117,9 +132,21 @@ const Footer = () => {
 
           <div className="col-span-2 md:col-span-12 lg:col-span-3">
             <h4 className={headClass}>{t.footer.connectHeader}</h4>
-            <ul className="space-y-2.5">
-              <li><a href="mailto:info@passkindnessforward.com" className={linkClass}>info@passkindnessforward.com</a></li>
-              <li className="text-[0.94rem] font-medium text-pkf-navy">(787) 705-0778</li>
+            <ul>
+              <li><a href="mailto:info@passkindnessforward.com" className={`${linkClass} [overflow-wrap:anywhere]`}>info@passkindnessforward.com</a></li>
+              <li><a href="tel:+17877050778" className={linkClass}>(787) 705-0778</a></li>
+              <li><a href="/contact" className={linkClass}>{es ? "Todas las formas de contactarnos" : "All the ways to reach us"}</a></li>
+            </ul>
+            <p className="mt-4 text-base font-extrabold text-pkf-navy">{es ? "Síguenos y comparte" : "Follow and share"}</p>
+            <ul>
+              {HANDLES.map((h) => (
+                <li key={h.handle}>
+                  <a href={h.href} target="_blank" rel="noopener noreferrer" className={`${linkClass} gap-2 font-bold`}>
+                    <Instagram size={17} aria-hidden="true" />
+                    {h.handle}
+                  </a>
+                </li>
+              ))}
             </ul>
             <div className="mt-5 flex flex-wrap items-center gap-2">
               {SOCIALS.map(({ icon: Icon, href, label }) => (
@@ -129,28 +156,28 @@ const Footer = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Kindness Forward on ${label} (opens in a new tab)`}
-                  className="grid h-10 w-10 place-items-center rounded-[4px] bg-white text-pkf-navy shadow-[0_0_0_1px_#dcecf5] transition-[transform,color] duration-300 hover:-translate-y-0.5 hover:text-pkf-magenta"
+                  className="grid h-11 w-11 place-items-center rounded-[4px] bg-white text-pkf-navy shadow-[0_0_0_1px_#dcecf5] transition-[transform,color] duration-300 hover:-translate-y-0.5 hover:text-pkf-magenta"
                 >
                   <Icon size={18} />
                 </a>
               ))}
             </div>
-            <p className="mt-4 text-sm font-extrabold text-pkf-navy">#PassKindnessForward</p>
+            <p className="mt-4 text-base font-extrabold text-pkf-navy">#PassKindnessForward</p>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-pkf-navy/10 pt-7 md:flex-row">
-          <p className="text-xs font-medium text-[#4a5a78]">{t.footer.copyright}</p>
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs font-medium text-[#4a5a78]">
-            <a href="/terms" className="hover:text-pkf-navy">{t.footer.termsOfService}</a>
+          <p className="text-base font-medium text-[#4a5a78]">{t.footer.copyright}</p>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 text-base font-medium text-[#4a5a78]">
+            <a href="/terms" className="inline-flex min-h-[44px] items-center hover:text-pkf-navy">{t.footer.termsOfService}</a>
             <span aria-hidden="true">·</span>
-            <a href="/privacy" className="hover:text-pkf-navy">{t.footer.privacyPolicy}</a>
+            <a href="/privacy" className="inline-flex min-h-[44px] items-center hover:text-pkf-navy">{t.footer.privacyPolicy}</a>
             <span aria-hidden="true">·</span>
-            <a href="/community-guidelines" className="hover:text-pkf-navy">{t.footer.communityGuidelines}</a>
+            <a href="/community-guidelines" className="inline-flex min-h-[44px] items-center hover:text-pkf-navy">{t.footer.communityGuidelines}</a>
             <span aria-hidden="true">·</span>
-            <a href="/contact" className="hover:text-pkf-navy">{t.footer.contact}</a>
+            <a href="/contact" className="inline-flex min-h-[44px] items-center hover:text-pkf-navy">{t.footer.contact}</a>
             <span aria-hidden="true">·</span>
-            <a href="https://weandgoliath.com/" target="_blank" rel="noopener noreferrer" className="hover:text-pkf-navy">{t.footer.madeBy}</a>
+            <a href="https://weandgoliath.com/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center hover:text-pkf-navy">{t.footer.madeBy}</a>
           </div>
         </div>
       </div>

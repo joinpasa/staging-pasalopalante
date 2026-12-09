@@ -17,7 +17,7 @@ import { FIELD, HANDLES, RollingNumber, StripLabel } from "../ui";
 
 const RECORD = 1135096;
 /** the day the static facts below were last checked against press-proof.md and the live site */
-const FACTS_CHECKED = new Date("2026-12-03T12:00:00Z");
+const FACTS_CHECKED = new Date("2026-12-09T12:00:00Z");
 
 const fmtDate = (d: Date, lang: string) =>
   new Intl.DateTimeFormat(lang === "es" ? "es-PR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(d);
@@ -201,8 +201,8 @@ export function MediaNumbers({ placements, impressions, earned }: { placements: 
             <motion.div
               key={r.label}
               className="flex flex-col gap-2 border-b-2 border-pkf-navy/15 py-5 first:border-t-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
-              initial={reduce ? false : { opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={reduce ? false : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "0px 0px -10% 0px" }}
               transition={{ duration: 0.7, ease: EASE, delay: 0.1 * i }}
             >
@@ -297,7 +297,7 @@ export function PressKit() {
             <dl className="px-6 pb-3 md:px-9">
               {m.facts.map((f) => (
                 <div key={f.k} className="grid grid-cols-1 gap-1 border-b border-pkf-hair py-4 sm:grid-cols-[9.5rem_1fr] sm:gap-6">
-                  <dt className="text-sm font-extrabold text-pkf-magenta">{f.k}</dt>
+                  <dt className="text-base font-extrabold leading-snug text-pkf-magenta">{f.k}</dt>
                   <dd className="text-[1rem] font-semibold leading-relaxed text-pkf-navy">{f.v}</dd>
                 </div>
               ))}
@@ -398,7 +398,7 @@ export function MediaClose() {
   return (
     <section className="relative overflow-hidden pt-20 md:pt-28" style={{ background: FIELD.coral }}>
       <Ribbon
-        anchors={[pt(-80, 330), pt(560, 150), pt(1100, 300), pt(1520, 120)]}
+        anchors={[pt(-80, 270), pt(560, 160), pt(1100, 255), pt(1520, 150)]}
         width={1440}
         height={420}
         tone="sun"

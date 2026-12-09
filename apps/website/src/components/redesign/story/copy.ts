@@ -73,8 +73,8 @@ export const storyCopy = {
         h1: c("Five days,", "Cinco días,"),
         h2: c("more than 1.1 million pledges", "más de 1.1 millones de promesas"),
         body: c(
-          "Mayors, teachers, meteorologists, chefs, reporters, students and neighbours made more than 1.1 million pledges of kindness in five days, recognised by Official World Record. Kindness cards passed from hand to hand, and every one of them asked the same thing: pass it on.",
-          "Alcaldes, maestros, meteorólogas, chefs, periodistas, estudiantes y vecinos hicieron más de 1.1 millones de promesas de bondad en cinco días, reconocidas por Official World Record. Las tarjetas de bondad pasaron de mano en mano, y todas pedían lo mismo: pásalo pa'lante.",
+          "In all 78 municipalities, mayors, teachers, meteorologists, chefs, reporters, students and neighbours made more than 1.1 million pledges of kindness in five days, recognised by Official World Record. Kindness cards passed from hand to hand, and every one of them asked the same thing: pass it on.",
+          "En los 78 municipios, alcaldes, maestros, meteorólogas, chefs, periodistas, estudiantes y vecinos hicieron más de 1.1 millones de promesas de bondad en cinco días, reconocidas por Official World Record. Las tarjetas de bondad pasaron de mano en mano, y todas pedían lo mismo: pásalo pa'lante.",
         ),
         quote: [c("Únete.", "Únete."), c("Haz algo bueno.", "Haz algo bueno."), c("Pásalo pa'lante.", "Pásalo pa'lante.")],
         quoteNote: c("Join. Do something good. Pass it forward. The 2025 call to action.", "El llamado de la campaña de 2025."),
@@ -86,8 +86,8 @@ export const storyCopy = {
         h1: c("Now the whole", "Ahora el mundo"),
         h2: c("world is invited", "entero está invitado"),
         body: c(
-          "In 2026 the movement became Kindness Forward, with Global Kindness Season running from 1 November to 31 January. On 11.11 people paused together at 11:11 in every time zone, and Global Kindness Ambassadors joined a 24-hour live broadcast from their own cities.",
-          "En 2026 el movimiento se convirtió en Kindness Forward, con Global Kindness Season del 1 de noviembre al 31 de enero. El 11.11 la gente hizo una pausa a las 11:11 en cada zona horaria, y Global Kindness Ambassadors se unieron desde sus ciudades a una transmisión en vivo de 24 horas.",
+          "In 2026 the movement became Kindness Forward, with Global Kindness Season running from 1 November to 31 January and the goal of sparking 1 billion acts of kindness. On 11.11 people paused together at 11:11 in every time zone, and Global Kindness Ambassadors joined a 24-hour live broadcast from their own cities.",
+          "En 2026 el movimiento se convirtió en Kindness Forward, con Global Kindness Season del 1 de noviembre al 31 de enero y la meta de inspirar mil millones de actos de bondad. El 11.11 la gente hizo una pausa a las 11:11 en cada zona horaria, y Global Kindness Ambassadors se unieron desde sus ciudades a una transmisión en vivo de 24 horas.",
         ),
         cap: c("Global Kindness Ambassadors on the 11.11 broadcast", "Global Kindness Ambassadors en la transmisión del 11.11"),
       },
@@ -132,6 +132,83 @@ export const storyCopy = {
     moreLinks: c("More ways in", "Más formas de participar"),
     whoTitle1: c("The organisation", "La organización"),
     whoTitle2: c("behind the movement", "detrás del movimiento"),
+    // 9 Dec 2026, "everything about us" pass: how teamopr.org and this site relate (old site's own copy, prerender.ts)
+    whoRelation: c(
+      "Te Amo PR is the legal nonprofit behind Pásalo Pa'lante and Kindness Forward. teamopr.org is the organisation's own website, and this site is home to the movement. Donations, partnerships and nonprofit verification all go through Te Amo PR.",
+      "Te Amo PR es la organización sin fines de lucro legal detrás de Pásalo Pa'lante y Kindness Forward. teamopr.org es el sitio web de la organización, y este sitio es la casa del movimiento. Los donativos, las alianzas y la verificación como organización sin fines de lucro pasan por Te Amo PR.",
+    ),
+    anthemLink: c("Watch the anthem on YouTube", "Mira el himno en YouTube"),
+
+    // Why we exist: the mission in Chin Yao's words (voice note, 8 Dec 2026), the founding question from Heartfulness's
+    // release of 28 Nov 2026, the values and the names from the old site and the Brand Architecture. No pronouns.
+    missionLabel: c("Why we exist", "Por qué existimos"),
+    missionH1: c("Our mission is to spread", "Nuestra misión es sembrar"),
+    missionH2: c("love, compassion and kindness", "amor, compasión y bondad"),
+    missionBody: c(
+      "We want to bring the world together through kindness, whatever our politics or religion. We live in the most digitally connected age in history, yet we have never been more humanly disconnected. One sincere act, passed from person to person, is where reconnecting begins.",
+      "Queremos unir al mundo a través de la bondad, sin importar nuestra política ni nuestra religión. Vivimos en la era más conectada digitalmente de la historia y, aun así, nunca habíamos estado tan desconectados como seres humanos. Un acto sincero, pasado de persona a persona, es donde empieza la reconexión.",
+    ),
+    missionSource: c("Our mission, as set out by Chin Yao, who founded Pásalo Pa'lante", "Nuestra misión, tal como la planteó Chin Yao, quien fundó Pásalo Pa'lante"),
+    beganTitle: c("How it began", "Cómo empezó"),
+    beganBody: c(
+      "After Hurricane Fiona, Chin Yao watched neighbours in Puerto Rico rally around one another and asked a simple question: must we wait for a disaster to treat each other with compassion? Pásalo Pa'lante, which means pass it forward, was the answer.",
+      "Después del huracán Fiona, Chin Yao vio a los vecinos de Puerto Rico apoyarse unos a otros y se hizo una pregunta sencilla: ¿tenemos que esperar un desastre para tratarnos con compasión? Pásalo Pa'lante fue la respuesta.",
+    ),
+    valuesTitle: c("What we hold to", "Lo que nos guía"),
+    values: [
+      c("Kindness", "Bondad"),
+      c("Gratitude", "Gratitud"),
+      c("Unity", "Unidad"),
+      c("Service", "Servicio"),
+      c("Dignity", "Dignidad"),
+      c("Inclusion", "Inclusión"),
+      c("Trust", "Confianza"),
+      c("Community", "Comunidad"),
+    ],
+    namesTitle1: c("One movement,", "Un movimiento,"),
+    namesTitle2: c("five names", "cinco nombres"),
+    names: [
+      { n: c("Kindness Forward", "Kindness Forward"), d: c("Our global brand and the movement as a whole.", "Nuestra marca global y el movimiento en su conjunto.") },
+      { n: c("Pass Kindness Forward", "Pass Kindness Forward"), d: c("What we ask of everyone: do something kind, then pass it on.", "Lo que le pedimos a todos: haz algo bueno y pásalo pa'lante.") },
+      { n: c("Global Kindness Season", "Global Kindness Season"), d: c("Our yearly season of action, from 1 November to 31 January.", "Nuestra temporada anual de acción, del 1 de noviembre al 31 de enero.") },
+      { n: c("Pásalo Pa'lante", "Pásalo Pa'lante"), d: c("Our name in Puerto Rico, where it all began.", "Nuestro nombre en Puerto Rico, donde todo empezó.") },
+      { n: c("Te Amo PR", "Te Amo PR"), d: c("The nonprofit behind it all, a U.S. 501(c)(3) based in San Juan.", "La organización sin fines de lucro detrás de todo, una 501(c)(3) de EE. UU. con sede en San Juan.") },
+    ],
+
+    // This season: goal, dates, the three global moments (Global Kindness Deck v3) and the strategic partners
+    seasonLabel: c("Global Kindness Season 2026 to 2027", "Global Kindness Season 2026 a 2027"),
+    seasonH1: c("This season, together,", "Esta temporada, juntos,"),
+    seasonH2: c("1 billion acts of kindness", "mil millones de actos de bondad"),
+    seasonBody: c(
+      "From 1 November 2026 to 31 January 2027, the whole world is invited to join us in sparking 1 billion acts of kindness. Three moments bring everyone together along the way.",
+      "Del 1 de noviembre de 2026 al 31 de enero de 2027, el mundo entero está invitado a unirse para inspirar mil millones de actos de bondad. En el camino, tres momentos nos reúnen a todos.",
+    ),
+    moments: [
+      {
+        date: c("11 Nov", "11 nov"),
+        t: c("The first global wave", "La primera ola global"),
+        d: c("The world paused at 11:11 in every time zone, during a 24-hour live broadcast.", "El mundo hizo una pausa a las 11:11 en cada zona horaria, durante una transmisión en vivo de 24 horas."),
+        cta: c("See the 11.11 page", "Ver la página del 11.11"),
+      },
+      {
+        date: c("21 Dec", "21 dic"),
+        t: c("World Meditation Day", "Día Mundial de la Meditación"),
+        d: c("A shared pause for love and kindness, with our partner Heartfulness.", "Una pausa compartida por el amor y la bondad, con nuestro aliado Heartfulness."),
+        cta: c("Pre-register for 21 December", "Pre-regístrate para el 21 de diciembre"),
+      },
+      {
+        date: c("27 Jan", "27 ene"),
+        t: c("Youth and education", "Juventud y educación"),
+        d: c("A moment for schools, students and young people everywhere.", "Un momento para escuelas, estudiantes y jóvenes de todas partes."),
+        cta: c("Bring it to your school", "Llévalo a tu escuela"),
+      },
+    ],
+    partnersTitle: c("Who's with us", "Quién está con nosotros"),
+    partnersBody: c(
+      "Our global strategic partners, together with schools, nonprofits, companies, media and towns, and many more.",
+      "Nuestros aliados estratégicos globales, junto con escuelas, organizaciones sin fines de lucro, empresas, medios y pueblos, y muchos más.",
+    ),
+    partnersCta: c("Meet all our partners", "Conoce a todos nuestros aliados"),
   },
 
   live: {
@@ -170,10 +247,15 @@ export const storyCopy = {
     factAsOf: c("As of {date}", "Al {date}"),
     facts: [
       { k: c("Who", "Quién"), v: c("Te Amo PR, a U.S. IRS-recognised 501(c)(3) public charity based in San Juan, Puerto Rico. EIN 66-0975633.", "Te Amo PR, una organización benéfica pública 501(c)(3) reconocida por el IRS de EE. UU., con sede en San Juan, Puerto Rico. EIN 66-0975633.") },
+      // 9 Dec 2026, everything-about-us pass: mission, origin, the strategic partner and the three accounts
+      { k: c("Mission", "Misión"), v: c("To spread love, compassion and kindness and bring the world together, whatever our politics or religion.", "Sembrar amor, compasión y bondad, y unir al mundo sin importar nuestra política ni nuestra religión.") },
       { k: c("Names", "Nombres"), v: c("Kindness Forward is the brand, Pass Kindness Forward the call to action, Global Kindness Season the annual activation and Pásalo Pa'lante the Puerto Rico identity.", "Kindness Forward es la marca, Pass Kindness Forward el llamado, Global Kindness Season la activación anual y Pásalo Pa'lante la identidad de Puerto Rico.") },
+      { k: c("Origin", "Origen"), v: c("Founded by Chin Yao in Puerto Rico after Hurricane Fiona, as Pásalo Pa'lante.", "Fundado por Chin Yao en Puerto Rico después del huracán Fiona, como Pásalo Pa'lante.") },
       { k: c("The record", "El récord"), v: c("1,135,096 pledges for acts of kindness from 7 to 11 November 2025, recognised by Official World Record in the category Most Pledges for Acts of Kindness in a 5-Day Period.", "1,135,096 promesas de actos de bondad del 7 al 11 de noviembre de 2025, reconocidas por Official World Record en la categoría Most Pledges for Acts of Kindness in a 5-Day Period.") },
       { k: c("The anthem", "El himno"), v: c("Pásalo Pa'lante, written by Latin Grammy winner Sie7e, with Choco Orta.", "Pásalo Pa'lante, escrito por el ganador del Latin Grammy Sie7e, con Choco Orta.") },
       { k: c("This season", "Esta temporada"), v: c("Global Kindness Season, 1 November 2026 to 31 January 2027, with the goal of sparking 1 billion acts of kindness.", "Global Kindness Season, del 1 de noviembre de 2026 al 31 de enero de 2027, con la meta de inspirar mil millones de actos de bondad.") },
+      { k: c("Global Strategic Partner", "Aliado Estratégico Global"), v: c("Heartfulness, which has pledged more than 144 million acts of kindness and leads the live meditation on World Meditation Day, 21 December.", "Heartfulness, que ha prometido más de 144 millones de actos de bondad y guía la meditación en vivo del Día Mundial de la Meditación, el 21 de diciembre.") },
+      { k: c("Instagram", "Instagram"), v: c("@joinpasa, @te.amo_pr and @passkindnessforward", "@joinpasa, @te.amo_pr y @passkindnessforward") },
       { k: c("Hashtag", "Hashtag"), v: c("#PassKindnessForward", "#PassKindnessForward") },
     ],
     liveFact: c("Acts of kindness pledged this season", "Actos de bondad prometidos esta temporada"),
@@ -299,6 +381,22 @@ export const storyCopy = {
     pressTitle: c("Writing about us?", "¿Escribes sobre nosotros?"),
     pressBody: c("The press room has the fact sheet, logos and press contacts.", "La sala de prensa tiene la hoja de datos, los logos y los contactos de prensa."),
     pressCta: c("Go to the press room", "Ir a la sala de prensa"),
+    // 9 Dec 2026: the mailing address and the subject lines from the old site's contact copy (prerender.ts)
+    topicsTitle1: c("Tell us", "Cuéntanos"),
+    topicsTitle2: c("what it's about", "de qué se trata"),
+    topicsBody: c(
+      "Choose the topic closest to yours. The email ones open with the right subject line, so your message reaches the right person sooner.",
+      "Escoge el tema más parecido al tuyo. Los de correo se abren con el asunto correcto, para que tu mensaje llegue antes a la persona indicada.",
+    ),
+    topics: [
+      { t: c("Partnerships", "Alianzas"), d: c("Organisations that want to join or co-host: the partner form goes straight to our partnerships team.", "Organizaciones que quieren unirse o co-organizar: el formulario de aliados llega directo a nuestro equipo de alianzas.") },
+      { t: c("Ambassadors", "Embajadores"), d: c("Already an ambassador? Send the team a request, an idea or a question.", "¿Ya eres embajador? Envía al equipo una solicitud, una idea o una pregunta.") },
+      { t: c("Schools", "Escuelas"), d: c("Teachers, schools and universities that want to take part.", "Maestros, escuelas y universidades que quieren participar.") },
+      { t: c("Press and interviews", "Prensa y entrevistas"), d: c("Interviews, footage, photos and facts for a story.", "Entrevistas, video, fotos y datos para una historia.") },
+      { t: c("Privacy", "Privacidad"), d: c("To see, correct or delete the information we hold about you.", "Para ver, corregir o borrar la información que tenemos sobre ti.") },
+    ],
+    addressTitle: c("By post", "Por correo postal"),
+    addressNote: c("Checks for donations are payable to Te Amo PR.", "Los cheques para donativos van a nombre de Te Amo PR."),
   },
 };
 

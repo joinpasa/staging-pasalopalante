@@ -2,6 +2,7 @@ import SEO from "@/components/SEO";
 import { usePartnerDirectory } from "@/hooks/usePartnerDirectory";
 import { InvolveShell } from "@/components/redesign/involve/ui";
 import PartnersHero from "@/components/redesign/involve/partners/PartnersHero";
+import StrategicPartners from "@/components/redesign/involve/partners/StrategicPartners";
 import InAction from "@/components/redesign/involve/partners/InAction";
 import Directory from "@/components/redesign/involve/partners/Directory";
 import JoinBand from "@/components/redesign/involve/partners/JoinBand";
@@ -22,6 +23,7 @@ export default function PartnersPage() {
         path="/partners"
       />
       <PartnersHero partners={entries ?? []} loading={isLoading} />
+      <StrategicPartners />
       <InAction />
       <Directory entries={entries} isLoading={isLoading} />
       <JoinBand />

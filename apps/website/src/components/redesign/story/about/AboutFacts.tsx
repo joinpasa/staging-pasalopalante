@@ -54,6 +54,7 @@ export default function AboutFacts() {
             <span className="hl-heavy block">{s.about.whoTitle2}</span>
           </motion.h2>
           <p className="mt-6 max-w-[32rem] text-[1.05rem] font-medium leading-[1.7] text-pkf-navy">{tx.whoWeAreBody}</p>
+          <p className="mt-4 max-w-[32rem] text-[1.05rem] font-medium leading-[1.7] text-pkf-navy">{s.about.whoRelation}</p>
 
           <h3 className="mt-10 text-lg font-extrabold text-pkf-navy">{s.about.moreLinks}</h3>
           <ul className="mt-3 flex flex-col">

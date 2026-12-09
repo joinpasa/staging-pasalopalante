@@ -298,6 +298,45 @@ export const involveCopy = {
       "Partners and ambassadors together at a community event",
       "Aliados y embajadores juntos en un evento comunitario",
     ),
+    // Global strategic partners (old homepage hero and /live; Heartfulness's 144 million from its 28 Nov 2026 release;
+    // SHRM's title from its joint release, safe per research/press-proof.md)
+    strategicEyebrow: c("Global strategic partners", "Aliados estratégicos globales"),
+    strategic1: c("Carrying the season", "Llevan la temporada"),
+    strategic2: c("to every corner of the world", "a cada rincón del mundo"),
+    strategicBody: c(
+      "These organisations bring Global Kindness Season to their own communities and networks around the world, alongside every partner in the directory below.",
+      "Estas organizaciones llevan Global Kindness Season a sus propias comunidades y redes alrededor del mundo, junto a cada aliado del directorio.",
+    ),
+    strategicList: [
+      {
+        name: "Heartfulness",
+        role: c("Global Strategic Partner", "Aliado Estratégico Global"),
+        body: c(
+          "Heartfulness has pledged more than 144 million acts of kindness, and Daaji leads the live meditation on World Meditation Day, 21 December.",
+          "Heartfulness ha prometido más de 144 millones de actos de bondad, y Daaji guía la meditación en vivo del Día Mundial de la Meditación, el 21 de diciembre.",
+        ),
+        link: c("See the 21 December page", "Ver la página del 21 de diciembre"),
+      },
+      {
+        name: "Yoga Vidya",
+        role: c("Global Strategic Partner", "Aliado Estratégico Global"),
+        body: c(
+          "Part of the 11.11 global broadcast came live from Yoga Vidya in Germany, building up to the moment the world paused together.",
+          "Parte de la transmisión global del 11.11 salió en vivo desde Yoga Vidya, en Alemania, antes del momento en que el mundo entero hizo una pausa.",
+        ),
+        link: c("See the 11.11 page", "Ver la página del 11.11"),
+      },
+      {
+        name: "SHRM",
+        role: c("Founding Global Civility & Kindness Partner", "Founding Global Civility & Kindness Partner"),
+        body: c(
+          "The Society for Human Resource Management is carrying kindness and civility into workplaces.",
+          "La Society for Human Resource Management lleva la bondad y el civismo a los lugares de trabajo.",
+        ),
+        link: c("Visit SHRM", "Visita SHRM"),
+      },
+    ],
+    strategicMore: c("See every partner in the directory", "Ver todos los aliados en el directorio"),
   },
 
   // /ambassadors/request: a form only for ambassadors (Edith, 9 Dec 2026), saved and emailed to the team inbox
