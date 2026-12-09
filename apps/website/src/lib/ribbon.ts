@@ -42,7 +42,7 @@ export const RIBBON_DEPTH = false;
  * Both keep the brand colours at full strength, the thickness and one-loop rules, and the flat fallback for reduced
  * motion, low-powered devices and no WebGL. While developing, `?look=a` or `?look=b` overrides it for that visit.
  */
-export const RIBBON_LOOK: "A" | "B" = "A";
+export const RIBBON_LOOK: "A" | "B" = "B"; // Simone chose B, real satin ribbon (9 Dec 2026)
 
 export function ribbonLook(): "A" | "B" {
   if (import.meta.env?.DEV && typeof window !== "undefined") {
