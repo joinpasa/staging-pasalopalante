@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Instagram } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Instagram, Play } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@shared/components/ui/dialog";
 import { useInView, useReducedMotion } from "framer-motion";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { gsap, ScrollTrigger } from "@/lib/motion";
@@ -15,6 +16,7 @@ import { useCountryCounts } from "./data";
 import { FadeUp, RiseHeadline } from "./motion";
 import { majorPartnerLogos } from "./partners";
 import { NYC_VIDEO_URL, WHY_FACTS, type WhyFact } from "./why-facts";
+import InstagramEmbed from "./InstagramEmbed";
 import "./home-golive.css";
 
 /*
@@ -338,19 +340,46 @@ const S = "/home/story/";
 const PR_RIBBON = [pt(-0.08, 0.92), pt(0.42, 0.5), pt(1.06, 0.1)];
 
 function NycLink({ c, className = "" }: { c: HomeCopy["why"]; className?: string }) {
+  const [open, setOpen] = useState(false);
   if (!NYC_VIDEO_URL) return null;
   return (
-    <a
-      href={NYC_VIDEO_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`group inline-flex min-h-[48px] items-center gap-3 rounded-[3px] bg-pkf-magenta px-5 py-3 text-white shadow-[0_18px_30px_-20px_rgba(14,35,75,0.7)] transition-transform duration-300 hover:-translate-y-0.5 ${className}`}
-    >
-      <Instagram size={22} aria-hidden="true" />
-      <span className="text-lg font-extrabold leading-tight">{c.nyc}</span>
-      <span className="text-sm font-semibold">{c.nycMeta}</span>
-      <ArrowUpRight size={20} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-    </a>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className={`group inline-flex min-h-[48px] items-center gap-3 rounded-[3px] bg-pkf-magenta px-5 py-3 text-start text-white shadow-[0_18px_30px_-20px_rgba(14,35,75,0.7)] transition-transform duration-300 hover:-translate-y-0.5 ${className}`}
+        >
+          <Play size={22} className="shrink-0 fill-current" aria-hidden="true" />
+          <span className="text-lg font-extrabold leading-tight">{c.nyc}</span>
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+            <Instagram size={16} aria-hidden="true" />
+            {c.nycMeta}
+          </span>
+        </button>
+      </DialogTrigger>
+      <DialogContent
+        data-lenis-prevent
+        overlayClassName="bg-[#e6f5fc]/85 backdrop-blur-sm"
+        className="max-h-[92svh] w-[min(94vw,600px)] max-w-none gap-0 overflow-y-auto rounded-[4px] border-0 bg-white p-0 shadow-[0_40px_80px_-40px_rgba(14,35,75,0.55)]"
+      >
+        <div className="flex items-center gap-3 px-6 pb-4 pt-5 pe-14">
+          <DialogTitle className="text-xl font-extrabold leading-tight text-pkf-navy">{c.nycTitle}</DialogTitle>
+        </div>
+        <DialogDescription className="sr-only">{c.nycMeta}</DialogDescription>
+        <div className="px-3 pb-3 sm:px-6">{open && <InstagramEmbed url={NYC_VIDEO_URL} fallback={c.nycOpen} />}</div>
+        <p className="px-6 pb-5 pt-1 text-end">
+          <a
+            href={NYC_VIDEO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-2 text-base font-extrabold text-pkf-navy underline decoration-2 underline-offset-4 hover:text-pkf-magenta"
+          >
+            {c.nycOpen}
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </a>
+        </p>
+      </DialogContent>
+    </Dialog>
   );
 }
 

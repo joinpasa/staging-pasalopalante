@@ -130,7 +130,9 @@ export const homeCopy = {
     goal: c("1 billion", "mil millones"),
     goalLabel: c("acts of kindness, our goal", "de actos de bondad, nuestra meta"),
     nyc: c("Watch our New York City video", "Mira nuestro video de Nueva York"),
-    nycMeta: c("On Instagram", "En Instagram"),
+    nycMeta: c("From our Instagram", "De nuestro Instagram"),
+    nycTitle: c("Kindness Forward in New York City", "Kindness Forward en Nueva York"),
+    nycOpen: c("Open it on Instagram", "Ábrelo en Instagram"),
     partnersAlt: c("Some of our partners", "Algunos de nuestros aliados"),
   },
   meditation: {
