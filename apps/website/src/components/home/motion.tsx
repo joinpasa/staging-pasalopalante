@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { motion, useInView, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { EASE, gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/motion";
 
@@ -305,4 +305,30 @@ export function useScrollTriggerRefresh() {
       window.removeEventListener("load", refresh);
     };
   }, []);
+}
+
+/**
+ * Refresh ScrollTrigger when this element changes height (a lazy section arriving, a live strip appearing), so the
+ * pinned sections further down still start and end in the right place. Debounced; ignores the first measurement.
+ */
+export function useRefreshOnResize(ref: RefObject<HTMLElement>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    let last = -1;
+    let id = 0;
+    const ro = new ResizeObserver(([entry]) => {
+      const h = Math.round(entry.contentRect.height);
+      if (last >= 0 && Math.abs(h - last) > 2) {
+        window.clearTimeout(id);
+        id = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+      }
+      last = h;
+    });
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      window.clearTimeout(id);
+    };
+  }, [ref]);
 }

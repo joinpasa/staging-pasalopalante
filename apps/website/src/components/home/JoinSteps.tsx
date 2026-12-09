@@ -140,8 +140,12 @@ export default function JoinSteps() {
 
   return (
     <>
-      <section id="how-it-works" className="relative bg-white pb-16 pt-20 md:pb-24 md:pt-28">
+      <section id="how-it-works" className="relative bg-white pb-16 pt-16 md:pb-24 md:pt-24">
         <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
+          {/* the last chapter of the "why" story (Chin's order): your turn, then join, follow and share, pledge, amplify */}
+          <FadeUp>
+            <p className="tag-bar tag-bar--magenta tag-tilt-l mb-6 text-xl font-extrabold md:text-2xl">{c.lead}</p>
+          </FadeUp>
           <RiseHeadline
             className="display-xl max-w-[14ch] text-pkf-navy"
             lines={[

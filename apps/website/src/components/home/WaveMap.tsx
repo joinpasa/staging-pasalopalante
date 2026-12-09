@@ -1,25 +1,39 @@
-import { useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ScrollTrigger } from "@/lib/motion";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { useInView } from "framer-motion";
 import { useLanguage } from "@shared/contexts/LanguageContext";
-import KindnessGlobe from "@/components/brand/KindnessGlobe";
+import LiveGlobe from "./LiveGlobe";
+import LatestPledges, { type GlobePulse } from "./LatestPledges";
 import RollingNumber from "@/components/brand/RollingNumber";
 import { normalizeCountry } from "@/lib/countryNames";
 import { useHomeCopy } from "./copy";
 import { useCountryCounts } from "./data";
-import { FadeUp, Magnetic, RiseHeadline } from "./motion";
+import { FadeUp, Magnetic, RiseHeadline, useRefreshOnResize } from "./motion";
 
 /**
  * "The wave is spreading" (#wave): a full gold field with the live 3D globe bleeding off the right edge. Every
  * country with pledges or shared acts (the same live read as /map) is gold on the globe, Puerto Rico is magenta,
  * and ribbons arc out from it. The globe (three.js) only loads when the section comes near.
+ *
+ * 9 Dec 2026: along the foot, the latest individual pledges (first name and country), and each one's country lights
+ * up on the globe in turn (LatestPledges drives it; LiveGlobe is the homepage copy of the globe with that pulse).
  */
 export default function WaveMap() {
   const { lang } = useLanguage();
   const c = useHomeCopy().map;
   const ref = useRef<HTMLElement>(null);
   const near = useInView(ref, { once: true, margin: "600px 0px" });
+  const onScreen = useInView(ref);
+  const [pulse, setPulse] = useState<GlobePulse | null>(null);
+  const onPulse = useCallback((p: GlobePulse) => setPulse(p), []);
+  useRefreshOnResize(ref);
+  // this section arrives in its own chunk, after the pinned story above has measured the page
+  useEffect(() => {
+    const id = window.setTimeout(() => ScrollTrigger.refresh(), 300);
+    return () => window.clearTimeout(id);
+  }, []);
   const { data: rows } = useCountryCounts(near);
   const locale = lang === "es" ? "es-PR" : "en-US";
   const count = useMemo(() => (rows ? new Set(rows.map((r) => normalizeCountry(r.country))).size : undefined), [rows]);
@@ -61,8 +75,9 @@ export default function WaveMap() {
         {/* the globe: bleeds off the right edge on desktop, off both sides on phones */}
         <div className="relative z-[1] mx-[-25vw] mt-2 aspect-square md:mx-[-8vw] lg:absolute lg:end-[-16vw] lg:top-1/2 lg:mx-0 lg:mt-0 lg:w-[min(74vw,124svh,1180px)] lg:-translate-y-1/2">
           {near && rows && (
-            <KindnessGlobe
+            <LiveGlobe
               countries={rows}
+              pulse={pulse}
               label={c.mapAlt}
               className="absolute inset-0"
               fallback={<div className="absolute inset-[18%] rounded-full bg-pkf-sky" aria-hidden="true" />}
@@ -70,6 +85,9 @@ export default function WaveMap() {
           )}
         </div>
       </div>
+
+      {/* the latest pledges, lighting up the globe one by one */}
+      {near && <LatestPledges enabled={onScreen} onPulse={onPulse} />}
     </section>
   );
 }

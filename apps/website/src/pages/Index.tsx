@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
 import HomeHero from "@/components/home/HomeHero";
+import { MeditationBanner } from "@/components/home/MeditationDay";
 import { SmoothScroll } from "@/lib/motion";
 import { useScrollToHash } from "@/hooks/useScrollToHash";
 
@@ -11,9 +12,10 @@ import { useScrollToHash } from "@/hooks/useScrollToHash";
 const HomeSections = lazy(() => import("@/components/home/HomeSections"));
 
 /**
- * Homepage, Dec 2026 redesign (local only): hero, the idea, how to join, four ways to take part, proof, the map,
- * real stories, one closing call to action. Anchors other pages link to are kept: #join, #how-it-works,
- * #get-involved-inline, #proof and #story.
+ * Homepage, Dec 2026 redesign (local only; go-live round 9 Dec): the World Meditation Day bar, the hero, the "why"
+ * story, World Meditation Day, how to join, four ways to take part, live numbers, the globe with the latest pledges,
+ * the world strip, the idea, proof, real stories, one closing call to action. Anchors other pages link to are kept:
+ * #join, #how-it-works, #get-involved-inline, #proof and #story.
  */
 const Index = () => {
   useScrollToHash();
@@ -26,7 +28,9 @@ const Index = () => {
           path="/"
         />
         <Navbar />
-        <main>
+        {/* the navbar is fixed (72 px); the World Meditation Day bar sits right under it, above the hero */}
+        <main className="pt-[72px]">
+          <MeditationBanner />
           <HomeHero />
           <Suspense fallback={<div className="min-h-screen bg-pkf-sky-wash" />}>
             <HomeSections />

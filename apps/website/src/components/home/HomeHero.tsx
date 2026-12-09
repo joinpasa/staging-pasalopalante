@@ -4,10 +4,11 @@ import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { smoothScrollTo } from "@shared/lib/smoothScrollTo";
-import { usePartnerDirectory, type PartnerEntry } from "@/hooks/usePartnerDirectory";
+import { usePartnerDirectory } from "@/hooks/usePartnerDirectory";
 import { EASE } from "@/lib/motion";
 import { useHomeCopy } from "./copy";
 import { usePledgeTotal } from "./data";
+import { orderedPartnerLogos } from "./partners";
 import { Magnetic } from "./motion";
 import Marquee from "@/components/brand/Marquee";
 import RollingNumber from "@/components/brand/RollingNumber";
@@ -29,18 +30,6 @@ import RollingNumber from "@/components/brand/RollingNumber";
 
 // the photo, cropped tall for phones and tablets and wide for a computer, with its framing at each size
 const PHOTO = { file: "volunteers", pos: { phone: "50% 30%", tablet: "50% 24%", desktop: "100% 40%" } };
-// partner logos that don't work on white (a black square) or whose file is missing; hidden from the strip
-const SKIP_PARTNERS = new Set(["ahorgah keklebesi foundation", "c-suite network"]);
-
-function orderedLogos(partners: PartnerEntry[] | undefined) {
-  const ok = (partners ?? []).filter(
-    (p) => p.logoUrl && !p.dark && /^(https?:)?\//.test(p.logoUrl) && !SKIP_PARTNERS.has(p.name.trim().toLowerCase()),
-  );
-  // recognisable partners first (featured, then education, media, nonprofits, companies), the municipal crests after
-  const rank = (p: PartnerEntry) => (p.featured ? 0 : /gov/i.test(p.category) ? 2 : 1);
-  return [...ok].sort((a, b) => rank(a) - rank(b));
-}
-
 export default function HomeHero() {
   const { lang } = useLanguage();
   const shot = PHOTO;
@@ -49,7 +38,7 @@ export default function HomeHero() {
   const { data: pledged } = usePledgeTotal();
   const { data: partners } = usePartnerDirectory();
   const locale = lang === "es" ? "es-PR" : "en-US";
-  const logos = useMemo(() => orderedLogos(partners), [partners]);
+  const logos = useMemo(() => orderedPartnerLogos(partners), [partners]);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
 
   // the photo drifts down and in a touch as the hero scrolls away
@@ -62,7 +51,7 @@ export default function HomeHero() {
     reduce ? {} : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.85, ease: EASE, delay } };
 
   return (
-    <section ref={sectionRef} id="top" aria-labelledby="hero-title" className="hero-blend relative isolate mt-[72px] overflow-hidden bg-white">
+    <section ref={sectionRef} id="top" aria-labelledby="hero-title" className="hero-blend relative isolate overflow-hidden bg-white">
       <div className="hero-blend__stage relative">
         {/* the photo, with no edges: it melts into the white */}
         <motion.div
