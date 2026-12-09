@@ -46,8 +46,11 @@ export default function FivePause() {
   const elapsedRef = useRef(0);
   const sunRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
-  // as the sky arrives, the sun climbs up behind the card (scroll-linked); the breathing then moves the sun inside it
-  const arrive = useThrough(sectionRef, ["start end", "start 15%"]);
+  const sunBoxRef = useRef<HTMLDivElement>(null);
+  // as the card comes up the screen, the sun climbs up behind it (scroll-linked); the breathing then moves the sun
+  // inside it. Measured on the card's own box, not the section: on phones the headline sits above the card, and the
+  // climb used to be nearly over before the card was even on screen.
+  const arrive = useThrough(sunBoxRef, ["start 95%", "start 35%"]);
   const sunRise = useTransform(arrive, [0, 1], [150, 0]);
   const barRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
@@ -160,7 +163,7 @@ export default function FivePause() {
 
           {/* the sun and the card it rises behind */}
           <div className="lg:col-span-7">
-            <div className="relative pt-[170px] sm:pt-[210px] md:pt-[230px]">
+            <div ref={sunBoxRef} className="relative pt-[170px] sm:pt-[210px] md:pt-[230px]">
               <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ y: reduce ? 0 : sunRise }}>
                 <div
                   ref={sunRef}

@@ -91,7 +91,7 @@ export default function WallHero() {
               anchors={[pt(-70, 590), pt(220, 655), pt(470, 596), pt(720, 640)]}
               width={W}
               height={H}
-              tone="sun"
+              tone="sky"
               wmin={64}
               wmax={84}
               tip={200}

@@ -7,6 +7,7 @@ import { Skeleton } from "@shared/components/ui/skeleton";
 import type { PartnerEntry } from "@/hooks/usePartnerDirectory";
 import { EASE } from "@/lib/motion";
 import { FadeUp, RiseHeadline } from "@/components/home/motion";
+import { useNavTucked } from "@/components/redesign/story/ui";
 import { smoothScrollTo } from "@shared/lib/smoothScrollTo";
 import { useInvolveCopy } from "../copy";
 import { hasLogo, website } from "../audience/Proof";
@@ -228,6 +229,8 @@ export default function Directory({ entries, isLoading }: { entries: PartnerEntr
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<Tab>("all");
   const listRef = useRef<HTMLDivElement>(null);
+  // the search bar sits under the site navigation, and slides up to the top while the navigation is tucked away
+  const navTucked = useNavTucked();
 
   const groups = useMemo(() => groupPartners(entries ?? []), [entries]);
   // everyone once, in group order (a partner who leads two groups is listed once), for search
@@ -299,7 +302,10 @@ export default function Directory({ entries, isLoading }: { entries: PartnerEntr
       )}
 
       {/* sticky bar: search everyone, or pick a group */}
-      <div className="sticky top-0 z-20 border-y border-pkf-hair bg-white">
+      <div
+        className="sticky top-0 z-20 border-y border-pkf-hair bg-white transition-[top] duration-[450ms] ease-out"
+        style={{ top: navTucked ? "var(--install-ribbon-h, 0px)" : "calc(var(--install-ribbon-h, 0px) + 72px)" }}
+      >
         <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-5 py-3 md:px-10 md:py-4 lg:flex-row lg:items-center lg:gap-6 lg:px-14">
           <div className="relative w-full lg:max-w-[360px] lg:shrink-0">
             <Search size={20} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-pkf-navy" aria-hidden="true" />

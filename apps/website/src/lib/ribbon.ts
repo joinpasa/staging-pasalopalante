@@ -311,11 +311,33 @@ export function ribbonGeometry(anchors: Anchor[], opts: RibbonOptions = {}): Rib
   return { outline, centre, length: total, part };
 }
 
-/** The two brand ribbon gradients (full strength, never tinted). */
+/**
+ * The ribbon gradients: Brand Kit pairs at full strength, never tinted, never see-through, never navy (9 Dec 2026,
+ * Simone: "different color ribbons based on branding"). Pick per section so the ribbon stands out from its field
+ * (no gold-led ribbon on gold, no sky or magenta-ended ribbon on sky or magenta) and neighbouring sections on a page
+ * don't repeat a pair. The map of who uses which is D:/PKF/redesign-shots/ribbons-3d/v4/COLOURS.md.
+ */
 export const RIBBON_GRADIENTS = {
+  /** gold into orange: reads on sky, magenta, navy, green and white */
   sun: ["#fdb813", "#f37023"],
+  /** sky into magenta through a clear violet: reads on gold, orange, coral, green and white */
   sky: ["#00a3e0", "#d81b60"],
-  /** orange running into magenta, used on the boss's reference sheet */
+  /** orange into magenta, used on the boss's reference sheet: reads on sky, gold, navy and white */
   ember: ["#f37023", "#d81b60"],
+  /** gold into magenta through a bright orange: reads on sky, navy, green and white */
+  sunset: ["#fdb813", "#d81b60"],
+  /** Pásalo Pa'lante's coral (the @joinpasa colour) into gold: only on sections about Pásalo Pa'lante */
+  pasalo: ["#f7583e", "#fdb813"],
 } as const;
 export type RibbonTone = keyof typeof RIBBON_GRADIENTS;
+/**
+ * Each gradient's middle, blended the way the 3D ribbon blends it (OKLCH, ribbonMid in ribbon3d/geometry.ts), so the
+ * flat fallback runs through the same clear violet or orange instead of a muddy straight-line mix.
+ */
+export const RIBBON_MIDS: Record<RibbonTone, string> = {
+  sun: "#f9961b",
+  sky: "#9e61eb",
+  ember: "#eb4841",
+  sunset: "#fe6a08",
+  pasalo: "#ff8800",
+};

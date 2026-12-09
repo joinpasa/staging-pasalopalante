@@ -115,7 +115,9 @@ const STORY_FAN = ["alcalde", "adamonzon", "gary", "reporter", "mayor"];
 function FiveDaysPictures({ alt }: { alt: string }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
+  // the stack is still closed when it first sits whole on the screen, and fans out as it rises to just above the
+  // middle (it used to start opening as soon as its top edge appeared, so it arrived half open)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["end end", "center 40%"] });
   const spring = useSpring(useTransform(scrollYProgress, [0, 1], [0, 1]), { stiffness: 80, damping: 20 });
   const settled = useMotionValue(1);
   const spread = reduce ? settled : spring;
@@ -305,14 +307,23 @@ export default function AboutChapters() {
   const fill = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
 
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.chapter));
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
+    // the chapter crossing the middle of the screen. Looked up afresh whenever a chapter crosses the band and when the
+    // screen changes height (a phone's address bar), so the index cannot be left showing the chapter before.
+    const pick = () => {
+      const mid = window.innerHeight / 2;
+      for (const el of refs.current) {
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top <= mid && r.bottom > mid) return setActive(Number(el.dataset.chapter));
+      }
+    };
+    const io = new IntersectionObserver(pick, { rootMargin: "-45% 0px -50% 0px" });
     refs.current.forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
+    window.addEventListener("resize", pick);
+    return () => {
+      io.disconnect();
+      window.removeEventListener("resize", pick);
+    };
   }, []);
 
   const tone = TONES[active];
@@ -354,7 +365,8 @@ export default function AboutChapters() {
       <div className="pointer-events-none absolute inset-0 z-20 lg:hidden">
         <motion.div
           className="pointer-events-auto sticky top-0 flex items-center gap-3 px-5 py-2.5 text-sm font-extrabold shadow-[0_8px_20px_-16px_rgba(14,35,75,0.6)] md:px-10"
-          style={{ background: tone.bg, color: tone.ink }}
+          // below the phone's "Get the app" ribbon while that is up
+          style={{ background: tone.bg, color: tone.ink, top: "var(--install-ribbon-h, 0px)" }}
           initial={false}
           animate={{ y: navTucked ? 0 : 72 }}
           transition={{ duration: 0.45, ease: EASE }}

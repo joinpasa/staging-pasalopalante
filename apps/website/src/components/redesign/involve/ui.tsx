@@ -8,11 +8,16 @@ import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import { EASE, SmoothScroll } from "@/lib/motion";
 import { useScrollTriggerRefresh } from "@/components/home/motion";
+import { useScrollToHash } from "@/hooks/useScrollToHash";
 import "./involve.css";
 
-/** Page frame for the redesigned pages: smooth scroll, the shared navbar and footer, and the fixed-nav offset. */
+/**
+ * Page frame for the redesigned pages: smooth scroll, the shared navbar and footer, the fixed-nav offset, and links
+ * that name a part of the page (/get-involved#way-ambassadors) landing on it once the page has loaded.
+ */
 export function InvolveShell({ children, className = "bg-white" }: { children: ReactNode; className?: string }) {
   useScrollTriggerRefresh();
+  useScrollToHash();
   return (
     <SmoothScroll>
       <div className={`min-h-screen ${className}`}>

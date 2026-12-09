@@ -79,7 +79,7 @@ export default function ManyMore({
         <LogoFan logos={logos} size={52} />
         <div>
           <p className="text-[1.7rem] font-850 leading-[1.02] tracking-[-0.03em]">{title}</p>
-          <p className="mt-2 text-sm font-semibold leading-snug">{body}</p>
+          <p className="mt-2 text-base font-semibold leading-snug">{body}</p>
           <div className="mt-3 flex flex-wrap gap-x-5">{children}</div>
         </div>
       </motion.div>

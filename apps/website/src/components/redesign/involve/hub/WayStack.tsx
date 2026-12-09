@@ -55,11 +55,19 @@ export default function WayStack() {
         const next = cards[i + 1];
         const inner = card.querySelector(".inv-way__inner");
         if (!next || !inner) return;
+        // each card steps back from the moment it sticks until the next one lands on it (on tall screens the next card
+        // used to start the shrink before this one had even arrived)
         gsap.to(inner, {
           scale: 0.92,
           y: -10,
           ease: "none",
-          scrollTrigger: { trigger: next, start: "top bottom", end: `top top+=${TOP + (i + 1) * STEP}`, scrub: true },
+          scrollTrigger: {
+            trigger: card,
+            start: `top top+=${TOP + i * STEP}`,
+            endTrigger: next,
+            end: `top top+=${TOP + (i + 1) * STEP}`,
+            scrub: true,
+          },
         });
       });
     });

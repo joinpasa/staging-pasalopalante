@@ -54,7 +54,8 @@ const Footer = () => {
         <span />
         <span />
       </span>
-      <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-14 md:px-10 md:pt-16 lg:px-14">
+      {/* phones: extra room at the bottom so the last links clear the chat button in the corner */}
+      <div className="mx-auto max-w-[1320px] px-5 pb-24 pt-14 md:px-10 md:pb-10 md:pt-16 lg:px-14">
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-12">
           <div className="col-span-2 md:col-span-6 lg:col-span-5">
             <a

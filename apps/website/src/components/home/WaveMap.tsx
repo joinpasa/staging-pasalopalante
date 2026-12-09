@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ScrollTrigger } from "@/lib/motion";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { useInView } from "framer-motion";
@@ -13,7 +12,7 @@ import { loop, pt, ribbonLook } from "@/lib/ribbon";
 import { normalizeCountry } from "@/lib/countryNames";
 import { useHomeCopy } from "./copy";
 import { useCountryCounts } from "./data";
-import { FadeUp, Magnetic, RiseHeadline, useRefreshOnResize, useScrubEach } from "./motion";
+import { FadeUp, FieldWipe, Magnetic, RiseHeadline, useScrubEach } from "./motion";
 
 /**
  * "The wave is spreading" (#wave): a full gold field with the live 3D globe bleeding off the right edge. Every
@@ -70,21 +69,19 @@ export default function WaveMap() {
   const [ringLive, setRingLive] = useState(false);
   const ringFlat = ringLive ? { visibility: "hidden" as const } : undefined;
   const onPulse = useCallback((p: GlobePulse) => setPulse(p), []);
-  useRefreshOnResize(ref);
   // the globe rises and grows into place with the scroll (its own spin carries on inside); the count lifts with it
   useScrubEach(ref, "[data-globe]", { scale: 0.62, yPercent: 22, rotation: -14 }, { scale: 1, yPercent: 0, rotation: 0 }, { start: "top 100%", end: "top 15%" });
   useScrubEach(ref, "[data-count]", { yPercent: 60 }, { yPercent: 0 }, { start: "top 100%", end: "top 55%" });
-  // this section arrives in its own chunk, after the pinned story above has measured the page
-  useEffect(() => {
-    const id = window.setTimeout(() => ScrollTrigger.refresh(), 300);
-    return () => window.clearTimeout(id);
-  }, []);
+  // this section arrives in its own chunk, after the page above has been measured: the page re-measures itself when
+  // it lands (useHomeScrollSync), once the scroll is at rest
   const { data: rows } = useCountryCounts(near);
   const locale = lang === "es" ? "es-PR" : "en-US";
   const count = useMemo(() => (rows ? new Set(rows.map((r) => normalizeCountry(r.country))).size : undefined), [rows]);
 
   return (
-    <section ref={ref} id="wave" className="relative overflow-hidden bg-pkf-gold text-pkf-navy">
+    <section ref={ref} id="wave" className="relative isolate overflow-hidden bg-white text-pkf-navy">
+      {/* the gold field wipes in from the right after the white live numbers */}
+      <FieldWipe tone="bg-pkf-gold" from="right" />
       <div className="relative mx-auto grid max-w-[1440px] grid-cols-1 px-5 pt-20 md:px-10 lg:min-h-[min(100svh,980px)] lg:grid-cols-12 lg:items-center lg:px-14 lg:py-24">
         <div className="relative z-[2] lg:col-span-5">
           <FadeUp>

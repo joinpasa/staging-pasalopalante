@@ -17,6 +17,8 @@ export interface AudienceConfig {
   ink: "navy" | "white";
   /** ribbon gradient that reads on the field */
   ribbon: RibbonTone;
+  /** the steps ribbon just under the hero (white field): a different pair from the hero's */
+  stepsRibbon: RibbonTone;
   /** photo on the right (or left) of the hero */
   photo: { src: string; srcSet?: string; position?: string; aspect: string };
   /** a short loop of real footage, if this audience has one */
@@ -41,6 +43,7 @@ export const AUDIENCES: Record<AudienceKey, AudienceConfig> = {
     color: "#00a3e0",
     ink: "navy",
     ribbon: "sun",
+    stepsRibbon: "ember",
     photo: { src: educator, position: "50% 30%", aspect: "4 / 5" },
     formId: "OqzUF77KFz5ITOzB1fqi",
     formAudience: "schools",
@@ -52,6 +55,7 @@ export const AUDIENCES: Record<AudienceKey, AudienceConfig> = {
     color: "#d81b60",
     ink: "white",
     ribbon: "sun",
+    stepsRibbon: "sky",
     photo: { src: carer, position: "60% 40%", aspect: "5 / 4" },
     flip: true,
     formId: "Edsaxkyfgv3WcWT0Ga9O",
@@ -64,6 +68,7 @@ export const AUDIENCES: Record<AudienceKey, AudienceConfig> = {
     color: "#fdb813",
     ink: "navy",
     ribbon: "sky",
+    stepsRibbon: "sunset",
     photo: { src: "/involve/img/ambassadors-900.webp", srcSet: "/involve/img/ambassadors-900.webp 900w, /involve/img/ambassadors-1600.webp 1600w", position: "78% 40%", aspect: "4 / 5" },
     formId: "xJ4tStNKJBn0QgQZb896",
     formAudience: "ambassadors",
@@ -74,6 +79,7 @@ export const AUDIENCES: Record<AudienceKey, AudienceConfig> = {
     color: "#39b54a",
     ink: "navy",
     ribbon: "sun",
+    stepsRibbon: "sky",
     photo: { src: doorTwo, position: "50% 30%", aspect: "5 / 4" },
     video: { name: "naranjito", position: "50% 50%" },
     flip: true,
@@ -87,6 +93,7 @@ export const AUDIENCES: Record<AudienceKey, AudienceConfig> = {
     color: "#f37023",
     ink: "navy",
     ribbon: "sky",
+    stepsRibbon: "sun",
     photo: { src: "/involve/img/companies-900.webp", srcSet: "/involve/img/companies-900.webp 900w, /involve/img/companies-1600.webp 1600w", position: "45% 40%", aspect: "5 / 4" },
     formId: "leYKa0jMyupZbzUjDi2v",
     formAudience: "companies",
@@ -98,6 +105,7 @@ export const AUDIENCES: Record<AudienceKey, AudienceConfig> = {
     color: "#00b2a9",
     ink: "navy",
     ribbon: "ember",
+    stepsRibbon: "sunset",
     photo: { src: doorOne, position: "50% 40%", aspect: "5 / 4" },
     formId: "Od6Vms5T0VCdams7JT9b",
     formAudience: "partners",

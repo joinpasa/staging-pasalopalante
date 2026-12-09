@@ -89,7 +89,7 @@ export function MapHero() {
                 <ArrowRight size={18} className="btn-arrow" aria-hidden="true" />
               </Link>
             </Magnetic>
-            <a href="#explore" className="link-draw inline-flex items-center gap-2 text-base">
+            <a href="#explore" className="link-draw relative inline-flex items-center gap-2 text-base before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-['']">
               {m.find}
               <ArrowDown size={17} aria-hidden="true" />
             </a>
@@ -239,7 +239,7 @@ export function MissingCountry() {
             <ArrowRight size={18} className="btn-arrow" aria-hidden="true" />
           </Link>
         </Magnetic>
-        <Link to="/join" className="link-draw text-base">
+        <Link to="/join" className="link-draw relative text-base before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-['']">
           {s.common.join}
         </Link>
       </div>

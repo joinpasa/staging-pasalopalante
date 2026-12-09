@@ -661,7 +661,7 @@ function Rail({ c, visitor, onOpen }: { c: OurVideosCopy; visitor: Lang; onOpen:
         <SectionRibbon
           key={wide ? "wide" : "narrow"}
           anchors={weave(yb, wide)}
-          tone="sun"
+          tone="sunset"
           wmin={52}
           wmax={60}
           tip={260}
@@ -828,7 +828,8 @@ function Feed({ c, visitor }: { c: OurVideosCopy; visitor: Lang }) {
           const post = p[visitor];
           const lay = POST_LAYOUT[i % POST_LAYOUT.length];
           return (
-            <li key={post.file} data-ov-post className="relative" style={{ zIndex: i % 2 ? 2 : 1, transform: `translateY(${lay.y}px) rotate(${lay.r}deg)` }}>
+            // a phone shows four (two rows), so the feed doesn't stall the scroll; the follow buttons below lead to the rest
+            <li key={post.file} data-ov-post className={`relative ${i >= 4 ? "max-md:hidden" : ""}`} style={{ zIndex: i % 2 ? 2 : 1, transform: `translateY(${lay.y}px) rotate(${lay.r}deg)` }}>
               <a
                 href={`https://www.instagram.com/${post.account.slice(1)}/`}
                 target="_blank"
@@ -926,7 +927,7 @@ export default function OurVideos() {
   const close = useCallback(() => setOpened(null), []);
 
   return (
-    <section id="watch" aria-label={`${c.line1} ${c.line2}`} className="ov relative overflow-hidden bg-white pb-24 pt-20 text-pkf-navy md:pb-32 md:pt-28">
+    <section id="watch" aria-label={`${c.line1} ${c.line2}`} className="ov relative scroll-mt-[72px] overflow-hidden bg-white pb-24 pt-20 text-pkf-navy md:pb-32 md:pt-28">
       <Featured c={c} visitor={lang} onOpen={open} />
       <Rail c={c} visitor={lang} onOpen={open} />
       <Feed c={c} visitor={lang} />

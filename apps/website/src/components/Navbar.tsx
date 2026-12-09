@@ -183,9 +183,11 @@ const Navbar = () => {
       initial={reduce ? false : { y: -90 }}
       animate={{ y: hidden ? -90 : 0 }}
       transition={{ duration: 0.45, ease: EASE }}
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,top] duration-300 ${
         isSolid ? "bg-white shadow-[0_1px_0_#dcecf5,0_10px_30px_-24px_rgba(14,35,75,0.4)]" : "bg-transparent"
       }`}
+      // phones: below the "Get the app" ribbon while that is up, so the logo and menu stay in reach
+      style={{ top: "var(--install-ribbon-h, 0px)" }}
     >
       <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-5 md:px-10 lg:px-14">
         <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="Kindness Forward, home">
@@ -318,7 +320,7 @@ const Navbar = () => {
             transition={{ duration: 0.3, ease: EASE }}
             // absolute under the bar (the bar itself is transformed, so `fixed` would not reach the viewport)
             className="absolute inset-x-0 top-full overflow-y-auto overscroll-contain bg-white xl:hidden"
-            style={{ height: "calc(100dvh - 72px)" }}
+            style={{ height: "calc(100dvh - 72px - var(--install-ribbon-h, 0px))" }}
           >
             <span className="brand-strip" aria-hidden="true">
               <span />

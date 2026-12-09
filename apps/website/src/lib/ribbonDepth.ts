@@ -297,6 +297,8 @@ export const RIBBON_REVERSE: Record<RibbonTone, readonly [string, string]> = {
   sun: ["#f37023", "#e8492d"],
   sky: ["#d81b60", "#b3124f"],
   ember: ["#e2522a", "#b3124f"],
+  sunset: ["#f37023", "#b3124f"],
+  pasalo: ["#e8492d", "#f37023"],
 };
 
 /** the contact shadow's colour per tone, used at low strength (a brand colour, never grey or black) */
@@ -304,4 +306,6 @@ export const RIBBON_SHADE: Record<RibbonTone, string> = {
   sun: "#e8492d",
   sky: "#0079c2",
   ember: "#b3124f",
+  sunset: "#b3124f",
+  pasalo: "#e8492d",
 };

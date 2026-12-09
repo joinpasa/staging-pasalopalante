@@ -12,6 +12,8 @@ type BIPEvent = Event & {
 
 const DISMISS_KEY = "ppl-install-dismissed-at";
 const DISMISS_DAYS = 14;
+/** Height of the phone ribbon while it is up (website only), read by the website's CSS. */
+const RIBBON_VAR = "--install-ribbon-h";
 
 interface InstallPromptProps {
   /**
@@ -149,6 +151,43 @@ const InstallPrompt = ({ variant = "website" }: InstallPromptProps = {}) => {
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
   }, [open]);
+
+  // Website on phones: while the ribbon is up, the page moves down by its
+  // height instead of sitting under it (it used to cover the site's logo and
+  // menu button). The height goes into --install-ribbon-h on <html>, which
+  // the website uses for the body's top padding, its header and its sticky
+  // bars; the app never sets it. It comes off a moment after the ribbon
+  // closes, so the tap that closed it still lands on what was under the
+  // finger. An "install-ribbon-resize" event tells scroll-linked parts to
+  // measure again.
+  const ribbonUp = ribbon && open && !anyShareFlowOpen && !joinPopupOpen;
+  const ribbonRun = useRef(0);
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!ribbonUp || !el) return;
+    const run = ++ribbonRun.current;
+    const root = document.documentElement;
+    // browsers with scroll anchoring keep the reader's place by themselves; the rest get a nudge
+    const anchored = typeof CSS !== "undefined" && !!CSS.supports?.("overflow-anchor", "auto");
+    const current = () => parseFloat(root.style.getPropertyValue(RIBBON_VAR)) || 0;
+    const apply = (next: number) => {
+      const delta = next - current();
+      if (!delta) return;
+      if (next) root.style.setProperty(RIBBON_VAR, `${next}px`);
+      else root.style.removeProperty(RIBBON_VAR);
+      if (!anchored && window.scrollY > 0) window.scrollBy({ top: delta, behavior: "instant" });
+      window.dispatchEvent(new Event("install-ribbon-resize"));
+    };
+    const ro = new ResizeObserver(() => apply(Math.round(el.offsetHeight)));
+    ro.observe(el);
+    apply(Math.round(el.offsetHeight));
+    return () => {
+      ro.disconnect();
+      window.setTimeout(() => {
+        if (ribbonRun.current === run) apply(0);
+      }, 350);
+    };
+  }, [ribbonUp]);
 
   // Full navigation so an installed PWA can take over on supported browsers.
   // getAppBaseUrl() is cross-origin (the app's own subdomain) by default,

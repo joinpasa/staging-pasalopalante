@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { EASE } from "@/lib/motion";
 import { useHomeCopy } from "./copy";
-import { FadeUp, Magnetic, RiseHeadline, useScrubEach } from "./motion";
+import { FadeUp, FieldWipe, Magnetic, RiseHeadline, useScrubEach } from "./motion";
 import "./home-golive.css";
 
 /*
@@ -36,18 +36,16 @@ function daysToGo(now = new Date()) {
 export function MeditationBanner() {
   const c = useHomeCopy().meditation;
   const reduce = useReducedMotion();
-  const [show, setShow] = useState(false);
-
-  useEffect(() => {
-    if (!meditationDayOn()) return;
-    let dismissed = false;
+  // decided on the first paint, so the bar is part of the page from the start: sliding it in a moment later pushed the
+  // whole page down under the visitor's thumb (and every scroll-linked part below it out of place until re-measured)
+  const [show, setShow] = useState(() => {
+    if (!meditationDayOn()) return false;
     try {
-      dismissed = window.localStorage.getItem(DISMISS_KEY) === "1";
+      return window.localStorage.getItem(DISMISS_KEY) !== "1";
     } catch {
-      /* storage blocked: show it */
+      return true; // storage blocked: show it
     }
-    setShow(!dismissed);
-  }, []);
+  });
 
   const dismiss = () => {
     setShow(false);
@@ -59,7 +57,7 @@ export function MeditationBanner() {
   };
 
   return (
-    <AnimatePresence initial={!reduce}>
+    <AnimatePresence initial={false}>
       {show && (
         <motion.aside
           key="bar"
@@ -68,14 +66,14 @@ export function MeditationBanner() {
           initial={reduce ? false : { height: 0 }}
           animate={{ height: "auto" }}
           exit={reduce ? { opacity: 0 } : { height: 0 }}
-          transition={{ duration: 0.6, ease: EASE, delay: reduce ? 0 : 0.5 }}
+          transition={{ duration: 0.6, ease: EASE }}
         >
-          <div className="mx-auto flex max-w-[1440px] items-center gap-3 py-2.5 pe-2 ps-5 md:ps-10 lg:ps-14">
+          <div className="mx-auto flex max-w-[1440px] items-center gap-3 py-2 pe-1 ps-5 md:ps-10 lg:ps-14">
             {/* a dot that breathes in and out, slow, like the meditation itself */}
             <span className="meditate-dot relative hidden h-3 w-3 shrink-0 rounded-full bg-pkf-magenta sm:block" aria-hidden="true" />
             <Link
               to={MEDITATION_PATH}
-              className="group flex min-h-[40px] min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 text-[0.9rem] leading-snug md:text-base"
+              className="group flex min-h-[44px] min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 text-base leading-snug"
             >
               <strong className="font-extrabold">{c.barTitle}</strong>
               <span className="hidden font-semibold lg:inline">{c.barBody}</span>
@@ -87,7 +85,7 @@ export function MeditationBanner() {
             <button
               type="button"
               onClick={dismiss}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-[3px] transition-colors hover:bg-white/60"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-[3px] transition-colors hover:bg-white/60"
               aria-label={c.barClose}
             >
               <X size={20} aria-hidden="true" />
@@ -117,10 +115,12 @@ function MeditationDayCtaBody() {
   useScrubEach(ref, "[data-disc]", { scale: 0.45, rotation: -40, xPercent: -18 }, { scale: 1, rotation: 0, xPercent: 0 }, { start: "top 100%", end: "top 25%" });
 
   return (
-    <section ref={ref} id="meditation-day" aria-labelledby="meditation-title" className="relative overflow-hidden bg-pkf-sky text-pkf-navy">
+    <section ref={ref} id="meditation-day" aria-labelledby="meditation-title" className="relative isolate overflow-hidden bg-white text-pkf-navy">
+      {/* the sky field wipes in from the left as the story's last white page hands over */}
+      <FieldWipe tone="bg-pkf-sky" from="left" />
       <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-16 md:px-10 md:py-20 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:py-24">
         {/* the date inside a breathing disc */}
-        <div data-disc className="relative mx-auto mb-10 grid aspect-square w-[min(78vw,360px)] place-items-center md:w-[400px] lg:col-span-5 lg:mb-0 lg:w-[min(36vw,480px)]">
+        <div data-disc className="relative mx-auto mb-10 grid aspect-square w-[min(78vw,360px,38svh)] place-items-center md:w-[min(400px,38svh)] lg:col-span-5 lg:mb-0 lg:w-[min(36vw,480px,58svh)]">
           <span className={`breath-disc absolute inset-0 rounded-full bg-pkf-gold ${reduce ? "" : "breath-disc--on"}`} aria-hidden="true" />
           <span className={`breath-ring absolute inset-[-7%] rounded-full border-[3px] border-white ${reduce ? "" : "breath-ring--on"}`} aria-hidden="true" />
           <p className="relative text-center leading-none">
@@ -167,7 +167,7 @@ function MeditationDayCtaBody() {
               </p>
             )}
           </FadeUp>
-          <p className="mt-8 max-w-[52ch] text-sm font-semibold md:text-base">{c.note}</p>
+          <p className="mt-8 max-w-[52ch] text-base font-semibold">{c.note}</p>
         </div>
       </div>
     </section>

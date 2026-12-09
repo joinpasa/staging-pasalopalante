@@ -112,11 +112,11 @@ export default function AboutFacts() {
                 </div>
               ))}
             </dl>
-            <div className="flex flex-col gap-2 bg-pkf-sky-wash px-7 py-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7">
-              <a href="mailto:info@passkindnessforward.com" className="inline-flex items-center gap-2 font-bold text-pkf-navy hover:text-pkf-magenta">
+            <div className="flex flex-col bg-pkf-sky-wash px-7 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7">
+              <a href="mailto:info@passkindnessforward.com" className="inline-flex min-h-[44px] items-center gap-2 font-bold text-pkf-navy hover:text-pkf-magenta">
                 <Mail size={18} aria-hidden="true" /> info@passkindnessforward.com
               </a>
-              <a href="tel:+17877050778" className="inline-flex items-center gap-2 font-bold text-pkf-navy hover:text-pkf-magenta">
+              <a href="tel:+17877050778" className="inline-flex min-h-[44px] items-center gap-2 font-bold text-pkf-navy hover:text-pkf-magenta">
                 <Phone size={18} aria-hidden="true" /> (787) 705-0778
               </a>
             </div>

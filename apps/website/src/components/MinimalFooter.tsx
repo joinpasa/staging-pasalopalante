@@ -5,13 +5,15 @@ import { useLanguage } from "@shared/contexts/LanguageContext";
  * Sits on a light background; uses muted earthy text so it stays unobtrusive.
  */
 const MinimalFooter = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const es = lang === "es";
   return (
     <footer className="w-full mt-12 pb-8 px-6">
       <div className="max-w-4xl mx-auto flex flex-col items-center gap-2 text-xs text-foreground/40">
         <p className="text-center">
-          Pásalo Pa'lante is a sister initiative of{" "}
-          <a href="https://teamopr.org" target="_blank" rel="noopener noreferrer" className="hover:text-foreground/70 transition-colors underline-offset-2 hover:underline">Te Amo PR</a>, a U.S. 501(c)(3) nonprofit · EIN 66-0975633.
+          {es ? "Pásalo Pa'lante es una iniciativa hermana de" : "Pásalo Pa'lante is a sister initiative of"}{" "}
+          <a href="https://teamopr.org" target="_blank" rel="noopener noreferrer" className="hover:text-foreground/70 transition-colors underline-offset-2 hover:underline">Te Amo PR</a>
+          {es ? ", una organización sin fines de lucro 501(c)(3) de EE. UU. · EIN 66-0975633." : ", a U.S. 501(c)(3) nonprofit · EIN 66-0975633."}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
           <span>{t.footer.copyright}</span>

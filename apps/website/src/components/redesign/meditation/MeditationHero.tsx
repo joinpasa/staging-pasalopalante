@@ -145,6 +145,8 @@ function Opening() {
   const topFade = useTransform(p, (v) => Math.min(1, Math.max(0, (0.34 - v) / 0.26)));
   const sunY = useTransform(p, [0, 0.4], [0, geo.h * 0.18]);
   const hintFade = useTransform(p, (v) => Math.max(0, 1 - v / 0.06));
+  // once the phone CTA has faded it stops taking taps, so nothing invisible sits over the headline
+  const hintTaps = useTransform(hintFade, (v) => (v < 0.1 ? "none" : "auto"));
 
   const still = reduce;
   // the date: on a phone the month goes on its own line (in Spanish, "21 de" above "diciembre")
@@ -164,7 +166,12 @@ function Opening() {
 
   return (
     <div ref={trackRef} className="relative" style={{ height: still ? "auto" : small ? "200svh" : "260svh" }}>
-      <div ref={stageRef} className={`${still ? "relative" : "sticky top-0"} h-[100svh] min-h-[560px] overflow-hidden bg-white`}>
+      <div
+        ref={stageRef}
+        className={`${still ? "relative" : "sticky top-0"} h-[100svh] min-h-[560px] overflow-hidden bg-white`}
+        // phones: while the "Get the app" ribbon is up, the stage pins below it instead of under it
+        style={still ? undefined : { top: "var(--install-ribbon-h, 0px)", height: "calc(100svh - var(--install-ribbon-h, 0px))" }}
+      >
         {/* the sun, half behind the photo window */}
         <motion.span
           aria-hidden="true"
@@ -248,7 +255,7 @@ function Opening() {
 
         {/* phones: the call to action sits on the photo's bare rock until the headline arrives */}
         {phase === "before" && small && (
-          <motion.div className="absolute z-[3]" style={{ left: geo.side + 16, bottom: geo.bottom + 18, opacity: still ? 0 : hintFade }}>
+          <motion.div className="absolute z-[4]" style={{ left: geo.side + 16, bottom: geo.bottom + 18, opacity: still ? 0 : hintFade, pointerEvents: still ? "none" : hintTaps }}>
             <a href="#register" onClick={() => trackEvent("meditation_preregister_click", { placement: "opening" })} className="btn-pkf text-base">
               {m.hero.cta}
               <ArrowRight size={18} className="btn-arrow" aria-hidden="true" />
@@ -261,9 +268,10 @@ function Opening() {
           </motion.span>
         )}
 
-        {/* the headline, rising in over the rock at the bottom left (never over a face) */}
+        {/* the headline, rising in over the rock at the bottom left (never over a face); its hidden lines must not
+            catch the taps meant for the button above */}
         <h1
-          className="absolute z-[3] text-pkf-navy"
+          className="pointer-events-none absolute z-[3] text-pkf-navy"
           style={{
             left: geo.side + (small ? 14 : 28),
             right: geo.side + 14,

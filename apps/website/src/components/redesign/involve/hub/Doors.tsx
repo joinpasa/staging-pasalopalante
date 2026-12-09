@@ -103,7 +103,7 @@ export default function Doors() {
                   </div>
                   <div className={`p-5 ${ink}`}>
                     <p className="text-2xl font-850 leading-tight tracking-[-0.02em]">{d.title}</p>
-                    <p className="mt-2 text-[0.95rem] font-medium leading-relaxed">{d.body}</p>
+                    <p className="mt-2 text-base font-medium leading-relaxed">{d.body}</p>
                     <span className="mt-3 inline-flex items-center gap-2 font-extrabold">
                       {d.cta}
                       <ArrowRight size={18} aria-hidden="true" />

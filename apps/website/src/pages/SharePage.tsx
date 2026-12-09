@@ -61,7 +61,7 @@ function Inner() {
 
       <section className="act-split__panel">
         <div className="mx-auto max-w-[620px]">
-          <Link to="/" className="mb-10 inline-flex items-center gap-4" aria-label={ac.share.home}>
+          <Link to="/" className="mb-10 inline-flex min-h-[44px] items-center gap-4" aria-label={ac.share.home}>
             <img
               src="/logo-PKF-horizontal-color.png"
               srcSet="/logo-PKF-horizontal-color.png 1x, /logo-PKF-horizontal-color@2x.png 2x"

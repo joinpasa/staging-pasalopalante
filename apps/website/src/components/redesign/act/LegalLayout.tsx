@@ -9,7 +9,7 @@ import { useActCopy } from "./copy";
 import "./act.css";
 
 const TONES = {
-  sky: { bg: "var(--pkf-sky)", ink: "#fff", accent: "var(--pkf-sky)", ribbon: "sun" as RibbonTone },
+  sky: { bg: "var(--pkf-sky)", ink: "#fff", accent: "var(--pkf-sky)", ribbon: "ember" as RibbonTone },
   magenta: { bg: "var(--pkf-magenta)", ink: "#fff", accent: "var(--pkf-magenta)", ribbon: "sun" as RibbonTone },
   gold: { bg: "var(--pkf-gold)", ink: "var(--pkf-navy)", accent: "var(--pkf-orange)", ribbon: "sky" as RibbonTone },
 };

@@ -202,7 +202,7 @@ export default function JoinPage() {
                   {ac.join.pledgeCta}
                   <ArrowRight size={20} className="btn-arrow" aria-hidden="true" />
                 </Link>
-                <Link to={AMBASSADOR_URL} className="act-link">
+                <Link to={AMBASSADOR_URL} className="act-link inline-flex min-h-[44px] items-center">
                   {ac.join.leadCta}
                 </Link>
               </motion.div>

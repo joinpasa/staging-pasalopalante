@@ -42,9 +42,13 @@ export interface Ribbon3DShape {
    *   what it wraps. A turn in plain view always pinches or bites the outline, which the brand rules forbid, so auto
    *   never puts one there.
    * - "none": the front face all the way.
+   * - "free" (look B's default): one visible satin twist where it shows best, on the gentlest part of the longest free
+   *   run, clear of the tips, the loop, everything it wraps and the edges of `view`; "auto" if there is no such run.
    * - positions along the ribbon (0 to 1): a visible twist there (it necks like a real ribbon; use with care).
    */
-  twists?: "auto" | "none" | number[];
+  twists?: "auto" | "none" | "free" | number[];
+  /** "free" twists stay inside this part of the viewBox (what can be seen of it), a width in from its edges */
+  view?: { x0: number; y0: number; x1: number; y1: number };
   /** a visible twist's length in ribbon widths (default 3); hidden ones are as quick as their hiding place needs */
   twistLength?: number;
   /**
@@ -250,10 +254,53 @@ export function ribbonStrip(
   // ---- twists: where the ribbon turns over ----
   type Twist = { s: number; half: number; dir: 1 | -1 };
   const tw: Twist[] = [];
-  if (Array.isArray(twists)) {
+  // look B's one visible twist ("free"): every place it could go, scored by how straight the ribbon runs there, with a
+  // nudge towards the middle of the ribbon, where the eye is
+  const freeTwist = (): Twist | null => {
+    const half = ((shape.twistLength ?? 2.6) * wmax) / 2;
+    const pad = wmax * 1.2;
+    const reach = half * 1.25;
+    const blocked: [number, number][] = [
+      [-Infinity, tip + pad],
+      [total - tip - pad, Infinity],
+      ...loops.map((L): [number, number] => [L.s0 - pad, L.s1 + pad]),
+      ...passes.map((p): [number, number] => [arc[p.i0] - pad, arc[p.i1] + pad]),
+    ];
+    const v = shape.view;
+    const inset = wmax * 0.9;
+    let best: Twist | null = null;
+    let bestScore = Infinity;
+    for (let i = 0; i < n; i++) {
+      const s = arc[i];
+      if (blocked.some(([a, b]) => s + reach > a && s - reach < b)) continue;
+      let bend = 0;
+      let k = 0;
+      let seen = true;
+      for (let j = i; j >= 0 && arc[j] >= s - reach; j--) {
+        bend += Math.abs(curvS[j]);
+        k++;
+        if (v && (px[j] < v.x0 + inset || px[j] > v.x1 - inset || py[j] < v.y0 + inset || py[j] > v.y1 - inset)) seen = false;
+      }
+      for (let j = i + 1; j < n && arc[j] <= s + reach; j++) {
+        bend += Math.abs(curvS[j]);
+        k++;
+        if (v && (px[j] < v.x0 + inset || px[j] > v.x1 - inset || py[j] < v.y0 + inset || py[j] > v.y1 - inset)) seen = false;
+      }
+      if (!seen) continue;
+      const score = (bend / Math.max(1, k)) * wmax * 4 + Math.abs(s / total - 0.5);
+      if (score < bestScore) {
+        bestScore = score;
+        best = { s, half, dir: 1 };
+      }
+    }
+    return best;
+  };
+  const free = twists === "free" ? freeTwist() : null;
+  if (free) tw.push(free);
+  else if (Array.isArray(twists)) {
     const half = ((shape.twistLength ?? 3) * wmax) / 2;
     for (const f of twists) tw.push({ s: f * total, half, dir: 1 });
-  } else if (twists === "auto") {
+  } else if (twists === "auto" || twists === "free") {
     const half = ((shape.twistLength ?? 1.2) * wmax) / 2;
     if (loops.length > 0 && !shape.drawOn) {
       // under the crossing: the entry leg passes beneath the exit leg at the cycloid angle -tc, where
@@ -281,7 +328,7 @@ export function ribbonStrip(
       if (best) tw.push({ s: (arc[best.i0] + arc[best.i1]) / 2, half, dir: 1 });
     }
   }
-  const hiddenTwists = !Array.isArray(twists);
+  const hiddenTwists = !Array.isArray(twists) && !free;
 
   // ---- roll (bank + twists) and depth ----
   const roll = new Float64Array(n);

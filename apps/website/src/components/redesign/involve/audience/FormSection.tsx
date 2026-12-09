@@ -49,10 +49,10 @@ export default function FormSection({
                   </li>
                 ))}
               </ul>
-              <p className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.98rem] font-semibold">
+              <p className="mt-8 flex flex-wrap items-center gap-x-2 text-base font-semibold">
                 <Mail size={18} aria-hidden="true" />
                 {c.questions}{" "}
-                <a href="mailto:info@passkindnessforward.com" className="font-850 underline decoration-2 underline-offset-4">
+                <a href="mailto:info@passkindnessforward.com" className="inline-flex min-h-[44px] items-center font-850 underline decoration-2 underline-offset-4">
                   info@passkindnessforward.com
                 </a>
               </p>

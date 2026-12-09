@@ -9,7 +9,11 @@ import LiveNumbers from "./LiveNumbers";
 import ProofSection from "./ProofSection";
 import RealStories from "./RealStories";
 import ClosingCta from "./ClosingCta";
-import { useScrollTriggerRefresh } from "./motion";
+import { useHomeScrollSync } from "./motion";
+import { ScrollTrigger } from "@/lib/motion";
+
+// development only: lets the scroll-alignment harness read every trigger's start and end (stripped from builds)
+if (import.meta.env.DEV && typeof window !== "undefined") (window as unknown as { __ST?: typeof ScrollTrigger }).__ST = ScrollTrigger;
 
 // The globe section gets its own chunk; three.js itself only loads when the section comes near.
 const WaveMap = lazy(() => import("./WaveMap"));
@@ -24,7 +28,8 @@ const WaveMap = lazy(() => import("./WaveMap"));
  * Pinned sections are created in page order (the story first), which ScrollTrigger needs to place them right.
  */
 export default function HomeSections() {
-  useScrollTriggerRefresh();
+  // every scroll-linked part re-measured whenever the page changes height; #links and reloads land right
+  useHomeScrollSync();
   return (
     <>
       <WhyStory />

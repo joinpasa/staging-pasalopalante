@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "@shared/contexts/LanguageContext";
-import { gsap } from "@/lib/motion";
+import { gsap, prefersReducedMotion } from "@/lib/motion";
 import centre from "@/assets/home/ripple-center.webp";
 import { useHomeCopy } from "./copy";
 
@@ -18,8 +18,8 @@ const RINGS = [
   { n: 81, r: 55, d: 2.1, photo: false },
   { n: 243, r: 63, d: 1.15, photo: false },
 ];
-// the dot rounds cross from the magenta block onto the white, so only colours that read on both
-const DOTS = ["bg-pkf-gold", "bg-pkf-sky", "bg-pkf-navy"];
+// the dot rounds, in colours that read on the magenta field
+const DOTS = ["bg-pkf-gold", "bg-white", "bg-pkf-navy"];
 const STEP_AT = [0, 1, 2, 3];
 
 function roundAt(p: number) {
@@ -31,10 +31,12 @@ function roundAt(p: number) {
 }
 
 /**
- * The idea, on white with a magenta block behind the photos: one real person in the middle, and rings of real people
+ * The idea, on a full-bleed magenta field after the white videos: one real person in the middle, and rings of real people
  * spreading out as you scroll, 3, then 9, then 27, then dots for the rounds after, while the number rolls from 1
- * to 1,162,261,467 (3 to the 19th power), labelled as an illustration (it is maths, not a count). The section pins
- * while it plays; everything is visible at every scroll position, and reduced motion shows the finished picture.
+ * to 1,162,261,467 (3 to the 19th power), labelled as an illustration (it is maths, not a count). The stage stays on
+ * screen while it plays: the section is made taller and the stage sticks to the top with CSS (position: sticky), not a
+ * script pin, so on a phone it never jumps or lags behind a flick, and a changing address bar can't move it. Everything
+ * is visible at every scroll position, and reduced motion shows the finished picture.
  */
 export default function RippleIdea() {
   const { lang } = useLanguage();
@@ -43,7 +45,9 @@ export default function RippleIdea() {
   const sectionRef = useRef<HTMLElement>(null);
   const vizRef = useRef<HTMLDivElement>(null);
   const [round, setRound] = useState(0);
-  const [pinned, setPinned] = useState(false);
+  // the stage sticks while the rounds play; `pinned` is how many screens of scroll that takes (0: not playing)
+  // (worked out on the first render too, so the section is its full height from the start, not a frame later)
+  const [pinned, setPinned] = useState(() => (prefersReducedMotion() ? 0 : window.matchMedia("(min-width: 1024px)").matches ? 1.7 : 1.35));
 
   const rings = useMemo(() => {
     let k = 0;
@@ -73,7 +77,8 @@ export default function RippleIdea() {
           setRound(ROUNDS);
           return;
         }
-        setPinned(true);
+        // long enough to read each round, short enough not to stall the page (shorter still on a phone)
+        setPinned(desktop ? 1.7 : 1.35);
         const q = gsap.utils.selector(viz);
         gsap.set(q("[data-ring] > *"), { scale: 0, opacity: 0 });
         gsap.set(q("[data-guide]"), { strokeDashoffset: 1 });
@@ -82,10 +87,9 @@ export default function RippleIdea() {
           scrollTrigger: {
             trigger: section,
             start: "top top",
-            end: desktop ? "+=240%" : "+=200%",
-            pin: true,
+            end: "bottom bottom",
             scrub: 0.6,
-            anticipatePin: 1,
+            invalidateOnRefresh: true,
             onUpdate: (self) => setRound(roundAt(self.progress)),
           },
         });
@@ -97,7 +101,7 @@ export default function RippleIdea() {
         tl.to(q("[data-zoom]"), { scale: desktop ? 0.74 : 0.7, duration: 0.3, ease: "power1.inOut" }, 0.62);
         tl.to({}, { duration: 0.06 }, 0.94);
         return () => {
-          setPinned(false);
+          setPinned(0);
           tl.scrollTrigger?.kill();
           tl.kill();
         };
@@ -111,11 +115,18 @@ export default function RippleIdea() {
   const value = Math.pow(3, shown);
 
   return (
-    <section ref={sectionRef} id="idea" className="relative overflow-hidden bg-white text-pkf-navy">
+    <section
+      ref={sectionRef}
+      id="idea"
+      className="relative bg-pkf-magenta text-white"
+      style={pinned ? { height: `${Math.round((1 + pinned) * 100)}svh` } : undefined}
+    >
+      {/* the stage: sticks to the top of the screen while the rounds play (the section's extra height is the scroll) */}
+      <div data-sticky-stage={pinned ? "" : undefined} className={`overflow-hidden ${pinned ? "sticky top-0 h-[100svh]" : ""}`}>
       <div className="mx-auto grid min-h-[100svh] max-w-[1440px] grid-cols-1 content-center gap-4 px-5 pb-8 pt-20 md:px-10 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-14 lg:py-16">
         {/* words */}
         <div className="relative z-[2] lg:col-span-5">
-          <p className="tag-bar tag-bar--magenta tag-tilt-l text-base font-extrabold md:text-lg">{c.eyebrow}</p>
+          <p className="tag-bar tag-bar--white tag-tilt-l text-base font-extrabold md:text-lg">{c.eyebrow}</p>
           <h2 className="display-xl mt-4 md:mt-6">
             <span className="hl-light block">{c.line1}</span>
             <span className="hl-heavy block">{c.line2}</span>
@@ -136,7 +147,7 @@ export default function RippleIdea() {
           </div>
 
           <div className="mt-3 md:mt-8">
-            <p className="giant tabular-nums leading-[0.9] text-pkf-magenta" style={{ fontSize: "clamp(2.4rem, 0.8rem + 3.6vw, 4.6rem)" }} aria-live="off">
+            <p className="giant tabular-nums leading-[0.9] text-white" style={{ fontSize: "clamp(2.4rem, 0.8rem + 3.6vw, 4.6rem)" }} aria-live="off">
               {value.toLocaleString(locale)}
             </p>
             <p className="mt-3 flex flex-wrap items-center gap-3">
@@ -145,11 +156,11 @@ export default function RippleIdea() {
                 {c.round} {shown} / {ROUNDS}
               </span>
             </p>
-            <p className="mt-3 max-w-md border-s-4 border-pkf-magenta ps-3 text-sm font-semibold leading-snug md:text-base">{c.note}</p>
+            <p className="mt-3 max-w-md border-s-4 border-pkf-gold ps-3 text-base font-semibold leading-snug">{c.note}</p>
           </div>
           <div className="mt-5 hidden gap-2 md:flex" aria-hidden="true">
             {STEP_AT.map((_, i) => (
-              <span key={i} className={`h-2 flex-1 transition-colors duration-300 ${i <= step ? "bg-pkf-magenta" : "bg-pkf-magenta/15"}`} />
+              <span key={i} className={`h-2 flex-1 border-2 border-white transition-colors duration-300 ${i <= step ? "bg-white" : "bg-transparent"}`} />
             ))}
           </div>
         </div>
@@ -163,8 +174,6 @@ export default function RippleIdea() {
             className="relative mx-auto aspect-square w-[min(80vw,46svh)] lg:w-[min(52vw,82vh,820px)]"
           >
             <div data-zoom className="absolute inset-0">
-              {/* the magenta block behind the photos; the dot rounds spill out onto the white */}
-              <span className="absolute inset-[1.5%] bg-pkf-magenta" aria-hidden="true" />
               <div className="absolute inset-0">
                 <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
                   {RINGS.map((ring, ri) => (
@@ -175,9 +184,8 @@ export default function RippleIdea() {
                       cy="50"
                       r={ring.r}
                       fill="none"
-                      stroke={ri >= 3 ? "#0e234b" : ri % 2 ? "#fdb813" : "#ffffff"}
-                      strokeOpacity={ri >= 3 ? 0.35 : 1}
-                      strokeWidth={ri < 3 ? 0.35 : 0.25}
+                      stroke={ri % 2 ? "#fdb813" : "#ffffff"}
+                      strokeWidth={ri < 3 ? 0.35 : 0.2}
                       pathLength={1}
                       strokeDasharray="1 1"
                     />
@@ -219,6 +227,7 @@ export default function RippleIdea() {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

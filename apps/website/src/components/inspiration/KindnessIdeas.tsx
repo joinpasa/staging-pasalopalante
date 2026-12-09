@@ -133,7 +133,7 @@ export default function KindnessIdeas() {
             })}
           </motion.div>
         </AnimatePresence>
-        <p className="mt-10 text-sm font-semibold text-pkf-navy/80">{story.ideas.shareHint}</p>
+        <p className="mt-10 text-base font-semibold text-pkf-navy/80">{story.ideas.shareHint}</p>
       </div>
 
       <Dialog open={openIdea !== null} onOpenChange={(o) => !o && setOpenIdea(null)}>

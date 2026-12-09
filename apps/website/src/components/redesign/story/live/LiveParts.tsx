@@ -46,7 +46,7 @@ export function LiveVisual() {
         anchors={[pt(-60, 470), pt(300, 560), pt(700, 420)]}
         width={640}
         height={600}
-        tone="sun"
+        tone="sunset"
         px={62}
         pxSmall={40}
         tip={200}

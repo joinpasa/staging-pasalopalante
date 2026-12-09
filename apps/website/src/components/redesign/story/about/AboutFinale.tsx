@@ -64,7 +64,7 @@ export default function AboutFinale() {
           anchors={D_RIBBON}
           width={D.W}
           height={D.H}
-          tone="sun"
+          tone="sunset"
           wmin={58}
           wmax={72}
           px={72}
@@ -119,7 +119,7 @@ export default function AboutFinale() {
           anchors={M_RIBBON}
           width={M.W}
           height={M.H}
-          tone="sun"
+          tone="sunset"
           wmin={32}
           wmax={40}
           px={42}
@@ -160,7 +160,7 @@ export default function AboutFinale() {
                   {i + 1}
                 </span>
                 <span className="mt-6 block text-xl font-extrabold leading-tight">{s.t}</span>
-                <span className="mt-2 block text-[0.95rem] font-medium leading-relaxed" style={{ opacity: 0.92 }}>
+                <span className="mt-2 block text-base font-medium leading-relaxed" style={{ opacity: 0.92 }}>
                   {s.b}
                 </span>
               </>
@@ -186,14 +186,14 @@ export default function AboutFinale() {
                 ) : (
                   <div className="flex w-full flex-col rounded-[6px] p-6" style={{ background: col.bg, color: col.ink }}>
                     {inner}
-                    <span className="mt-4 flex flex-col gap-1.5">
+                    <span className="mt-2 flex flex-col">
                       {HANDLES.map((h) => (
                         <a
                           key={h.handle}
                           href={h.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 text-[0.98rem] font-extrabold underline-offset-4 hover:underline"
+                          className="inline-flex min-h-[44px] items-center gap-2 text-base font-extrabold underline-offset-4 hover:underline"
                         >
                           <Instagram size={16} aria-hidden="true" />
                           {h.handle}

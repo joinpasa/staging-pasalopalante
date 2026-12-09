@@ -4,6 +4,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
 import { SmoothScroll } from "@/lib/motion";
 import { useScrollTriggerRefresh } from "@/components/home/motion";
+import { useScrollToHash } from "@/hooks/useScrollToHash";
 import { useStoryCopy } from "@/components/redesign/story/copy";
 import AboutHero from "@/components/redesign/story/about/AboutHero";
 import AboutMission from "@/components/redesign/story/about/AboutMission";
@@ -20,6 +21,8 @@ import AboutFacts from "@/components/redesign/story/about/AboutFacts";
 export default function AboutPage() {
   const s = useStoryCopy();
   useScrollTriggerRefresh();
+  // links straight to a chapter (/about#chapter-3) land on it once the page has loaded
+  useScrollToHash();
 
   return (
     <SmoothScroll>

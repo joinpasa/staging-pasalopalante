@@ -118,7 +118,7 @@ export default function ContactPage() {
                     anchors={[pt(-70, 236), pt(720, 540)]}
                     width={W}
                     height={H}
-                    tone="sun"
+                    tone="sky"
                     wmin={64}
                     wmax={84}
                     tip={200}

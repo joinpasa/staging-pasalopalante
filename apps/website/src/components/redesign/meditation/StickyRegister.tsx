@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
@@ -9,12 +9,14 @@ import { phaseAt, useNow } from "./time";
  * Phones: most people open this page from Instagram or WhatsApp, so the Pre-register button stays within thumb reach.
  * It waits until the opening and its own button have scrolled away, steps aside once the form is on screen (and for
  * the close after it), waits while the five-minute pause is running, and goes for good after someone registers.
- * Bottom centre, clear of the back-to-top button on the left and the chat button on the right.
+ * Bottom centre, clear of the back-to-top button on the left and the chat button on the right. It also steps aside
+ * while a link or button of the page passes under it, and while one of the page's own Pre-register buttons is on screen.
  */
 export default function StickyRegister() {
   const m = useMeditationCopy();
   const reduce = useReducedMotion();
   const now = useNow(60_000);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const [inReach, setInReach] = useState(false);
   const [registered, setRegistered] = useState(false);
   const [breathing, setBreathing] = useState(false);
@@ -33,6 +35,27 @@ export default function StickyRegister() {
   useEffect(() => {
     const phone = window.matchMedia("(max-width: 767.98px)");
     let raf = 0;
+    let timer = 0;
+    let lastBlocked = -Infinity;
+    // something under the button's spot (bottom centre) that someone might want to tap, or one of the page's own
+    // Pre-register buttons already on screen
+    const blocked = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      for (const y of [vh - 72, vh - 48, vh - 26])
+        for (const x of [vw / 2 - 96, vw / 2, vw / 2 + 96])
+          for (const el of document.elementsFromPoint(x, y)) {
+            if (wrapRef.current?.contains(el)) continue;
+            if (el.closest("a[href], button, input, select, textarea, summary, [role='button']")) return true;
+            break; // only what is on top there
+          }
+      for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="#register"]')) {
+        if (wrapRef.current?.contains(a)) continue;
+        const r = a.getBoundingClientRect();
+        if (r.height > 0 && r.top >= 0 && r.bottom <= vh) return true;
+      }
+      return false;
+    };
     const check = () => {
       raf = 0;
       const top = document.getElementById("top");
@@ -40,7 +63,13 @@ export default function StickyRegister() {
       if (!phone.matches || !top || !form) return setInReach(false);
       const passedOpening = top.getBoundingClientRect().bottom < 0;
       const formAhead = form.getBoundingClientRect().top > window.innerHeight * 0.9;
-      setInReach(passedOpening && formAhead);
+      const now = performance.now();
+      if (passedOpening && formAhead && blocked()) lastBlocked = now;
+      // a short hold, so the button does not flicker while a row of links scrolls past
+      const clear = now - lastBlocked > 350;
+      setInReach(passedOpening && formAhead && clear);
+      window.clearTimeout(timer);
+      if (!clear) timer = window.setTimeout(onScroll, 400);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(check);
@@ -51,6 +80,7 @@ export default function StickyRegister() {
     phone.addEventListener("change", onScroll);
     return () => {
       if (raf) cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       phone.removeEventListener("change", onScroll);
@@ -64,6 +94,7 @@ export default function StickyRegister() {
       {show && (
         <motion.div
           key="sticky-register"
+          ref={wrapRef}
           className="fixed inset-x-0 z-40 flex justify-center md:hidden"
           style={{ bottom: "max(22px, calc(env(safe-area-inset-bottom) + 12px))", pointerEvents: "none" }}
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24 }}

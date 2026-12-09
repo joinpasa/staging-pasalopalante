@@ -11,7 +11,7 @@ import LoopVideo from "@/components/brand/LoopVideo";
 import RollingNumber from "@/components/brand/RollingNumber";
 import { useHomeCopy, type HomeCopy } from "./copy";
 import { useCountryCounts } from "./data";
-import { useScrub } from "./motion";
+import { useScrub, useScrubEach } from "./motion";
 import { majorPartnerLogos } from "./partners";
 import { NYC_VIDEO_URL, WHY_FACTS, type WhyFact } from "./why-facts";
 import InstagramEmbed from "./InstagramEmbed";
@@ -434,10 +434,15 @@ function PinnedStory() {
         tl.set(el, { autoAlpha: 0 }, at + 0.3);
       };
 
-      // 1. connected, then disconnected: the frames start close and drift apart, the second line lands, the tip peeks
+      // 1. connected, then disconnected: the second line rises in as the story comes up the screen, so the first beat
+      // is whole when the pin starts; then the frames drift apart and the tip peeks
       gsap.set(cards, { xPercent: -50, yPercent: -50, transformOrigin: "50% 50%" });
+      gsap.fromTo(
+        q(".why-l2 [data-rise]"),
+        { yPercent: 112 },
+        { yPercent: 0, ease: "power2.out", stagger: 0.06, scrollTrigger: { trigger: section, start: "top 60%", end: "top 6%", scrub: 0.6, invalidateOnRefresh: true } },
+      );
       tl.fromTo(cards, { ...rel(NEAR) }, { ...abs(APART), duration: 1.05, ease: "power1.inOut", stagger: 0.04 }, 0.2);
-      tl.fromTo(q(".why-l2 [data-rise]"), { yPercent: 112 }, { yPercent: 0, duration: 0.42, stagger: 0.035 }, 0.3);
       tl.fromTo(rib, { t: 0, h: 0 }, { t: 0, h: 0.85, duration: 0.7, ease: "power1.out", immediateRender: false }, 0.75);
       out(b1, AT.lone - 0.3);
       // 2-4. the reasons: each wipes in on its own full-bleed colour field (sky from the left, orange from below,
@@ -858,12 +863,21 @@ function ScrollStory() {
       const box = () => q("[data-frames]")[0] as HTMLElement;
       const cards = q("[data-pos]");
       tl.fromTo(cards, { ...poseVars(M_NEAR, M_NEAR, box) }, { ...poseVars(M_APART, M_NEAR, box), duration: 1, ease: "power1.inOut", stagger: 0.04 }, 0.15);
-      tl.fromTo(q("[data-rise]"), { yPercent: 112 }, { yPercent: 0, duration: 0.5, stagger: 0.04, ease: "power2.out" }, 0.45);
       const rib = { h: 0 };
       tl.fromTo(rib, { h: 0 }, { h: 1.2, duration: 0.6, ease: "power1.out", immediateRender: false }, 0.7);
       return () => tipRef.current?.setKeys(0, rib.h);
     },
     { start: "top 70%", end: "bottom 45%" },
+  );
+
+  // the opening's second line rises as the heading comes up the screen, and is up once the heading is all on screen
+  const lineRef = useRef<HTMLHeadingElement>(null);
+  useScrub(
+    lineRef,
+    (tl, q) => {
+      tl.fromTo(q("[data-rise]"), { yPercent: 112 }, { yPercent: 0, duration: 0.5, stagger: 0.05, ease: "power2.out" }, 0);
+    },
+    { start: "top bottom", end: "bottom 96%" },
   );
 
   // 5. kindness: the frames fly in together, the ribbon loops round them, each frame moves on to its kind moment
@@ -922,7 +936,8 @@ function ScrollStory() {
     <section ref={ref} aria-label={c.label} className="relative overflow-hidden bg-white pb-16 text-pkf-navy md:pb-24">
       {/* 1. connected */}
       <div ref={openRef} className="relative pt-4">
-        <div data-frames className="relative mx-auto h-[min(66vw,500px)] w-full max-w-[760px]">
+        {/* a little shorter on a short phone, so the opening line is whole on the first screen */}
+        <div data-frames className="relative mx-auto h-[min(66vw,500px,34svh)] w-full max-w-[760px]">
           {PEOPLE.map((id, i) => (
             <PlacedCard key={id} id={id} i={i} at={M_NEAR[i]} show="apart" width="40vw" />
           ))}
@@ -930,7 +945,7 @@ function ScrollStory() {
         <StoryRibbon ref={tipRef} anchors={M_TIP} px={mPx} pxSmall={mPx} tone="sun" progress={whole} className="relative mt-2 h-[64px] w-full" />
         <Chapter className="mt-2">
           <ConnectedFact />
-          <h2 className="mt-6 text-[clamp(1.9rem,1rem+3.6vw,3.4rem)] leading-[1.06] tracking-[-0.03em]">
+          <h2 ref={lineRef} className="mt-6 text-[clamp(1.9rem,1rem+3.6vw,3.4rem)] leading-[1.06] tracking-[-0.03em]">
             <span className="hl-light block">{c.line1}</span>
             <span className="hl-heavy mt-1 block">
               {c.line2.split(" ").map((w, i, all) => (
@@ -1094,15 +1109,18 @@ const phoneRest = "text-[clamp(1.45rem,1rem+2vw,2.2rem)]";
  */
 function ReasonPanel({ tone, tag, tilt, from, children }: { tone: Tone; tag: string; tilt: string; from: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  // the field wipes in as it comes up the screen
   useScrub(
     ref,
-    (tl, q) => {
-      tl.fromTo(ref.current, { clipPath: from }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power3.inOut" }, 0);
-      tl.fromTo(q("[data-rise]"), { yPercent: 112 }, { yPercent: 0, duration: 0.45, stagger: 0.15, ease: "power2.out" }, 0.25);
-      tl.fromTo(q("[data-up]"), UP_FROM, { ...UP_TO, duration: 0.35, stagger: 0.06, ease: "power2.out" }, 0.4);
+    (tl) => {
+      tl.fromTo(ref.current, { clipPath: from }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1, ease: "power3.inOut" }, 0);
     },
-    { start: "top 94%", end: "top 30%" },
+    { start: "top 96%", end: "top 48%" },
   );
+  // and each number and line comes up on its own as it reaches the screen (a tall panel on a short phone never
+  // finishes its words below the fold)
+  useScrubEach(ref, "[data-rise]", { yPercent: 112 }, { yPercent: 0 }, { start: "top 100%", end: "top 76%" });
+  useScrubEach(ref, "[data-up]", UP_FROM, UP_TO, { start: "top 100%", end: "top 84%" });
   return (
     <div ref={ref} className={`${FIELD[tone]} py-14 md:py-20`}>
       <Chapter>

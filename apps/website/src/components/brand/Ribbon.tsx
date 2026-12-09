@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { RIBBON_GRADIENTS, progressRange, ribbonDepthOn, ribbonOriginal, type RibbonProgress, ribbonGeometry, type Anchor, type RibbonOptions, type RibbonTone } from "@/lib/ribbon";
+import { RIBBON_GRADIENTS, RIBBON_MIDS, progressRange, ribbonDepthOn, ribbonOriginal, type RibbonProgress, ribbonGeometry, type Anchor, type RibbonOptions, type RibbonTone } from "@/lib/ribbon";
 import type { DepthOptions } from "@/lib/ribbonDepth";
 import { gsap, ScrollTrigger } from "@/lib/motion";
 import RibbonDepthSvg from "./RibbonDepth";
@@ -410,6 +410,7 @@ function FlatRibbonSvg({
       <defs>
         <linearGradient id={`g${uid}`} gradientUnits="userSpaceOnUse" {...gv}>
           <stop offset="0" stopColor={c0} />
+          <stop offset="0.5" stopColor={RIBBON_MIDS[tone]} />
           <stop offset="1" stopColor={c1} />
         </linearGradient>
         <mask id={`m${uid}`} maskUnits="userSpaceOnUse" x={-width} y={-height} width={width * 3} height={height * 3}>

@@ -72,7 +72,7 @@ export default function IdeasHero() {
                 <ArrowDown size={18} aria-hidden="true" />
               </a>
             </Magnetic>
-            <Link to="/#get-involved-inline" className="link-draw inline-flex items-center gap-2 text-base">
+            <Link to="/#get-involved-inline" className="link-draw relative inline-flex items-center gap-2 text-base before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-['']">
               {s.common.pledge}
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
@@ -93,7 +93,7 @@ export default function IdeasHero() {
               anchors={[pt(-70, 200), pt(720, 340)]}
               width={W}
               height={H}
-              tone="sun"
+              tone="ember"
               wmin={64}
               wmax={84}
               tip={200}

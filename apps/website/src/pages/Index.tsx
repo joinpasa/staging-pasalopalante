@@ -6,7 +6,6 @@ import SEO from "@/components/SEO";
 import HomeHero from "@/components/home/HomeHero";
 import { MeditationBanner } from "@/components/home/MeditationDay";
 import { SmoothScroll } from "@/lib/motion";
-import { useScrollToHash } from "@/hooks/useScrollToHash";
 
 // Below the fold: one lazy chunk (the pledge form, photo grids and motion), so the hero paints first.
 const HomeSections = lazy(() => import("@/components/home/HomeSections"));
@@ -15,10 +14,10 @@ const HomeSections = lazy(() => import("@/components/home/HomeSections"));
  * Homepage, Dec 2026 redesign (local only; go-live round 9 Dec): the World Meditation Day bar, the hero, the "why"
  * story, World Meditation Day, how to join, four ways to take part, live numbers, the globe with the latest pledges,
  * the world strip, the idea, proof, real stories, one closing call to action. Anchors other pages link to are kept:
- * #join, #how-it-works, #get-involved-inline, #proof and #story.
+ * #join, #how-it-works, #get-involved-inline, #proof and #story. A #link is followed by the sections themselves
+ * (useHomeScrollSync in HomeSections), once they have loaded and been measured.
  */
 const Index = () => {
-  useScrollToHash();
   return (
     <SmoothScroll>
       <div className="min-h-screen bg-white">
@@ -37,7 +36,11 @@ const Index = () => {
           </Suspense>
         </main>
         <Footer />
-        <ScrollToTop />
+        {/* back to the top: on a computer only here. On a phone the button sat over the pledge form, the story and the
+            ripple the whole way down, and a phone has its own quick way back up (and the navbar returns on any scroll up) */}
+        <div className="hidden lg:block">
+          <ScrollToTop />
+        </div>
       </div>
     </SmoothScroll>
   );

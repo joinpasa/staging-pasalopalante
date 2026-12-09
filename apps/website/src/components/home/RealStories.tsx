@@ -1,7 +1,7 @@
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import DragCarousel from "@/components/brand/DragCarousel";
 import { useHomeCopy } from "./copy";
-import { RiseHeadline } from "./motion";
+import { FieldWipe, RiseHeadline } from "./motion";
 
 // Real moments shared by people in the movement (crops of photos already on the site), in the order of copy.stories.cards.
 const photos = import.meta.glob<string>("../../assets/home/story-*.webp", { eager: true, import: "default", query: "?url" });
@@ -23,7 +23,7 @@ const SKIP = new Set([3]);
 const BLOCKS = [
   "bg-pkf-sky text-pkf-navy",
   "bg-pkf-orange text-pkf-navy",
-  "bg-pkf-gold text-pkf-navy",
+  "bg-white text-pkf-navy",
   "bg-pkf-magenta text-white",
 ];
 
@@ -57,7 +57,7 @@ export default function RealStories() {
       <blockquote className="text-[1.15rem] font-semibold leading-snug md:text-[1.4rem]">{es ? QUOTE.es : QUOTE.en}</blockquote>
       <figcaption className="mt-6">
         <span className="tag-bar tag-bar--white text-lg font-extrabold">{QUOTE.author}</span>
-        <span className="mt-2 block text-sm font-semibold">{es ? QUOTE.title.es : QUOTE.title.en}</span>
+        <span className="mt-2 block text-base font-semibold">{es ? QUOTE.title.es : QUOTE.title.en}</span>
       </figcaption>
     </figure>,
     ...cards.map((card, k) => (
@@ -67,14 +67,16 @@ export default function RealStories() {
         </div>
         <figcaption className={`px-5 pb-5 pt-4 md:px-6 ${BLOCKS[k % BLOCKS.length]}`}>
           <span className="block text-xl font-extrabold leading-tight md:text-2xl">{card.name}</span>
-          <span className="mt-1 block text-[0.98rem] font-semibold leading-snug">{card.line}</span>
+          <span className="mt-1 block text-base font-semibold leading-snug">{card.line}</span>
         </figcaption>
       </figure>
     )),
   ];
 
   return (
-    <section id="stories" className="relative overflow-hidden bg-white pb-16 pt-20 md:pb-24 md:pt-28">
+    <section id="stories" className="relative isolate scroll-mt-[72px] overflow-hidden bg-white pb-16 pt-20 md:pb-24 md:pt-28">
+      {/* a gold field wipes in from the left after the white press part (a white card takes the gold card's place) */}
+      <FieldWipe tone="bg-pkf-gold" from="left" />
       <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
         <p className="tag-bar tag-bar--sky tag-tilt-l text-base font-extrabold md:text-lg">{c.eyebrow}</p>
         <RiseHeadline

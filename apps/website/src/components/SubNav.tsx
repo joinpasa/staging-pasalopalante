@@ -34,16 +34,17 @@ const SubNav = () => {
       { id: "volunteer", label: t.inspiration.anchorVolunteer },
     ];
   } else if (pathname === "/media") {
-    // in page order (Dec 2026 press room: fact sheet, kit and contacts sit above the coverage)
+    // in page order (9 Dec 2026: the coverage comes first, the fact sheet, kit and contacts further down)
     items = [
-      { id: "fact-sheet", label: story.media.factTitle },
-      { id: "kit", label: story.media.kitTitle },
-      { id: "press-contacts", label: story.media.contactTitle },
-      { id: "featured", label: t.navbar.mediaFeatured },
+      // the whole coverage block (the sheet's Featured picks sit at its top when there are any; none on 9 Dec)
+      { id: "coverage", label: story.media.jumpCoverage },
       // Articles and Digital Press are one event-grouped area now (2 Dec 2026).
       { id: "articles", label: t.navbar.mediaArticles },
       { id: "videos", label: t.navbar.mediaVideos },
       { id: "social", label: t.navbar.mediaSocial },
+      { id: "fact-sheet", label: story.media.factTitle },
+      { id: "kit", label: story.media.kitTitle },
+      { id: "press-contacts", label: story.media.contactTitle },
     ];
   }
 

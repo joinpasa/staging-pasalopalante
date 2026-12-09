@@ -220,7 +220,8 @@ function ZoneSelect({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       aria-label={label}
-      className={`h-11 max-w-full rounded-[4px] border-2 px-3 text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-pkf-magenta ${
+      // 16px on phones, or iPhones zoom the page in when the list opens
+      className={`h-11 max-w-full rounded-[4px] border-2 px-3 text-base font-bold outline-none focus-visible:ring-2 focus-visible:ring-pkf-magenta md:text-sm ${
         tone === "dark" ? "border-pkf-navy/25 bg-white text-pkf-navy" : "border-pkf-navy/25 bg-white text-pkf-navy"
       }`}
     >
@@ -676,7 +677,7 @@ export default function LivePage() {
                   <div className="flex flex-1 flex-col gap-2.5 p-7">
                     <p className="text-sm font-extrabold text-pkf-magenta">{c.place}</p>
                     <h3 className="text-xl font-extrabold leading-snug text-pkf-navy">{c.title}</h3>
-                    <p className="text-[15px] font-medium leading-relaxed text-pkf-navy/85">{c.body}</p>
+                    <p className="text-base font-medium leading-relaxed text-pkf-navy/85">{c.body}</p>
                   </div>
                 </motion.article>
               ))}
@@ -695,7 +696,7 @@ export default function LivePage() {
                   <a key={g.title} href={g.href} {...(g.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer", onClick: () => trackEvent("watch_recording_click", { placement: "glance_tile" }) } : {})} className="group flex flex-col gap-1.5 rounded-[6px] bg-white px-5 py-4 shadow-[0_0_0_1px_#dcecf5] transition-shadow hover:shadow-[0_0_0_2px_#d81b60]">
                     <span className="text-sm font-extrabold text-pkf-magenta">{g.top}</span>
                     <span className="text-base font-extrabold text-pkf-navy">{g.title}</span>
-                    <span className="text-sm font-medium leading-snug text-pkf-navy/80">{g.body}</span>
+                    <span className="text-base font-medium leading-snug text-pkf-navy/80 lg:text-sm">{g.body}</span>
                   </a>
                 ))}
               </div>
@@ -761,7 +762,7 @@ export default function LivePage() {
               </div>
             ))}
             <p className="mt-8">
-              <Link to="/partners" className="text-base font-extrabold text-pkf-navy underline decoration-pkf-magenta decoration-2 underline-offset-4 hover:text-pkf-magenta">
+              <Link to="/partners" className="inline-flex min-h-[44px] items-center text-base font-extrabold text-pkf-navy underline decoration-pkf-magenta decoration-2 underline-offset-4 hover:text-pkf-magenta">
                 {tx.partnersLink}
               </Link>
             </p>
@@ -805,7 +806,7 @@ export default function LivePage() {
                     {i + 1}
                   </span>
                   <h3 className="text-base font-extrabold leading-snug sm:text-lg">{title}</h3>
-                  <p className="text-sm font-medium leading-relaxed text-pkf-navy/85">{body}</p>
+                  <p className="text-base font-medium leading-relaxed text-pkf-navy/85 lg:text-sm">{body}</p>
                 </li>
               ))}
             </ol>
@@ -948,7 +949,7 @@ export default function LivePage() {
               <a href={HERO_GOOGLE_CAL} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("add_to_calendar_click", { placement: "faq" })} className={btnPrimary}>
                 <CalendarPlus size={18} aria-hidden="true" /> {tx.addCal}
               </a>
-              <a href="/" className="inline-flex items-center gap-1.5 text-base font-extrabold text-pkf-navy underline decoration-pkf-magenta decoration-2 underline-offset-4 hover:text-pkf-magenta">
+              <a href="/" className="inline-flex min-h-[44px] items-center gap-1.5 text-base font-extrabold text-pkf-navy underline decoration-pkf-magenta decoration-2 underline-offset-4 hover:text-pkf-magenta">
                 {tx.joinMovement}
               </a>
             </div>

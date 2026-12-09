@@ -49,7 +49,7 @@ export default function LiveNumbers() {
   const big = "giant block text-[clamp(2.6rem,1.4rem+3.2vw,4.4rem)] leading-[0.95]";
 
   return (
-    <section ref={ref} id="live-numbers" aria-labelledby="live-title" className="relative bg-white pb-20 pt-20 text-pkf-navy md:pb-28 md:pt-28">
+    <section ref={ref} id="live-numbers" aria-labelledby="live-title" className="relative scroll-mt-[72px] bg-white pb-20 pt-20 text-pkf-navy md:pb-28 md:pt-28">
       <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
           <div>
@@ -69,7 +69,7 @@ export default function LiveNumbers() {
             </span>
           </div>
           {asOf && (
-            <p className="text-sm font-semibold md:text-base" aria-live="polite">
+            <p className="text-base font-semibold" aria-live="polite">
               {c.asOf} {asOf}
             </p>
           )}
@@ -121,7 +121,7 @@ export default function LiveNumbers() {
                   style={reduce ? { transform: `scaleX(${progress})` } : undefined}
                 />
               </span>
-              <p className="mt-2 text-sm font-bold">{c.seasonDates}</p>
+              <p className="mt-2 text-base font-bold">{c.seasonDates}</p>
             </div>
           </Tile>
         </ul>
@@ -146,7 +146,7 @@ function Tile({
       {link && (
         <Link
           to={link.to}
-          className="mt-5 inline-flex min-h-[44px] items-center gap-1.5 self-start text-[0.8rem] font-extrabold underline decoration-2 underline-offset-4 sm:text-sm md:text-base"
+          className="mt-5 inline-flex min-h-[44px] items-center gap-1.5 self-start text-base font-extrabold underline decoration-2 underline-offset-4"
         >
           {link.label}
           <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />

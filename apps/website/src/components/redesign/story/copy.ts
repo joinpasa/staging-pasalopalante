@@ -231,7 +231,7 @@ export const storyCopy = {
     h1b: c("The press", "La prensa"),
     h1c: c("took notice.", "lo notó."),
     lede: c(
-      "More than 1.1 million pledges of kindness in five days, recognised by Official World Record, and newsrooms across Puerto Rico told the story. Here are the coverage, the facts, our logos and a direct line to the team.",
+      "More than 1.1 million pledges of kindness in five days, recognised by Official World Record, and newsrooms across Puerto Rico told the story. Below you will find every story, the facts, our logos and a direct line to the team.",
       "Más de 1.1 millones de promesas de bondad en cinco días, reconocidas por Official World Record, y las redacciones de todo Puerto Rico contaron la historia. Aquí están la cobertura, los datos, nuestros logos y contacto directo con el equipo.",
     ),
     recordLabel: c("pledges of kindness in five days, recognised by Official World Record", "promesas de bondad en cinco días, reconocidas por Official World Record"),
@@ -286,6 +286,26 @@ export const storyCopy = {
       "Esta es una muestra de nuestra cobertura de 2025, no un registro completo. No se incluyen otros clips, publicaciones compartidas ni medios internacionales.",
     ),
     showAllPosts: c("Show all {n} posts", "Ver las {n} publicaciones"),
+    // 9 Dec 2026: coverage grouped by event again, with chapter openers and dates (as on the old site)
+    eventsTitle: c("Coverage by event", "Cobertura por evento"),
+    allEvents: c("All the coverage", "Toda la cobertura"),
+    seasonTag: c("This season", "Esta temporada"),
+    outletsMore: c("and {n} more", "y {n} más"),
+    nextEvent: c("Next: {label}", "Siguiente: {label}"),
+    backToAll: c("Back to all the coverage", "Volver a toda la cobertura"),
+    readIt: c("Read it", "Léelo"),
+    watchIt: c("Watch it", "Míralo"),
+    listenIt: c("Listen to it", "Escúchalo"),
+    seeIt: c("See it", "Velo"),
+    // a social post: said once per card, e.g. "Reel on Facebook"
+    onPlatform: c("On {platform}", "En {platform}"),
+    postOn: c("Post on {platform}", "Publicación en {platform}"),
+    reelOn: c("Reel on {platform}", "Reel en {platform}"),
+    videoOn: c("Video on {platform}", "Video en {platform}"),
+    // a post the sheet gives no name, headline or event for
+    aboutPost: c("A post about Pásalo Pa'lante", "Una publicación sobre Pásalo Pa'lante"),
+    aboutReel: c("A reel about Pásalo Pa'lante", "Un reel sobre Pásalo Pa'lante"),
+    aboutVideo: c("A video about Pásalo Pa'lante", "Un video sobre Pásalo Pa'lante"),
   },
 
   map: {

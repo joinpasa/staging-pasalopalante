@@ -13,7 +13,7 @@ import DownloadAppButton from "@/components/DownloadAppButton";
 import hands from "@/assets/home/hands-card.webp";
 import handsCut from "@/assets/home/hands-card-cut.webp";
 import { useHomeCopy } from "./copy";
-import { FadeUp, RiseHeadline, useScrubEach } from "./motion";
+import { FadeUp, FieldWipe, RiseHeadline, useScrubEach } from "./motion";
 import { HANDLES } from "./socials";
 
 // Chin's order (2 Dec 2026): follow and share, register your pledge, then amplify through the four pillars.
@@ -139,11 +139,13 @@ export default function JoinSteps() {
 
   return (
     <>
-      <section id="how-it-works" className="relative bg-white pb-16 pt-16 md:pb-24 md:pt-24">
+      <section id="how-it-works" className="relative isolate scroll-mt-[72px] bg-white pb-16 pt-16 md:pb-24 md:pt-24">
+        {/* an orange field wipes in from the right after the sky Meditation Day part; the steps' own cards stay gold, sky and magenta */}
+        <FieldWipe tone="bg-pkf-orange" from="right" />
         <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
           {/* the last chapter of the "why" story (Chin's order): your turn, then join, follow and share, pledge, amplify */}
           <FadeUp>
-            <p className="tag-bar tag-bar--magenta tag-tilt-l mb-6 text-xl font-extrabold md:text-2xl">{c.lead}</p>
+            <p className="tag-bar tag-bar--white tag-tilt-l mb-6 text-xl font-extrabold md:text-2xl">{c.lead}</p>
           </FadeUp>
           <RiseHeadline
             className="display-xl max-w-[14ch] text-pkf-navy"
@@ -197,11 +199,11 @@ export default function JoinSteps() {
                 cut={handsCut}
                 alt={c.photoAlt}
                 aspect={3 / 4}
-                className="w-[min(78vw,470px)] shadow-[0_40px_70px_-40px_rgba(14,35,75,0.7)] lg:w-[min(36vw,calc((100svh-190px)*0.75),560px)]"
+                className="w-[min(78vw,470px,36svh)] shadow-[0_40px_70px_-40px_rgba(14,35,75,0.7)] lg:w-[min(36vw,calc((100svh-190px)*0.75),560px)]"
                 ribbon={{
                   anchors: HANDOFF,
                   front: HANDOFF_FRONT,
-                  tone: "sun",
+                  tone: "ember",
                   wmin: 62,
                   wmax: 80,
                   tip: 200,

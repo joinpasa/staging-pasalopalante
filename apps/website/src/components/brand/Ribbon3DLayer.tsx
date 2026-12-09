@@ -41,11 +41,13 @@ export interface Ribbon3DOptions {
   /** very soft sheen of the same colour, 0 = matte (default 0.12) */
   sheen?: number;
   /**
-   * Look B on a showcase ribbon (RIBBON_LOOK in lib/ribbon.ts; ignored in look A): satin shading and a sheen line that
-   * moves with the scroll, visible twists at these places (0..1 along the ribbon) that show the deeper reverse face,
-   * and one very light contact shadow where it passes in front of a photo (a rect wrap; `shadow: false` turns it off).
+   * Look B (RIBBON_LOOK in lib/ribbon.ts; ignored in look A). In look B every ribbon is satin: satin shading and a sheen
+   * line that moves with the scroll, a visible twist that shows the deeper reverse face, and one very light contact
+   * shadow where it passes in front of a photo (a rect wrap). Without this prop the twist goes where it shows best (the
+   * gentlest part of the longest free run, see `twists: "free"` in ribbon3d/geometry.ts); give `twists` (0..1 along the
+   * ribbon) to place it yourself, `shadow: false` to drop the shadow, or `false` to keep this one ribbon matte.
    */
-  satin?: SatinOptions;
+  satin?: SatinOptions | false;
   /** look B's globe ring: the ribbon is drawn as a real ring round this globe (viewBox units, y down) instead of along
    * its anchors, and turns slowly about its own axis. Needs `satin`; the anchors still draw the flat fallback. */
   ring?: RingSpec;
@@ -345,8 +347,14 @@ export function Ribbon3DLayer(props: Ribbon3DLayerProps) {
         return;
       }
       canvas.style.display = "block";
-      const satin = look === "B" && p.satin ? p.satin : null;
-      const key = JSON.stringify([p.anchors, p.geo, p.tone, p.reverse, p.twists, p.bank, p.sheen, satin, satin && p.ring, m.wraps.map((w) => [w.shape.kind, "rect" in w.shape ? w.shape.rect : w.shape, w.over, w.front])]);
+      const satin = look === "B" && p.satin !== false ? (p.satin ?? {}) : null;
+      // what can be seen of the viewBox (the box, cut to the window's sides): a "free" twist stays inside it
+      const vx = (x: number) => Math.round((x - m.r.left - m.fit.ox) / m.fit.sx);
+      const view = { x0: vx(Math.max(0, m.r.left)), x1: vx(Math.min(window.innerWidth, m.r.right)), y0: Math.round(-m.fit.oy / m.fit.sy), y1: Math.round((m.r.height - m.fit.oy) / m.fit.sy) };
+      // look B: the ribbon's own twist places, else one where it shows best (an explicit "none" or twist list on the
+      // ribbon still wins); only a "free" twist depends on what can be seen
+      const twists = satin ? (satin.twists ?? (p.twists === "none" || Array.isArray(p.twists) ? p.twists : "free")) : p.twists;
+      const key = JSON.stringify([p.anchors, p.geo, p.tone, p.reverse, p.twists, p.bank, p.sheen, satin, satin && p.ring, twists === "free" && view, m.wraps.map((w) => [w.shape.kind, "rect" in w.shape ? w.shape.rect : w.shape, w.over, w.front])]);
       if (key !== lastKey) {
         lastKey = key;
         strip =
@@ -356,8 +364,9 @@ export function Ribbon3DLayer(props: Ribbon3DLayerProps) {
                 p.anchors,
                 { ...p.geo, reverse: p.reverse },
                 {
-                  twists: satin?.twists ?? p.twists,
+                  twists,
                   twistLength: satin?.twistLength,
+                  view,
                   bank: satin ? (satin.bank ?? 0.7) : p.bank,
                   wraps: m.wraps,
                   drawOn: p.progress != null || (!!p.animate && !!p.scrub),
@@ -452,7 +461,7 @@ export function Ribbon3DLayer(props: Ribbon3DLayerProps) {
       const t = (performance.now() - t0) / 1000;
       scene.setProgress(progressRef.current);
       scene.setTime(t);
-      if (look === "B" && P.current.satin) {
+      if (look === "B" && P.current.satin !== false) {
         scene.setScroll(window.scrollY);
         // the globe ring turns slowly about its own axis, a little faster while the page scrolls
         if (strip.spin) scene.setSpin(t * 0.16 + window.scrollY * 0.0009);

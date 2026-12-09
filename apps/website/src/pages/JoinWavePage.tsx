@@ -143,7 +143,7 @@ function Inner() {
               <div className="pointer-events-none absolute -bottom-[90px] -left-[80px] -right-[120px] -top-[60px] z-0">
                 <SectionRibbon
                   anchors={[pt(-0.04, 0.72), pt(0.42, 0.99), pt(1.04, 0.7)]}
-                  tone="sun"
+                  tone="sunset"
                   wmin={52}
                   wmax={62}
                   tip={170}

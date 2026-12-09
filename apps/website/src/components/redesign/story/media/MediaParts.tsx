@@ -57,7 +57,11 @@ export function MediaHero({ clippings }: { clippings: MediaItem[] }) {
 
   return (
     // the navigation carries the page's own jump bar under it here (SubNav), hence the deeper top
-    <section className="relative overflow-hidden bg-white pb-16 pt-[148px] md:pb-24 md:pt-[168px]">
+    // kept short so the coverage comes straight after it (Simone, 9 Dec); the clippings show beside the words on wide
+    // screens only, so phones and tablets reach the stories in the first screen
+    // overflow-x-clip (not hidden) so the ribbon is cut at the sides but the third clipping can hang a little below
+    // the section instead of losing its headline on laptop screens; z-[1] keeps it above the white coverage section
+    <section className="relative z-[1] overflow-x-clip bg-white pb-4 pt-[140px] md:pt-[150px] lg:pb-8">
       <div className="relative mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-12 px-5 md:px-10 lg:grid-cols-12 lg:gap-8 lg:px-14">
         <div className="relative z-10 lg:col-span-6">
           <motion.div {...fade(0.05)}>
@@ -102,8 +106,8 @@ export function MediaHero({ clippings }: { clippings: MediaItem[] }) {
           </motion.div>
         </div>
 
-        <div className="lg:col-span-6">
-          <div className="relative mx-auto aspect-[640/800] w-full max-w-[600px] sm:aspect-[640/600]" aria-label={m.clippingsLabel} role="group">
+        <div className="hidden lg:col-span-6 lg:block">
+          <div className="relative mx-auto aspect-[640/600] w-full max-w-[540px]" aria-label={m.clippingsLabel} role="group">
             {/* the hero's one block of colour: the desk the clippings land on */}
             <motion.span
               aria-hidden="true"
@@ -117,7 +121,7 @@ export function MediaHero({ clippings }: { clippings: MediaItem[] }) {
               anchors={[pt(-60, 520), pt(320, 330), pt(720, 110)]}
               width={640}
               height={600}
-              tone="sun"
+              tone="pasalo"
               wmin={58}
               wmax={72}
               px={62}
@@ -401,7 +405,7 @@ export function MediaClose() {
         anchors={[pt(-80, 270), pt(560, 160), pt(1100, 255), pt(1520, 150)]}
         width={1440}
         height={420}
-        tone="sun"
+        tone="sky"
         px={68}
         pxSmall={42}
         tip={260}

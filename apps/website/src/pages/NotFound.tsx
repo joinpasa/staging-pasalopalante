@@ -85,7 +85,7 @@ const NotFound = () => {
               {ac.notFound.pledge}
               <ArrowRight size={20} className="btn-arrow" aria-hidden="true" />
             </Link>
-            <Link to="/" className="act-link">
+            <Link to="/" className="act-link inline-flex min-h-[44px] items-center">
               {ac.notFound.home}
             </Link>
           </motion.div>

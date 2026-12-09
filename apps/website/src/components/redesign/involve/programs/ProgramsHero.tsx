@@ -57,7 +57,7 @@ export default function ProgramsHero() {
             aspect="4 / 5"
             position="50% 40%"
             eager
-            tone="sky"
+            tone="sunset"
             play="load"
             block="#39b54a"
             className="max-w-[500px]"

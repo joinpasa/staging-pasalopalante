@@ -11,7 +11,7 @@ import friends900 from "@/assets/home/friends-cut-900.webp";
 import friends1600 from "@/assets/home/friends-cut-1600.webp";
 import { useHomeCopy } from "./copy";
 import { usePledgeTotal } from "./data";
-import { Magnetic } from "./motion";
+import { FieldWipe, Magnetic } from "./motion";
 
 /*
  * The finale ribbon, behind everything in the section (fractions of the section box, desktop only): it comes in low
@@ -46,10 +46,12 @@ export default function ClosingCta() {
         };
 
   return (
-    <section id="pledge-now" className="relative isolate overflow-hidden bg-pkf-sky text-pkf-navy">
+    <section id="pledge-now" className="relative isolate scroll-mt-[72px] overflow-hidden bg-white text-pkf-navy">
+      {/* the last field: sky wipes across from the right, after the gold stories */}
+      <FieldWipe tone="bg-pkf-sky" from="right" />
       <SectionRibbon
         anchors={CLOSE}
-        tone="sun"
+        tone="ember"
         wmin={66}
         wmax={84}
         tip={240}
@@ -80,6 +82,8 @@ export default function ClosingCta() {
           src={friends1600}
           srcSet={`${friends900} 900w, ${friends1600} 1600w`}
           sizes="(min-width: 1024px) 54vw, 100vw"
+          width={1600}
+          height={1025}
           alt={c.photoAlt}
           loading="lazy"
           decoding="async"

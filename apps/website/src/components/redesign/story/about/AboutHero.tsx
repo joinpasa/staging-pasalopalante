@@ -146,8 +146,8 @@ export default function AboutHero() {
                 <ArrowRight size={18} className="btn-arrow" aria-hidden="true" />
               </Link>
             </Magnetic>
-            <a href="#chapters" className="group inline-flex items-center gap-2 text-base font-bold text-pkf-navy">
-              <span className="flex h-10 w-10 items-center justify-center rounded-[4px] bg-pkf-navy text-[#fdb813] transition-transform duration-300 group-hover:translate-y-1">
+            <a href="#chapters" className="group inline-flex min-h-[44px] items-center gap-2 text-base font-bold text-pkf-navy">
+              <span className="flex h-11 w-11 items-center justify-center rounded-[4px] bg-pkf-navy text-[#fdb813] transition-transform duration-300 group-hover:translate-y-1">
                 <ArrowDown size={18} aria-hidden="true" />
               </span>
               {a.readStory}

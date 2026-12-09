@@ -103,7 +103,7 @@ export default function AudiencePage({ audience }: { audience: AudienceKey }) {
         line1={ac.stepsLine1}
         line2={ac.stepsLine2}
         steps={ac.steps as [string, string][]}
-        tone={a.ribbon}
+        tone={a.stepsRibbon}
         accent={a.color}
       />
       <FormSection a={a} heading={ac.formHeading} gets={ac.gets} formTitle={k.formTitle} />

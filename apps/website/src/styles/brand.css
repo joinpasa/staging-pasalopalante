@@ -38,6 +38,8 @@ body {
   font-family: var(--font-brand);
   color: var(--pkf-navy);
   background: #fff;
+  /* phones: while the "Get the app" ribbon is up, the page sits below it (InstallPrompt sets the height) */
+  padding-top: var(--install-ribbon-h, 0px);
 }
 
 h1, h2, h3, h4, h5, h6,

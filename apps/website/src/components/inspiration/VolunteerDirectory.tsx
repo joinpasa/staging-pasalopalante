@@ -56,7 +56,7 @@ export default function VolunteerDirectory() {
                     </h3>
                     <ExternalLink size={15} className="shrink-0 text-pkf-navy group-hover:text-pkf-magenta" aria-hidden="true" />
                   </div>
-                  <p className="line-clamp-2 text-sm font-medium text-pkf-navy">
+                  <p className="line-clamp-2 text-base font-medium text-pkf-navy md:text-sm">
                     {lang === "es" ? s.blurb_es : s.blurb_en}
                   </p>
                 </div>

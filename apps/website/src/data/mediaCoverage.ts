@@ -60,69 +60,80 @@ export const MEDIA_EVENTS = {
   record2025: { en: "Pásalo Pa'lante 2025 world record", es: "Récord mundial de Pásalo Pa'lante 2025" },
 } satisfies Record<string, LocalizedText>;
 
+/** What /media shows on an event's chapter opener: when it happened, a short form for the event list, and a colour. */
+export interface MediaEventInfo {
+  /** the date or dates in full, for the chapter opener */
+  when: LocalizedText;
+  /** a short form for the event list */
+  short: LocalizedText;
+  /** a line under the date, e.g. when the season was announced */
+  note?: LocalizedText;
+  /** the season itself: shown first, as the big top banner */
+  season?: boolean;
+  /** the opener's colour field (navy type sits on it, so keep it bright) */
+  colour?: string;
+}
+
+/**
+ * Dates for the events in the PKF_Media sheet's Event column, keyed by the English label exactly as the sheet (and
+ * MEDIA_EVENTS) writes it. The sheet has no date column, so they live here: press releases from their publication date
+ * on EIN Presswire or GlobeNewswire (D:/PKF/press-pickups/press_registry), events from the day they happened. Keep the
+ * sheet's Sort Order in step (season first, then newest first); an event added to the sheet without a line here
+ * simply shows no date.
+ */
+export const MEDIA_EVENT_INFO: Record<string, MediaEventInfo> = {
+  [MEDIA_EVENTS.seasonLaunch.en]: {
+    when: { en: "1 November 2026 to 31 January 2027", es: "Del 1 de noviembre de 2026 al 31 de enero de 2027" },
+    short: { en: "Nov 2026 to Jan 2027", es: "Nov. 2026 a ene. 2027" },
+    note: { en: "Announced in October 2026", es: "Anunciada en octubre de 2026" },
+    season: true,
+    colour: "#00a3e0",
+  },
+  [MEDIA_EVENTS.pauseForLove.en]: {
+    when: { en: "11 November 2026", es: "11 de noviembre de 2026" },
+    short: { en: "11 Nov 2026", es: "11 nov. 2026" },
+    colour: "#f37023",
+  },
+  [MEDIA_EVENTS.yogaVidya.en]: {
+    when: { en: "1 November 2026", es: "1 de noviembre de 2026" },
+    short: { en: "1 Nov 2026", es: "1 nov. 2026" },
+    colour: "#fdb813",
+  },
+  [MEDIA_EVENTS.laFashionCloset.en]: {
+    when: { en: "1 November 2026", es: "1 de noviembre de 2026" },
+    short: { en: "1 Nov 2026", es: "1 nov. 2026" },
+    colour: "#39b54a",
+  },
+  [MEDIA_EVENTS.shrm.en]: {
+    when: { en: "31 October 2026", es: "31 de octubre de 2026" },
+    short: { en: "31 Oct 2026", es: "31 oct. 2026" },
+    colour: "#00a3e0",
+  },
+  // OneJA's page carries no date of its own, only the season it joins
+  [MEDIA_EVENTS.jaNetwork.en]: {
+    when: { en: "Global Kindness Season 2026", es: "Global Kindness Season 2026" },
+    short: { en: "2026", es: "2026" },
+    colour: "#fdb813",
+  },
+  [MEDIA_EVENTS.laTribune.en]: {
+    when: { en: "19 August 2026", es: "19 de agosto de 2026" },
+    short: { en: "19 Aug 2026", es: "19 ago. 2026" },
+    colour: "#39b54a",
+  },
+  [MEDIA_EVENTS.record2025.en]: {
+    when: { en: "7 to 11 November 2025", es: "Del 7 al 11 de noviembre de 2025" },
+    short: { en: "Nov 2025", es: "Nov. 2025" },
+    colour: "#ff6f61",
+  },
+};
+
 // News articles. The 2026 Global Kindness Season launch release (GlobeNewswire,
 // October 2026) was picked up with the same headline everywhere, so those
 // cards show the outlet logo, headline and domain without a per-card summary.
 // /media groups every article by its `event`.
 export const articles: MediaItem[] = [
-  // 2026 coverage added 2 Dec 2026 (Argie's list). Events are ordered newest
-  // first here; on the live page an event's place follows its lowest Sort Order.
-  {
-    outlet: "US Culture & Style Today",
-    title: "Pass Kindness Forward Invites the World to Pause for Love on 11/11 in a Global Celebration of Kindness and Unity",
-    url: "https://www.uscultureandstyle.com/article/954889040-pass-kindness-forward-invites-the-world-to-pause-for-love-on-11-11-in-a-global-celebration-of-kindness-and-unity",
-    type: "article",
-    imageUrl: "https://img.einpresswire.com/medium/1243342/11-11-your-local-time-pass-kin.jpeg",
-    event: MEDIA_EVENTS.pauseForLove,
-  },
-  {
-    outlet: "National Law Review",
-    title: "Pass Kindness Forward Invites the World to Pause for Love on 11/11 in a Global Celebration of Kindness and Unity",
-    url: "https://natlawreview.com/press-releases/pass-kindness-forward-invites-world-pause-love-1111-global-celebration",
-    type: "article",
-    imageUrl: "https://img.einpresswire.com/medium/1243342/11-11-your-local-time-pass-kin.jpeg",
-    event: MEDIA_EVENTS.pauseForLove,
-  },
-  {
-    outlet: "OECD EIN News",
-    title: "Pass Kindness Forward Invites the World to Pause for Love on 11/11 in a Global Celebration of Kindness and Unity",
-    url: "https://oecd.einnews.com/pr_news/954889040/pass-kindness-forward-invites-the-world-to-pause-for-love-on-11-11-in-a-global-celebration-of-kindness-and-unity",
-    type: "article",
-    imageUrl: "https://img.einpresswire.com/medium/1243342/11-11-your-local-time-pass-kin.jpeg",
-    event: MEDIA_EVENTS.pauseForLove,
-  },
-  {
-    outlet: "EIN Presswire",
-    title: "What If Kindness Went Viral on November 11? German Conscious Community Pledges 11 Million Acts Toward 1B Act Moonshot",
-    url: "https://www.einpresswire.com/article/953735410/what-if-kindness-went-viral-on-november-11-german-conscious-community-pledges-11-million-acts-toward-1b-act-moonshot",
-    type: "article",
-    imageUrl: "https://img.einpresswire.com/medium/1239209/yoga-vidya-1b-acts-with-sukadev.jpeg",
-    event: MEDIA_EVENTS.yogaVidya,
-  },
-  {
-    outlet: "Advertising Industry Review",
-    title: "What If Kindness Went Viral on November 11? German Conscious Community Pledges 11 Million Acts Toward 1B Act Moonshot",
-    url: "https://advertisingindustryreview.com/article/953735410-what-if-kindness-went-viral-on-november-11-german-conscious-community-pledges-11-million-acts-toward-1b-act-moonshot",
-    type: "article",
-    imageUrl: "https://img.einpresswire.com/medium/1239209/yoga-vidya-1b-acts-with-sukadev.jpeg",
-    event: MEDIA_EVENTS.yogaVidya,
-  },
-  {
-    outlet: "EIN Presswire",
-    title: "LA Fashion Closet and Pass Kindness Forward Unite Global Fashion Industry to Make Kindness Fashionable",
-    url: "https://www.einpresswire.com/article/953698811/la-fashion-closet-and-pass-kindness-forward-unite-global-fashion-industry-to-make-kindness-fashionable",
-    type: "article",
-    imageUrl: "https://img.einpresswire.com/medium/1239200/lafc-kindness-is-fashionable.jpeg",
-    event: MEDIA_EVENTS.laFashionCloset,
-  },
-  {
-    outlet: "EIN Presswire",
-    title: "SHRM and Pass Kindness Forward Launch the Global Workplace Kindness & Civility Challenge",
-    url: "https://www.einpresswire.com/article/953495643/shrm-and-pass-kindness-forward-launch-the-global-workplace-kindness-civility-challenge",
-    type: "article",
-    imageUrl: "https://img.einpresswire.com/medium/1238938/pass-kindness-forward-2.jpeg",
-    event: MEDIA_EVENTS.shrm,
-  },
+  // 2026 coverage added 2 Dec 2026 (Argie's list), in the team's order (7 Dec): Global Kindness Season first, then
+  // the other events newest first. On the live page the order follows the sheet's Sort Order the same way.
   {
     outlet: "Correio Braziliense",
     title: "Crônica da Revista: Começa hoje a Temporada Global de Gentileza",
@@ -218,6 +229,62 @@ export const articles: MediaItem[] = [
     type: "article",
     event: MEDIA_EVENTS.seasonLaunch,
     imageUrl: "/press/wavy.webp",
+  },
+  {
+    outlet: "US Culture & Style Today",
+    title: "Pass Kindness Forward Invites the World to Pause for Love on 11/11 in a Global Celebration of Kindness and Unity",
+    url: "https://www.uscultureandstyle.com/article/954889040-pass-kindness-forward-invites-the-world-to-pause-for-love-on-11-11-in-a-global-celebration-of-kindness-and-unity",
+    type: "article",
+    imageUrl: "https://img.einpresswire.com/medium/1243342/11-11-your-local-time-pass-kin.jpeg",
+    event: MEDIA_EVENTS.pauseForLove,
+  },
+  {
+    outlet: "National Law Review",
+    title: "Pass Kindness Forward Invites the World to Pause for Love on 11/11 in a Global Celebration of Kindness and Unity",
+    url: "https://natlawreview.com/press-releases/pass-kindness-forward-invites-world-pause-love-1111-global-celebration",
+    type: "article",
+    imageUrl: "https://img.einpresswire.com/medium/1243342/11-11-your-local-time-pass-kin.jpeg",
+    event: MEDIA_EVENTS.pauseForLove,
+  },
+  {
+    outlet: "OECD EIN News",
+    title: "Pass Kindness Forward Invites the World to Pause for Love on 11/11 in a Global Celebration of Kindness and Unity",
+    url: "https://oecd.einnews.com/pr_news/954889040/pass-kindness-forward-invites-the-world-to-pause-for-love-on-11-11-in-a-global-celebration-of-kindness-and-unity",
+    type: "article",
+    imageUrl: "https://img.einpresswire.com/medium/1243342/11-11-your-local-time-pass-kin.jpeg",
+    event: MEDIA_EVENTS.pauseForLove,
+  },
+  {
+    outlet: "EIN Presswire",
+    title: "What If Kindness Went Viral on November 11? German Conscious Community Pledges 11 Million Acts Toward 1B Act Moonshot",
+    url: "https://www.einpresswire.com/article/953735410/what-if-kindness-went-viral-on-november-11-german-conscious-community-pledges-11-million-acts-toward-1b-act-moonshot",
+    type: "article",
+    imageUrl: "https://img.einpresswire.com/medium/1239209/yoga-vidya-1b-acts-with-sukadev.jpeg",
+    event: MEDIA_EVENTS.yogaVidya,
+  },
+  {
+    outlet: "Advertising Industry Review",
+    title: "What If Kindness Went Viral on November 11? German Conscious Community Pledges 11 Million Acts Toward 1B Act Moonshot",
+    url: "https://advertisingindustryreview.com/article/953735410-what-if-kindness-went-viral-on-november-11-german-conscious-community-pledges-11-million-acts-toward-1b-act-moonshot",
+    type: "article",
+    imageUrl: "https://img.einpresswire.com/medium/1239209/yoga-vidya-1b-acts-with-sukadev.jpeg",
+    event: MEDIA_EVENTS.yogaVidya,
+  },
+  {
+    outlet: "EIN Presswire",
+    title: "LA Fashion Closet and Pass Kindness Forward Unite Global Fashion Industry to Make Kindness Fashionable",
+    url: "https://www.einpresswire.com/article/953698811/la-fashion-closet-and-pass-kindness-forward-unite-global-fashion-industry-to-make-kindness-fashionable",
+    type: "article",
+    imageUrl: "https://img.einpresswire.com/medium/1239200/lafc-kindness-is-fashionable.jpeg",
+    event: MEDIA_EVENTS.laFashionCloset,
+  },
+  {
+    outlet: "EIN Presswire",
+    title: "SHRM and Pass Kindness Forward Launch the Global Workplace Kindness & Civility Challenge",
+    url: "https://www.einpresswire.com/article/953495643/shrm-and-pass-kindness-forward-launch-the-global-workplace-kindness-civility-challenge",
+    type: "article",
+    imageUrl: "https://img.einpresswire.com/medium/1238938/pass-kindness-forward-2.jpeg",
+    event: MEDIA_EVENTS.shrm,
   },
   {
     outlet: "OneJA",

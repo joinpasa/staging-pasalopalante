@@ -192,7 +192,7 @@ export default function HomeHero() {
         <p className="mt-3 text-center">
           <Link
             to="/partners"
-            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-extrabold text-pkf-navy underline decoration-2 underline-offset-4 hover:text-pkf-magenta md:text-base"
+            className="inline-flex min-h-[44px] items-center gap-2 text-base font-extrabold text-pkf-navy underline decoration-2 underline-offset-4 hover:text-pkf-magenta"
           >
             {c.partnersLink}
             <ArrowRight size={16} aria-hidden="true" />

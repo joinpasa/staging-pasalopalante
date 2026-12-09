@@ -5,6 +5,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
+// The phone "Get the app" ribbon moves the page down while it is up (InstallPrompt in packages/shared): measure the
+// scroll triggers again when it comes and goes, so pinned and scrubbed parts still start where they should. The safe
+// refresh waits until any scroll in progress has stopped.
+if (typeof window !== "undefined") window.addEventListener("install-ribbon-resize", () => ScrollTrigger.refresh(true));
+
 export { gsap, ScrollTrigger };
 
 export function prefersReducedMotion(): boolean {
