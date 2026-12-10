@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { cn } from "@shared/lib/utils";
+import { useStoryCopy } from "@/components/redesign/story/copy";
 
 interface SubNavItem {
   id: string;
@@ -10,6 +11,7 @@ interface SubNavItem {
 
 const SubNav = () => {
   const { t } = useLanguage();
+  const story = useStoryCopy();
   const location = useLocation();
   const [activeId, setActiveId] = useState<string>("");
   // Same normalization as Navbar's hasSubNav check — "/media/" must match
@@ -32,12 +34,17 @@ const SubNav = () => {
       { id: "volunteer", label: t.inspiration.anchorVolunteer },
     ];
   } else if (pathname === "/media") {
+    // in page order (9 Dec 2026: the coverage comes first, the fact sheet, kit and contacts further down)
     items = [
-      { id: "featured", label: t.navbar.mediaFeatured },
+      // the whole coverage block (the sheet's Featured picks sit at its top when there are any; none on 9 Dec)
+      { id: "coverage", label: story.media.jumpCoverage },
       // Articles and Digital Press are one event-grouped area now (2 Dec 2026).
       { id: "articles", label: t.navbar.mediaArticles },
       { id: "videos", label: t.navbar.mediaVideos },
       { id: "social", label: t.navbar.mediaSocial },
+      { id: "fact-sheet", label: story.media.factTitle },
+      { id: "kit", label: story.media.kitTitle },
+      { id: "press-contacts", label: story.media.contactTitle },
     ];
   }
 
@@ -72,9 +79,9 @@ const SubNav = () => {
   };
 
   return (
-    <div className="bg-warm-cream/95 backdrop-blur-md border-t border-foreground/5">
-      <div className="section-padding">
-        <nav className="flex items-center gap-5 md:gap-7 overflow-x-auto h-11 -mx-1 px-1">
+    <div className="border-t border-pkf-hair bg-white shadow-[0_1px_0_#dcecf5]">
+      <div className="mx-auto max-w-[1320px] px-5 md:px-10 lg:px-14">
+        <nav className="-mx-1 flex h-11 items-stretch gap-6 overflow-x-auto px-1 [scrollbar-width:none] md:gap-8">
           {items.map((item) => {
             const active = activeId === item.id;
             return (
@@ -83,10 +90,9 @@ const SubNav = () => {
                 href={`#${item.id}`}
                 onClick={(e) => handleClick(e, item.id)}
                 className={cn(
-                  "whitespace-nowrap text-xs uppercase tracking-[0.15em] transition-colors",
-                  active
-                    ? "text-foreground font-semibold"
-                    : "text-foreground/45 hover:text-foreground/80 font-medium",
+                  "relative flex items-center whitespace-nowrap text-sm font-bold text-pkf-navy transition-colors",
+                  "after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-left after:bg-pkf-magenta after:transition-transform after:duration-300",
+                  active ? "after:scale-x-100" : "text-pkf-navy/70 after:scale-x-0 hover:text-pkf-navy",
                 )}
               >
                 {item.label}

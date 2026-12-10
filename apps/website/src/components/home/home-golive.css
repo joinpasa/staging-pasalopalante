@@ -1,0 +1,116 @@
+/* Homepage go-live pieces (9 Dec 2026): the World Meditation Day bar and call to action, the "why" story, the live
+   numbers and the latest pledges strip. Imported by those components only. Reduced motion shows the end state. */
+
+/* ---------------------------------------------------------------- World Meditation Day */
+
+/* one calm breath: four seconds in, a short hold, four seconds out */
+@keyframes pkf-breath {
+  0%, 100% { transform: scale(0.84); }
+  45%, 55% { transform: scale(1); }
+}
+@keyframes pkf-breath-ring {
+  0%, 100% { transform: scale(0.9); opacity: 0; }
+  45% { transform: scale(1); opacity: 1; }
+  75% { transform: scale(1.06); opacity: 0; }
+}
+@keyframes pkf-breath-in { 0%, 40% { opacity: 1; } 50%, 90% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes pkf-breath-out { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+
+.breath-disc--on { animation: pkf-breath 9s ease-in-out infinite; will-change: transform; }
+.breath-ring { opacity: 0; }
+.breath-ring--on { animation: pkf-breath-ring 9s ease-in-out infinite; }
+.breath-words { display: grid; }
+.breath-words > span { grid-area: 1 / 1; }
+.breath-in { animation: pkf-breath-in 9s ease-in-out infinite; }
+.breath-out { animation: pkf-breath-out 9s ease-in-out infinite; }
+.meditate-dot { animation: pkf-breath 4.5s ease-in-out infinite; }
+
+/* ---------------------------------------------------------------- the why story */
+
+/* the stage of the pinned story: one screen tall under the fixed navbar */
+.why-stage { height: 100svh; }
+.why-layer { position: absolute; inset: 0; }
+
+/* the big figure on its colour bar */
+.why-figure {
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  font-size: clamp(3.4rem, 15vw, 6.4rem);
+}
+.why-figure--md { font-size: clamp(2.8rem, 12vw, 4.8rem); }
+@media (min-width: 1024px) {
+  .why-figure { font-size: clamp(5rem, min(9vw, 17svh), 10.5rem); }
+  .why-figure--md { font-size: clamp(3.4rem, min(5.6vw, 10svh), 6.8rem); }
+  .why-figure--xl { font-size: clamp(5.4rem, min(12.5vw, 23svh), 13.5rem); }
+}
+
+/* the chapter rail at the foot of the pinned story */
+.why-rail { counter-reset: none; }
+.why-rail__bar { transform-origin: 0 50%; }
+
+/* ---------------------------------------------------------------- live numbers */
+
+.live-tile { position: relative; overflow: hidden; }
+.season-bar { transform-origin: 0 50%; transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* ---------------------------------------------------------------- latest pledges */
+
+@keyframes pkf-live-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+.live-dot { animation: pkf-live-dot 1.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .breath-disc--on, .breath-ring--on, .breath-in, .breath-out, .meditate-dot, .live-dot { animation: none; }
+  .breath-ring { opacity: 0; }
+  .season-bar { transition: none; }
+  .pledge-count .roll-s { transition: none; }
+}
+
+/* World Meditation Day's sealed guests (MeditationDay.tsx): each circle lifts in turn, as if about to open */
+@keyframes guest-seal { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-6px); } 90% { transform: translateY(0); } }
+.guest-seal { animation: guest-seal 3.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .guest-seal { animation: none; } }
+
+/* the world's kindness count (PledgeCounter): the biggest button on the page */
+@media (min-width: 768px) { .count-cta.btn-pkf--xl { font-size: 1.5rem; padding: 1.45rem 2.6rem; } }
+
+/* the story's 3D ribbon (StoryThread): the 3D ribbon's own flat stand-in stays hidden, the story's flat ribbon
+   underneath shows whenever the 3D canvas is not live */
+.story-3d > svg { visibility: hidden !important; }
+
+/* a reason's number on its colour field: as big as its line allows (the size is set inline, see FieldFigure) */
+.why-giant {
+  font-weight: 900;
+  line-height: 0.88;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  padding-bottom: 0.03em;
+}
+
+/* 10 Dec 2026, round 5b: the hero on a short computer screen (1366 by 768, 1280 by 720). Its photo's height is set by
+   HomeHero from the screen; here the words are a size smaller, so the photo can stay tall enough for every face, and
+   the meditation bar shows its short teaser on one line instead of the long sentence. Doubled classes: they win over
+   the utility classes whatever order they load in. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .hero-fit.hero-fit [data-hero-panel] {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+  .hero-fit.hero-fit [data-hero-panel] h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(2.1rem, 0.9rem + 1.6vw, 2.6rem);
+  }
+  .hero-fit.hero-fit [data-hero-panel] p.text-base {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .hero-fit.hero-fit [data-hero-cta] {
+    margin-top: 1rem;
+  }
+  .med-bar-body.med-bar-body {
+    display: none;
+  }
+  .med-bar-kicker.med-bar-kicker {
+    display: inline;
+  }
+}

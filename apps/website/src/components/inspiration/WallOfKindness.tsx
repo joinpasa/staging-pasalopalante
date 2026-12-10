@@ -16,8 +16,8 @@ import { supabase } from "@shared/integrations/supabase/client";
 import { supabasePublic } from "@shared/integrations/supabase/publicClient";
 import { toast } from "sonner";
 import { cn } from "@shared/lib/utils";
-import { pickCardGradient } from "@shared/lib/cardGradients";
-import WallCard, { WallMode } from "./WallCard";
+import WallCard, { WallMode, wallTone } from "./WallCard";
+import { useNavTucked } from "@/components/redesign/story/ui";
 import WallDialogBody from "./WallDialogBody";
 
 import {
@@ -69,6 +69,8 @@ function publicPhotoUrl(path: string) {
 export default function WallOfKindness() {
   const { t } = useLanguage();
   const { user } = useAuth();
+  // the filter bar sits under the site navigation, and slides up to the top while the navigation is tucked away
+  const navTucked = useNavTucked();
   const [tab, setTab] = useState<TabValue>("all");
   const [sort, setSort] = useState<SortValue>("liked");
   const [scope, setScope] = useState<ScopeValue>("world");
@@ -323,7 +325,7 @@ export default function WallOfKindness() {
 
   const sortSelect = (triggerClassName: string) => (
     <Select value={sort} onValueChange={(v) => setSort(v as SortValue)}>
-      <SelectTrigger className={triggerClassName}>
+      <SelectTrigger className={cn("rounded-[4px] border-2 border-pkf-navy/20 bg-white font-bold text-pkf-navy", triggerClassName)}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -345,10 +347,10 @@ export default function WallOfKindness() {
             aria-selected={active}
             onClick={() => setScope(value)}
             className={cn(
-              "whitespace-nowrap rounded-full border px-3.5 py-1 text-xs sm:text-sm font-medium transition-colors",
+              "min-h-[44px] whitespace-nowrap rounded-[4px] px-3.5 py-2 text-sm font-bold transition-colors lg:min-h-[40px]",
               active
-                ? "border-foreground bg-foreground text-background"
-                : "border-border bg-background text-foreground hover:bg-muted",
+                ? "bg-pkf-gold text-pkf-navy"
+                : "bg-white text-pkf-navy shadow-[inset_0_0_0_2px_#dcecf5] hover:bg-pkf-sky-wash",
             )}
           >
             {t.appWall[label]}
@@ -359,71 +361,69 @@ export default function WallOfKindness() {
   );
 
   return (
-    <section className="section-padding pt-0 pb-20 md:pb-28 lg:pb-36">
-      <div className="max-w-6xl mx-auto">
+    <section id="stories" className="scroll-mt-16 bg-white pb-24 md:pb-32">
+      <div className="mx-auto max-w-[1320px] px-5 md:px-10 lg:px-14">
         {/* Sticky control bar */}
-        <div className="sticky top-20 z-30 -mx-4 px-4 py-2 sm:py-3 mb-6 bg-warm-cream/95 backdrop-blur-md border-b border-foreground/5">
-          <div className="max-w-5xl mx-auto">
+        <div
+          className="relative z-30 -mx-5 mb-10 border-b-2 border-pkf-sky-wash bg-white/95 px-5 py-3 backdrop-blur-md transition-[top] duration-300 md:-mx-10 md:px-10 lg:sticky lg:-mx-14 lg:px-14 lg:top-[var(--wall-bar-top)]"
+          style={{ ["--wall-bar-top" as string]: navTucked ? "0px" : "72px" }}
+        >
+          <div>
             {/* Mobile / tablet: stacked rows */}
             <div className="lg:hidden space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold tracking-wide uppercase text-warm-terracotta">
-                  {t.inspiration.wallHeading}
-                </span>
-                {sortSelect("h-8 w-36 text-xs")}
-              </div>
               <Tabs value={tab} onValueChange={(v) => setTab(v as TabValue)} className="w-full">
-                <TabsList className="grid w-full grid-cols-4 h-9 items-center">
-                  <TabsTrigger value="all" className="text-[11px] sm:text-sm px-1 h-7">{t.inspiration.tabAll}</TabsTrigger>
-                  <TabsTrigger value="performed" className="text-[11px] sm:text-sm px-1 h-7">{t.inspiration.tabGiven}</TabsTrigger>
-                  <TabsTrigger value="received" className="text-[11px] sm:text-sm px-1 h-7">{t.inspiration.tabReceived}</TabsTrigger>
-                  <TabsTrigger value="witnessed" className="text-[11px] sm:text-sm px-1 h-7">{t.inspiration.tabSeen}</TabsTrigger>
+                <TabsList className="grid h-auto w-full grid-cols-4 items-center rounded-[5px] bg-pkf-sky-wash p-1">
+                  <TabsTrigger value="all" className="h-11 px-1 text-sm rounded-[4px] font-bold text-pkf-navy data-[state=active]:bg-pkf-magenta data-[state=active]:text-white data-[state=active]:shadow-none">{t.inspiration.tabAll}</TabsTrigger>
+                  <TabsTrigger value="performed" className="h-11 px-1 text-sm rounded-[4px] font-bold text-pkf-navy data-[state=active]:bg-pkf-magenta data-[state=active]:text-white data-[state=active]:shadow-none">{t.inspiration.tabGiven}</TabsTrigger>
+                  <TabsTrigger value="received" className="h-11 px-1 text-sm rounded-[4px] font-bold text-pkf-navy data-[state=active]:bg-pkf-magenta data-[state=active]:text-white data-[state=active]:shadow-none">{t.inspiration.tabReceived}</TabsTrigger>
+                  <TabsTrigger value="witnessed" className="h-11 px-1 text-sm rounded-[4px] font-bold text-pkf-navy data-[state=active]:bg-pkf-magenta data-[state=active]:text-white data-[state=active]:shadow-none">{t.inspiration.tabSeen}</TabsTrigger>
                 </TabsList>
               </Tabs>
-              {scopePills("justify-center")}
+              <div className="flex flex-wrap items-center gap-2">
+                {scopePills("gap-2")}
+                {sortSelect("h-11 w-auto min-w-[9rem] text-sm")}
+              </div>
+
             </div>
 
             {/* Desktop: heading, then mode tabs (left) · scope (center) · sort (right) */}
             <div className="hidden lg:block">
-              <span className="block text-base font-bold tracking-wide uppercase text-warm-terracotta">
-                {t.inspiration.wallHeading}
-              </span>
-              <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
                 <Tabs value={tab} onValueChange={(v) => setTab(v as TabValue)} className="w-auto justify-self-start">
-                  <TabsList className="grid grid-cols-4 h-10 items-center">
-                    <TabsTrigger value="all" className="text-sm px-3 h-8">{t.inspiration.tabAll}</TabsTrigger>
-                    <TabsTrigger value="performed" className="text-sm px-3 h-8">{t.inspiration.tabGiven}</TabsTrigger>
-                    <TabsTrigger value="received" className="text-sm px-3 h-8">{t.inspiration.tabReceived}</TabsTrigger>
-                    <TabsTrigger value="witnessed" className="text-sm px-3 h-8">{t.inspiration.tabSeen}</TabsTrigger>
+                  <TabsList className="grid h-11 grid-cols-4 items-center rounded-[5px] bg-pkf-sky-wash p-1">
+                    <TabsTrigger value="all" className="h-8 px-3 text-sm rounded-[4px] font-bold text-pkf-navy data-[state=active]:bg-pkf-magenta data-[state=active]:text-white data-[state=active]:shadow-none">{t.inspiration.tabAll}</TabsTrigger>
+                    <TabsTrigger value="performed" className="h-8 px-3 text-sm rounded-[4px] font-bold text-pkf-navy data-[state=active]:bg-pkf-magenta data-[state=active]:text-white data-[state=active]:shadow-none">{t.inspiration.tabGiven}</TabsTrigger>
+                    <TabsTrigger value="received" className="h-8 px-3 text-sm rounded-[4px] font-bold text-pkf-navy data-[state=active]:bg-pkf-magenta data-[state=active]:text-white data-[state=active]:shadow-none">{t.inspiration.tabReceived}</TabsTrigger>
+                    <TabsTrigger value="witnessed" className="h-8 px-3 text-sm rounded-[4px] font-bold text-pkf-navy data-[state=active]:bg-pkf-magenta data-[state=active]:text-white data-[state=active]:shadow-none">{t.inspiration.tabSeen}</TabsTrigger>
                   </TabsList>
                 </Tabs>
                 {scopePills("justify-center flex-nowrap")}
-                <div className="justify-self-end">{sortSelect("h-9 w-44 text-sm")}</div>
+                <div className="justify-self-end">{sortSelect("h-11 w-48 text-sm")}</div>
               </div>
             </div>
           </div>
         </div>
 
         {scope !== "world" && !user ? (
-          <p className="text-center text-muted-foreground py-12">
+          <p className="py-14 text-center text-lg font-semibold text-pkf-navy">
             {scope === "mine" ? t.appWall.yourChainAppears : t.appWall.yourCountryAppears}{" "}
-            <Link to="/auth" className="font-semibold text-primary">
+            <Link to="/auth" className="font-extrabold text-pkf-magenta underline decoration-2 underline-offset-4">
               {t.appWall.joinOrLogin}
             </Link>
           </p>
         ) : scope === "country" && country === null ? (
-          <p className="text-center text-muted-foreground py-12">
+          <p className="py-14 text-center text-lg font-semibold text-pkf-navy">
             {t.appWall.noCountrySet}{" "}
-            <Link to="/account/settings" className="font-semibold text-primary">
+            <Link to="/account/settings" className="font-extrabold text-pkf-magenta underline decoration-2 underline-offset-4">
               {t.appWall.addCountry}
             </Link>
           </p>
         ) : loading || (scope === "country" && country === undefined) ? (
           <div className="flex justify-center py-16">
-            <Loader2 className="animate-spin text-primary" size={28} />
+            <Loader2 className="animate-spin text-pkf-magenta" size={30} />
           </div>
         ) : items.length === 0 ? (
-          <p className="text-center text-muted-foreground py-12">
+          <p className="py-14 text-center text-lg font-semibold text-pkf-navy">
             {scope === "mine"
               ? t.appWall.noPersonalActs
               : scope === "country"
@@ -432,7 +432,7 @@ export default function WallOfKindness() {
           </p>
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 gap-x-7 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((a) => {
                 const photoUrl =
                   a.photo_paths && a.photo_paths.length > 0
@@ -467,11 +467,11 @@ export default function WallOfKindness() {
             <div ref={sentinelRef} className="h-10" />
             {loadingMore && (
               <div className="flex justify-center py-6">
-                <Loader2 className="animate-spin text-primary" size={22} />
+                <Loader2 className="animate-spin text-pkf-magenta" size={24} />
               </div>
             )}
             {!hasMore && items.length > 0 && (
-              <p className="text-center text-xs text-muted-foreground py-6">
+              <p className="py-8 text-center text-sm font-bold text-pkf-navy">
                 {t.inspiration.wallEnd}
               </p>
             )}
@@ -481,8 +481,8 @@ export default function WallOfKindness() {
 
       <Dialog open={!!openAct} onOpenChange={(o) => !o && setOpenAct(null)}>
         <DialogContent
-          className="max-w-2xl p-0 overflow-hidden border-0"
-          style={{ background: pickCardGradient(openAct?.id) }}
+          className="max-w-2xl overflow-hidden rounded-[6px] border-0 bg-white p-0"
+          style={{ boxShadow: `0 0 0 6px ${wallTone(openAct?.id).bg}, 0 40px 80px -30px rgba(14,35,75,0.6)` }}
         >
           {openAct && (() => {
             const live = items.find((i) => i.id === openAct.id) ?? openAct;
@@ -493,7 +493,7 @@ export default function WallOfKindness() {
             return (
               <div className="flex flex-col max-h-[85vh]">
                 {dialogYouTubeId ? (
-                  <div className="w-full aspect-video bg-black">
+                  <div className="aspect-video w-full" style={{ background: "#e8f6fc" }}>
                     <iframe
                       src={getYouTubeEmbedUrl(dialogYouTubeId)}
                       className="w-full h-full"
@@ -503,7 +503,7 @@ export default function WallOfKindness() {
                     />
                   </div>
                 ) : photo ? (
-                  <div className="w-full flex items-center justify-center bg-black/5" style={{ maxHeight: "55vh" }}>
+                  <div className="flex w-full items-center justify-center bg-pkf-sky-wash" style={{ maxHeight: "55vh" }}>
                     <img
                       src={photo}
                       alt=""
@@ -515,7 +515,7 @@ export default function WallOfKindness() {
                     href={dialogSocialLink!.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block w-full flex items-center justify-center bg-black/5 hover:opacity-90 transition-opacity"
+                    className="flex w-full items-center justify-center bg-pkf-sky-wash transition-opacity hover:opacity-90"
                     style={{ maxHeight: "55vh" }}
                   >
                     <img

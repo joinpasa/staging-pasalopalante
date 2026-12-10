@@ -1,26 +1,25 @@
 import { ExternalLink } from "lucide-react";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { volunteerDirectories } from "@/data/volunteerDirectories";
+import { FIELD } from "@/components/redesign/story/ui";
+
+// Dec 2026 redesign: the /ideas page's one full-bleed colour moment, a sky field with the directories as white cards.
 
 export default function VolunteerDirectory() {
   const { t, lang } = useLanguage();
 
   return (
-    <section className="section-padding section-spacing bg-warm-cream">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-12">
-          <p className="text-xs uppercase tracking-[0.3em] text-primary font-semibold mb-4">
-            {t.inspiration.volunteerEyebrow}
-          </p>
-          <h2 className="headline-xl text-foreground mb-4">
-            {t.inspiration.volunteerHeading}
-          </h2>
-          <p className="body-lg text-muted-foreground max-w-2xl mx-auto">
-            {t.inspiration.volunteerBody}
-          </p>
+    <section className="py-20 text-pkf-navy md:py-28" style={{ background: FIELD.sky }}>
+      <div className="mx-auto max-w-[1320px] px-5 md:px-10 lg:px-14">
+        <div className="mb-12 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
+          <div className="lg:col-span-7">
+            <p className="tag-bar tag-bar--white inline-block -rotate-1 text-base font-extrabold">{t.inspiration.volunteerEyebrow}</p>
+            <h2 className="display-lg hl-heavy mt-5">{t.inspiration.volunteerHeading}</h2>
+          </div>
+          <p className="max-w-[42ch] text-lg font-semibold leading-snug lg:col-span-5 lg:pb-2">{t.inspiration.volunteerBody}</p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {volunteerDirectories.map((s) => {
             const host = new URL(s.url).hostname;
             const favicon = `https://www.google.com/s2/favicons?domain=${host}&sz=64`;
@@ -30,9 +29,10 @@ export default function VolunteerDirectory() {
                 href={s.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-start gap-4 p-5 rounded-2xl bg-card border border-border hover:border-primary hover:shadow-md transition-all"
+                className="group flex items-start gap-4 bg-white p-4 shadow-[0_26px_40px_-30px_rgba(14,35,75,0.55)] transition-transform duration-300 hover:-translate-y-1 sm:p-5"
+                style={{ borderRadius: 6 }}
               >
-                <div className="w-12 h-12 rounded-xl bg-warm-cream flex items-center justify-center overflow-hidden shrink-0 border border-border">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden bg-pkf-sky-wash sm:h-12 sm:w-12" style={{ borderRadius: 4 }}>
                   <img
                     src={favicon}
                     alt=""
@@ -44,26 +44,19 @@ export default function VolunteerDirectory() {
                     }}
                   />
                   <span
-                    className="hidden w-full h-full items-center justify-center text-primary font-semibold"
-                    style={{ fontFamily: "'DM Serif Display', serif" }}
+                    className="hidden h-full w-full items-center justify-center text-lg font-extrabold text-pkf-magenta"
                   >
                     {s.name.charAt(0)}
                   </span>
                 </div>
-                <div className="flex-1 min-w-0">
+                <div className="w-full min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <h3
-                      className="text-lg text-foreground group-hover:text-primary transition-colors truncate"
-                      style={{ fontFamily: "'DM Serif Display', serif" }}
-                    >
+                    <h3 className="truncate text-[1.05rem] font-extrabold leading-tight text-pkf-navy transition-colors group-hover:text-pkf-magenta sm:text-lg">
                       {s.name}
                     </h3>
-                    <ExternalLink
-                      size={14}
-                      className="text-muted-foreground group-hover:text-primary shrink-0"
-                    />
+                    <ExternalLink size={15} className="shrink-0 text-pkf-navy group-hover:text-pkf-magenta" aria-hidden="true" />
                   </div>
-                  <p className="text-sm text-muted-foreground line-clamp-2">
+                  <p className="line-clamp-2 text-base font-medium text-pkf-navy md:text-sm">
                     {lang === "es" ? s.blurb_es : s.blurb_en}
                   </p>
                 </div>

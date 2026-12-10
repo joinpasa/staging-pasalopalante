@@ -1,84 +1,66 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Pencil, Target } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@shared/integrations/supabase/client";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { isRateLimitedError, pickRateLimitCheer } from "@shared/lib/rateLimitCheer";
-import { Button } from "@shared/components/ui/button";
-import { Input } from "@shared/components/ui/input";
-import { Label } from "@shared/components/ui/label";
-import { Skeleton } from "@shared/components/ui/skeleton";
-import { toast } from "sonner";
-
-interface Commitment {
-  id: string;
-  pledge_count: number;
-  type: string;
-  created_at: string;
-}
+import { accountKeys, useAccountCommitments } from "@/hooks/useAccountData";
+import { useAccountCopy } from "./copy";
+import { Card, SkeletonBlock, formatDate, useDemoGuard } from "./ui";
 
 const PRESETS = [1, 5, 10, 25, 100];
+const MAX = 1_000_000_000;
 
+/** The personal pledge: progress against it, change it, or make one. */
 const YourCommitment = ({ userId, email }: { userId: string; email: string }) => {
   const { t, lang } = useLanguage();
-  const [items, setItems] = useState<Commitment[] | null>(null);
-  const [editing, setEditing] = useState<string | null>(null);
-  const [draft, setDraft] = useState(0);
+  const { c } = useAccountCopy();
+  const client = useQueryClient();
+  const guard = useDemoGuard();
+  const { data } = useAccountCommitments(userId);
+  const [editing, setEditing] = useState(false);
   const [draftText, setDraftText] = useState("");
-  const [actsCount, setActsCount] = useState(0);
   const [creating, setCreating] = useState(false);
   const [newCount, setNewCount] = useState(10);
   const [newCountText, setNewCountText] = useState("10");
-  const [submitting, setSubmitting] = useState(false);
-  const load = async () => {
-    // Only personal commitments here. handle_new_user / claim_my_acts links
-    // any pre-signup email-only commitments to user_id, so filtering by
-    // user_id alone is sufficient and avoids referencing the email column
-    // (which is restricted by column-level grants).
-    const q = supabase
-      .from("commitments")
-      .select("id, pledge_count, type, created_at")
-      .eq("type", "individual")
-      .eq("user_id", userId);
-    const { data } = await q.order("created_at", { ascending: false });
-    setItems((data as Commitment[]) || []);
+  const [busy, setBusy] = useState(false);
+  const nf = new Intl.NumberFormat(lang);
 
-    const { count } = await supabase
-      .from("acts_of_kindness")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", userId)
-      .eq("status", "published");
-    setActsCount(count || 0);
+  const refresh = () => {
+    client.invalidateQueries({ queryKey: accountKeys.commitments(userId) });
   };
 
-  useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, email]);
+  const active = data?.items[0];
+  const done = data?.publishedActs ?? 0;
+  const pct = active ? Math.min(100, Math.round((done / active.pledge_count) * 100)) : 0;
 
-  const save = async (id: string) => {
-    if (draft < 1) return;
+  const save = async () => {
+    if (!active) return;
+    const parsed = parseInt(draftText, 10);
+    if (!Number.isFinite(parsed) || parsed < 1) return;
+    if (guard()) return setEditing(false);
+    setBusy(true);
     const { error } = await supabase
       .from("commitments")
-      .update({ pledge_count: draft })
-      .eq("id", id);
+      .update({ pledge_count: Math.min(MAX, parsed) })
+      .eq("id", active.id);
+    setBusy(false);
     if (error) toast.error(error.message);
     else {
       toast.success(t.account.saved);
-      setEditing(null);
-      load();
+      setEditing(false);
+      refresh();
     }
   };
 
   const submitNew = async () => {
     if (newCount < 1 || !email) return;
-    setSubmitting(true);
+    if (guard()) return setCreating(false);
+    setBusy(true);
     try {
       const { error } = await supabase.functions.invoke("submit-commitment", {
-        body: {
-          type: "individual",
-          email,
-          pledge_count: newCount,
-          lang,
-        },
+        body: { type: "individual", email, pledge_count: newCount, lang },
       });
       if (error) {
         toast.error(isRateLimitedError(error) ? pickRateLimitCheer(lang) : error.message || "Could not save");
@@ -86,160 +68,143 @@ const YourCommitment = ({ userId, email }: { userId: string; email: string }) =>
       }
       toast.success(t.account.saved);
       setCreating(false);
-      load();
+      refresh();
     } finally {
-      setSubmitting(false);
+      setBusy(false);
     }
   };
 
-  const active = items?.[0];
-  const progress = active
-    ? Math.min(100, Math.round((actsCount / active.pledge_count) * 100))
-    : 0;
-
   return (
-    <section className="bg-background border border-border rounded-2xl p-6 md:p-8">
-      <h2 className="font-serif text-2xl mb-6">{t.account.commitmentHeading}</h2>
-
-      {items === null ? (
-        <Skeleton className="h-24 rounded-xl" />
+    <Card
+      id="acc-pledge"
+      accent="magenta"
+      title={c.pledgeHeading}
+      action={
+        active &&
+        !editing && (
+          <button
+            type="button"
+            onClick={() => {
+              setEditing(true);
+              setDraftText(String(active.pledge_count));
+            }}
+            className="acc-btn-quiet"
+          >
+            <Pencil className="h-4 w-4" aria-hidden="true" />
+            {c.pledgeChange}
+          </button>
+        )
+      }
+    >
+      {data === undefined ? (
+        <SkeletonBlock className="h-24 w-full" />
       ) : !active ? (
         creating ? (
-          <div className="space-y-4">
-            <p className="text-foreground/80">
-              {t.account.personalCommitmentIntro.replace("{month}", t.account.eventMonth)}
-            </p>
-            <div>
-              <Label className="sr-only" htmlFor="new-pledge">
-                {t.account.commitmentHeading}
-              </Label>
-              <div className="flex flex-wrap gap-2 items-center">
-                {PRESETS.map((n) => (
-                  <button
-                    type="button"
-                    key={n}
-                    onClick={() => {
-                      setNewCount(n);
-                      setNewCountText(String(n));
-                    }}
-                    className={`px-4 py-2 rounded-full border text-sm font-medium transition-colors ${
-                      newCount === n
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-background text-foreground border-border hover:border-primary"
-                    }`}
-                  >
-                    {n}
-                  </button>
-                ))}
-                <Input
-                  id="new-pledge"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={1000000000}
-                  value={newCountText}
-                  onChange={(e) => {
-                    const raw = e.target.value;
-                    setNewCountText(raw);
-                    const parsed = parseInt(raw, 10);
-                    if (Number.isFinite(parsed)) setNewCount(Math.min(1000000000, Math.max(1, parsed)));
+          <div className="flex flex-col gap-4">
+            <p className="m-0 text-[15px] font-semibold">{c.pledgeQuestion}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              {PRESETS.map((n) => (
+                <button
+                  type="button"
+                  key={n}
+                  onClick={() => {
+                    setNewCount(n);
+                    setNewCountText(String(n));
                   }}
-                  onBlur={() => {
-                    const parsed = parseInt(newCountText, 10);
-                    const next = Number.isFinite(parsed) ? Math.min(1000000000, Math.max(1, parsed)) : 1;
-                    setNewCount(next);
-                    setNewCountText(String(next));
-                  }}
-                  className="w-28"
-                />
-
-              </div>
+                  className={`h-11 min-w-[52px] rounded-sm px-3 text-[15px] font-extrabold transition-colors ${
+                    newCount === n ? "bg-[#f37023] text-[#0e234b] shadow-[inset_0_0_0_2px_#0e234b]" : "bg-white shadow-[inset_0_0_0_2px_#0e234b] hover:bg-[#fdb813]"
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
+              <label className="sr-only" htmlFor="acc-new-pledge">
+                {c.pledgeHeading}
+              </label>
+              <input
+                id="acc-new-pledge"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={MAX}
+                value={newCountText}
+                onChange={(e) => {
+                  setNewCountText(e.target.value);
+                  const parsed = parseInt(e.target.value, 10);
+                  if (Number.isFinite(parsed)) setNewCount(Math.min(MAX, Math.max(1, parsed)));
+                }}
+                onBlur={() => {
+                  const parsed = parseInt(newCountText, 10);
+                  const next = Number.isFinite(parsed) ? Math.min(MAX, Math.max(1, parsed)) : 1;
+                  setNewCount(next);
+                  setNewCountText(String(next));
+                }}
+                className="acc-field !h-11 !w-28"
+              />
             </div>
-            <p className="text-xs text-muted-foreground">
-              {t.account.personalCommitmentNote}
-            </p>
-            <div className="flex gap-2">
-              <Button onClick={submitNew} disabled={submitting}>
-                {t.account.submitPersonalCommitment}
-              </Button>
-              <Button variant="ghost" onClick={() => setCreating(false)}>
+            <p className="m-0 text-[13px] font-medium text-[#4a5875]">{c.pledgeNote}</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={submitNew} disabled={busy} className="acc-btn acc-btn-orange">
+                {c.pledgeSave}
+              </button>
+              <button type="button" onClick={() => setCreating(false)} className="acc-btn acc-btn-line">
                 {t.account.cancel}
-              </Button>
+              </button>
             </div>
           </div>
         ) : (
-          <div className="text-center py-6">
-            <p className="text-foreground/60 mb-4">{t.account.emptyCommitment}</p>
-            <Button onClick={() => setCreating(true)}>
-              {t.account.makePersonalCommitment}
-            </Button>
+          <div className="flex flex-col items-start gap-4 border-2 border-dashed border-[#d81b60] p-5">
+            <p className="m-0 text-[17px] font-extrabold">{c.pledgeEmpty}</p>
+            <button type="button" onClick={() => setCreating(true)} className="acc-btn acc-btn-magenta">
+              <Target className="h-4 w-4" aria-hidden="true" />
+              {c.pledgeMake}
+            </button>
           </div>
         )
       ) : (
-        <div>
-          <p className="text-foreground/80 mb-3">
-            {t.account.commitmentBody
-              .replace("{count}", String(active.pledge_count))
-              .replace("{month}", t.account.eventMonth)}
-          </p>
-
-          <div className="w-full bg-muted rounded-full h-2 mb-2 overflow-hidden">
-            <div
-              className="bg-warm-terracotta h-full rounded-full transition-all"
-              style={{ width: `${progress}%` }}
-            />
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+            <p className="m-0 flex items-baseline gap-2">
+              <span className="acc-num text-[56px] leading-none md:text-[64px]">{nf.format(done)}</span>
+              <span className="text-[20px] font-extrabold">/ {nf.format(active.pledge_count)}</span>
+            </p>
+            <span className="acc-tag acc-tag--magenta !text-[16px]">{pct}%</span>
           </div>
-          <p className="text-xs text-foreground/60 mb-4">
-            {t.account.progressLabel
-              .replace("{done}", String(actsCount))
-              .replace("{total}", String(active.pledge_count))}
-          </p>
+          <div className="acc-bigbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={c.pledgeHeading}>
+            <span style={{ width: `${Math.max(pct, done > 0 ? 3 : 0)}%` }} />
+          </div>
+          <p className="m-0 text-[14px] font-medium text-[#33415e]">{c.pledgeBody(active.pledge_count)}</p>
 
-          {editing === active.id ? (
-            <div className="flex gap-2 items-center">
-              <Input
+          {editing && (
+            <div className="flex flex-wrap items-center gap-2 border-t-[1.5px] border-[#dcecf5] pt-4">
+              <label className="sr-only" htmlFor="acc-edit-pledge">
+                {c.pledgeHeading}
+              </label>
+              <input
+                id="acc-edit-pledge"
                 type="number"
                 inputMode="numeric"
                 min={1}
                 value={draftText}
-                onChange={(e) => {
-                  const raw = e.target.value;
-                  setDraftText(raw);
-                  const parsed = parseInt(raw, 10);
-                  setDraft(Number.isFinite(parsed) ? Math.max(1, parsed) : 0);
-                }}
-                className="w-32"
+                onChange={(e) => setDraftText(e.target.value)}
+                className="acc-field !h-11 !w-32"
               />
-              <Button size="sm" onClick={() => save(active.id)}>
+              <button type="button" onClick={save} disabled={busy} className="acc-btn acc-btn-orange">
                 {t.account.save}
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>
+              </button>
+              <button type="button" onClick={() => setEditing(false)} className="acc-btn acc-btn-line">
                 {t.account.cancel}
-              </Button>
+              </button>
             </div>
-          ) : (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setEditing(active.id);
-                setDraft(active.pledge_count);
-                setDraftText(String(active.pledge_count));
-              }}
-            >
-              {t.account.modify}
-            </Button>
           )}
 
-          {items.length > 1 && (
-            <details className="mt-6">
-              <summary className="text-sm text-foreground/60 cursor-pointer">
-                {t.account.pastCommitments} ({items.length - 1})
-              </summary>
-              <ul className="mt-3 space-y-1 text-sm">
-                {items.slice(1).map((c) => (
-                  <li key={c.id} className="text-foreground/70">
-                    {new Date(c.created_at).toLocaleDateString()} — {c.pledge_count}
+          {data.items.length > 1 && (
+            <details className="mt-1">
+              <summary className="cursor-pointer text-[13px] font-bold text-[#0086ba]">{c.pastPledges(data.items.length - 1)}</summary>
+              <ul className="m-0 mt-2 flex list-none flex-col gap-1 p-0 text-[13px] font-semibold text-[#4a5875]">
+                {data.items.slice(1).map((item) => (
+                  <li key={item.id}>
+                    {formatDate(item.created_at, lang)} · {nf.format(item.pledge_count)}
                   </li>
                 ))}
               </ul>
@@ -247,7 +212,7 @@ const YourCommitment = ({ userId, email }: { userId: string; email: string }) =>
           )}
         </div>
       )}
-    </section>
+    </Card>
   );
 };
 

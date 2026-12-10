@@ -340,10 +340,10 @@ const routes: Route[] = [
     path: "/media",
     title: "In the Press | Kindness Forward",
     description:
-      "1,135,096 acts of kindness, every municipality, millions of impressions. See the coverage, then join the next wave.",
+      "More than 1.1 million pledges of kindness, every municipality, millions of impressions. See the coverage, then join the next wave.",
     body: `
       <h1>In the Press</h1>
-      <p>In November 2025, the kindness movement reached every corner of Puerto Rico — 1,135,096 acts of kindness in five days, across all 78 municipalities, with an estimated 12,500,000+ impressions and over $225,000 in earned media value. This is a sample of that coverage, not a complete record.</p>
+      <p>In November 2025, the kindness movement reached every corner of Puerto Rico — 1,135,096 pledges of kindness in five days, across all 78 municipalities, with an estimated 12,500,000+ impressions and over $225,000 in earned media value. This is a sample of that coverage, not a complete record.</p>
       <h2>Digital news &amp; press</h2>
       <ul>
         <li><a href="https://wipr.pr/puerto-rico-logra-un-record-mundial-con-mas-de-1-millon-de-actos-de-bondad/">WIPR (Notiséis 360): Puerto Rico logra un récord mundial con más de 1 millón de actos de bondad</a></li>
@@ -395,7 +395,7 @@ const routes: Route[] = [
             name: "What is Kindness Forward?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Kindness Forward is the global movement inspiring 1 billion acts of kindness worldwide. It grew from Pásalo Pa'lante, the Puerto Rico campaign that set a certified record of 1.1 million acts in November 2025. Te Amo PR, a U.S. 501(c)(3) nonprofit based in Puerto Rico (EIN 66-0975633), is the parent organization.",
+              text: "Kindness Forward is the global movement inspiring 1 billion acts of kindness worldwide. It grew from Pásalo Pa'lante, the Puerto Rico campaign that gathered more than 1.1 million pledges of kindness in November 2025, recognised by Official World Record. Te Amo PR, a U.S. 501(c)(3) nonprofit based in Puerto Rico (EIN 66-0975633), is the parent organization.",
             },
           },
           {
@@ -464,7 +464,7 @@ const routes: Route[] = [
       <h3>How do I get involved in 1 Billion Acts of Kindness?</h3>
       <p>Join Kindness Forward at passkindnessforward.com/join. Make your kindness pledge, do an act of kindness, log it in the app, and invite 3 friends to do the same.</p>
       <h3>What is Kindness Forward?</h3>
-      <p>Kindness Forward is the global movement inspiring 1 billion acts of kindness worldwide. It grew from Pásalo Pa'lante, the Puerto Rico campaign that set a certified record of 1.1 million acts in November 2025. Te Amo PR, a U.S. 501(c)(3) nonprofit based in Puerto Rico (EIN 66-0975633), is the parent organization.</p>
+      <p>Kindness Forward is the global movement inspiring 1 billion acts of kindness worldwide. It grew from Pásalo Pa'lante, the Puerto Rico campaign that gathered more than 1.1 million pledges of kindness in November 2025, recognised by Official World Record. Te Amo PR, a U.S. 501(c)(3) nonprofit based in Puerto Rico (EIN 66-0975633), is the parent organization.</p>
       <h3>When is Global Kindness Season?</h3>
       <p>November 1, 2026 to January 31, 2027.</p>
       <h3>How do I become a Kindness Forward ambassador?</h3>

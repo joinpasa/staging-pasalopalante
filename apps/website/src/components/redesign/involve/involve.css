@@ -1,0 +1,318 @@
+/*
+ * Get Involved, audience, Partners, Programs and Donate pages (Dec 2026 redesign, local only).
+ * Brand rules: Montserrat only, square-ish corners (2 to 8 px), full-strength colour fields, navy type on light or
+ * bright colour (white type only on magenta and the deeper fields), no dark panels, no all caps.
+ */
+
+:root {
+  --inv-green: #39b54a;
+  --inv-coral: #f05a4c;
+  --inv-teal: #00b2a9;
+  --inv-cream: #fff4dc;
+}
+
+/* ---------- type ---------- */
+
+.inv-mega {
+  font-size: clamp(2.6rem, 0.8rem + 5.9vw, 7.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+/* headlines wrap into even lines, never leaving one word alone on the last line */
+.inv-page h1,
+.inv-page h2,
+.inv-page h3 { text-wrap: balance; }
+
+.inv-hero-head {
+  font-size: clamp(2.5rem, 0.9rem + 3.9vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.inv-big {
+  font-size: clamp(2.4rem, 1rem + 4.3vw, 5.6rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.inv-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 750;
+  font-size: 0.98rem;
+  line-height: 1.2;
+}
+.inv-kicker::before {
+  content: "";
+  width: 28px;
+  height: 4px;
+  background: currentColor;
+  flex: none;
+}
+
+/* ---------- inline photo chips inside a headline (real people set between the words) ---------- */
+
+.inv-chip {
+  position: relative;
+  display: inline-block;
+  vertical-align: -0.06em;
+  height: 0.8em;
+  width: 1.55em;
+  margin: 0 0.06em;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 0.06em 0 rgba(14, 35, 75, 0.12), 0 0.2em 0.5em -0.2em rgba(14, 35, 75, 0.45);
+}
+.inv-chip > img,
+.inv-chip > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.inv-chip--wide { width: 2.1em; }
+
+/* ---------- buttons on colour fields ---------- */
+
+.inv-btn-navy {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 4px;
+  background: var(--pkf-navy);
+  color: #fff;
+  font-weight: 750;
+  line-height: 1.1;
+  padding: 1rem 1.5rem;
+  transition: transform 0.25s var(--ease-out-soft), box-shadow 0.25s var(--ease-out-soft);
+  box-shadow: 0 14px 28px -16px rgba(14, 35, 75, 0.7);
+}
+.inv-btn-white {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--pkf-navy);
+  font-weight: 750;
+  line-height: 1.1;
+  padding: 1rem 1.5rem;
+  transition: transform 0.25s var(--ease-out-soft), box-shadow 0.25s var(--ease-out-soft);
+  box-shadow: 0 14px 28px -18px rgba(14, 35, 75, 0.6);
+}
+.inv-btn-navy::after,
+.inv-btn-white::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 38%;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.4) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-12deg);
+  transition: transform 0.75s var(--ease-out-soft);
+}
+.inv-btn-white::after { background: linear-gradient(100deg, transparent 0%, rgba(0, 163, 224, 0.22) 50%, transparent 100%); }
+.inv-btn-navy:hover::after,
+.inv-btn-white:hover::after { transform: translateX(330%) skewX(-12deg); }
+.inv-btn-navy .btn-arrow,
+.inv-btn-white .btn-arrow { transition: transform 0.25s var(--ease-out-soft); }
+.inv-btn-navy:hover .btn-arrow,
+.inv-btn-white:hover .btn-arrow { transform: translateX(4px); }
+
+/* ---------- stacked "way" cards (sticky; each one settles back as the next lands) ---------- */
+
+.inv-way { position: relative; }
+.inv-way__inner { transform-origin: 50% 0%; }
+/* switched on by WayStack only on wide screens where every card fits in the window */
+.inv-way--stick { position: sticky; }
+.inv-way--stick .inv-way__inner { will-change: transform; }
+
+/* ---------- the five doors (expanding panels on desktop) ---------- */
+
+/* display comes from the markup (hidden xl:flex): a display here would beat Tailwind's `hidden` */
+.inv-doors {
+  gap: 10px;
+  height: clamp(460px, 62vh, 600px);
+}
+.inv-door {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  transition: flex-grow 0.7s var(--ease-out-soft);
+  outline-offset: 4px;
+}
+.inv-door[data-open="true"] { flex-grow: 3.4; }
+.inv-door img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.1s var(--ease-out-soft);
+}
+.inv-door:hover img { transform: scale(1.04); }
+.inv-door__panel {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1.1rem 1rem 1.25rem;
+  transition: padding 0.5s var(--ease-out-soft);
+}
+.inv-door[data-open="true"] .inv-door__panel { padding: 1.25rem 1.4rem 1.35rem; }
+.inv-door__more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.6s var(--ease-out-soft), opacity 0.4s;
+}
+.inv-door[data-open="true"] .inv-door__more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition-delay: 0.15s;
+}
+.inv-door__more > div { overflow: hidden; }
+
+/* ---------- logo walls: real logos in varied frames ---------- */
+
+.inv-logo-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--pkf-hair), 0 18px 30px -26px rgba(14, 35, 75, 0.5);
+  transition: transform 0.35s var(--ease-out-soft), box-shadow 0.35s var(--ease-out-soft);
+}
+a.inv-logo-frame:hover {
+  transform: translateY(-3px) rotate(0deg) !important;
+  box-shadow: 0 0 0 2px var(--pkf-sky), 0 24px 34px -24px rgba(14, 35, 75, 0.55);
+}
+.inv-logo-frame img { max-width: 82%; max-height: 72%; object-fit: contain; }
+
+/* the 78 municipal crests */
+.inv-crests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+  gap: 10px;
+}
+.inv-crest {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--pkf-hair);
+  position: relative;
+}
+.inv-crest img { max-width: 76%; max-height: 76%; object-fit: contain; }
+.inv-crest__name {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translate(-50%, 4px);
+  white-space: nowrap;
+  background: var(--pkf-navy);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.5rem;
+  border-radius: 3px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 2;
+}
+.inv-crest:hover .inv-crest__name { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- partner directory tiles ---------- */
+
+.inv-tile {
+  position: relative;
+  display: flex;
+  flex-direction: row; /* phones: a row; a card from 640px */
+  overflow: hidden;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--pkf-hair);
+  transition: box-shadow 0.3s var(--ease-out-soft), transform 0.3s var(--ease-out-soft);
+}
+@media (min-width: 640px) {
+  .inv-tile { flex-direction: column; }
+}
+.inv-tile:hover,
+.inv-tile:focus-within {
+  box-shadow: 0 0 0 2px var(--pkf-navy), 0 26px 40px -30px rgba(14, 35, 75, 0.6);
+}
+.inv-tile__bar {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 4px;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.45s var(--ease-out-soft);
+}
+.inv-tile:hover .inv-tile__bar,
+.inv-tile:focus-within .inv-tile__bar { transform: scaleX(1); }
+
+/* ---------- horizontal film strip ---------- */
+
+.inv-strip-track { will-change: transform; }
+.inv-strip-scroll {
+  overflow-x: auto;
+  scroll-padding-inline: 1.25rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+@media (min-width: 768px) { .inv-strip-scroll { scroll-padding-inline: 2.5rem; } }
+.inv-strip-scroll::-webkit-scrollbar { display: none; }
+.inv-strip-scroll > * { scroll-snap-align: start; }
+
+/* ---------- season timeline ---------- */
+
+.inv-season-bar {
+  position: relative;
+  height: 14px;
+  background: rgba(14, 35, 75, 0.14);
+  border-radius: 2px;
+}
+.inv-season-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--pkf-navy);
+  border-radius: 2px;
+  transform-origin: 0 50%;
+}
+
+/* ---------- small things ---------- */
+
+.inv-tilt-l { transform: rotate(-1.6deg); }
+.inv-tilt-r { transform: rotate(1.4deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .inv-door,
+  .inv-door img,
+  .inv-door__more { transition: none; }
+}
+
+/* ---------- phones: headlines sized so lines never break into single words ---------- */
+
+@media (max-width: 639px) {
+  /* the hub headline keeps its first photo chip; the wide clip chip waits for wider screens */
+  .inv-hero-head { font-size: min(2.3rem, 9.1vw); }
+  .inv-hero-head .inv-chip--wide { display: none; }
+  .inv-big { font-size: min(2.4rem, 8.4vw); }
+  .inv-page .display-hero { font-size: min(2.3rem, 9.2vw); }
+  .inv-page .display-lg { font-size: min(2.1rem, 8.6vw); }
+}

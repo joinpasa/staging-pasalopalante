@@ -1,0 +1,618 @@
+/*
+ * Account page (website), Dec 2026 redesign: the Partners Hub family.
+ * Scoped to .acc so nothing leaks into the rest of the site. Plain CSS (no @apply) on purpose.
+ * Montserrat, navy type on white or #f6fafc, hairlines #dcecf5, 2-4px corners, the 4px gold-to-orange
+ * strip, brand colours at full strength. No dark panels, no glass, no glows, no all caps.
+ */
+.acc {
+  --acc-navy: #0e234b;
+  --acc-sky: #00a3e0;
+  --acc-sky-deep: #0086ba;
+  --acc-orange: #f37023;
+  --acc-gold: #fdb813;
+  --acc-magenta: #d81b60;
+  --acc-hair: #dcecf5;
+  --acc-canvas: #ffffff; /* dominantly white (Simone, 3 Dec) */
+  --acc-ink2: #33415e;
+  --acc-muted: #4a5875;
+  --acc-faint: #7a8499;
+  --acc-tint-sky: #e6f6fc;
+  --acc-tint-gold: #fff3d1;
+  --acc-tint-pink: #fbe9f0;
+  --acc-tint-orange: #fff0e6;
+  --acc-gold-ink: #6b4a00;
+  --acc-magenta-ink: #a3134a;
+  color: var(--acc-navy);
+  font-family: var(--font-brand, "Montserrat Variable", Montserrat, ui-sans-serif, system-ui, sans-serif);
+  background: var(--acc-canvas);
+}
+
+.acc h1,
+.acc h2,
+.acc h3 {
+  color: var(--acc-navy);
+}
+
+/* cards that tabs scroll to clear the fixed navbar */
+.acc [id^="acc-"] {
+  scroll-margin-top: 96px;
+}
+
+.acc-card {
+  background: #fff;
+  border: 1.5px solid var(--acc-hair);
+  border-radius: 3px;
+}
+
+.acc-bar {
+  height: 4px;
+  background: linear-gradient(90deg, #fdb813, #f37023);
+}
+
+.acc-eyebrow {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: var(--acc-sky-deep);
+}
+
+.acc-h-page {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+@media (min-width: 1024px) {
+  .acc-h-page {
+    font-size: 36px;
+  }
+}
+
+.acc-h-section {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.acc-h-card {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.acc-muted {
+  color: var(--acc-muted);
+}
+.acc-faint {
+  color: var(--acc-faint);
+}
+
+.acc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  border-radius: 2px;
+}
+
+/* buttons, as in the Partners Hub */
+.acc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 2px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.15s ease, filter 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+.acc-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+/* navy on orange: white on this orange is under 4.5:1 at button sizes */
+.acc-btn-orange {
+  background: var(--acc-orange);
+  color: var(--acc-navy);
+  font-weight: 800;
+}
+.acc-btn-orange:hover {
+  filter: brightness(1.05);
+}
+.acc-btn-line {
+  background: #fff;
+  color: var(--acc-navy);
+  border: 2px solid var(--acc-navy);
+}
+.acc-btn-line:hover {
+  background: var(--acc-tint-sky);
+}
+.acc-btn-soft {
+  background: var(--acc-sky);
+  color: var(--acc-navy);
+  font-weight: 800;
+}
+.acc-btn-soft:hover {
+  filter: brightness(1.06);
+}
+.acc-btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--acc-sky-deep);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.acc-btn-quiet:hover {
+  color: var(--acc-navy);
+}
+@media (pointer: coarse) {
+  .acc-btn-quiet {
+    min-height: 40px;
+  }
+}
+.acc-btn-sm {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+/* side menu (computer) */
+.acc-rail-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--acc-ink2);
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.acc-rail-link:hover {
+  background: #eef8fd;
+}
+.acc-rail-link[aria-selected="true"] {
+  background: var(--acc-sky);
+  color: var(--acc-navy);
+  font-weight: 800;
+}
+.acc-rail-link[aria-selected="true"] svg {
+  color: var(--acc-navy);
+}
+
+/* tab strip (phone) */
+.acc-tabstrip {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1.5px solid var(--acc-hair);
+}
+.acc-tabstrip::-webkit-scrollbar {
+  display: none;
+}
+.acc-tab {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+  margin-bottom: -1.5px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--acc-faint);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 2px 2px 0 0;
+  cursor: pointer;
+}
+.acc-tab[aria-selected="true"] {
+  color: var(--acc-navy);
+  background: var(--acc-sky);
+  border-bottom-color: var(--acc-navy);
+}
+
+/* inputs */
+.acc-field {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  font-size: 16px;
+  color: var(--acc-navy);
+  background: #fff;
+  border: 1.5px solid var(--acc-hair);
+  border-radius: 2px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.acc-field:focus {
+  border-color: var(--acc-sky);
+  box-shadow: 0 0 0 4px rgba(0, 163, 224, 0.15);
+}
+.acc-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* progress */
+.acc-track {
+  height: 10px;
+  background: var(--acc-tint-gold);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.acc-track > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #fdb813, #f37023);
+  border-radius: 2px;
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.acc-track--sky {
+  background: var(--acc-tint-sky);
+}
+.acc-track--sky > span {
+  background: var(--acc-sky);
+}
+
+.acc-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* a new badge stage, once */
+@keyframes acc-pop {
+  0% { transform: scale(0.92); }
+  55% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.acc-pop {
+  animation: acc-pop 0.6s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+
+@keyframes acc-in {
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.acc-panel-in {
+  animation: acc-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- second pass: bold, full-strength colour ---------- */
+
+/* the photo band under the navbar */
+.acc-band {
+  position: relative;
+  height: 230px;
+  background: var(--acc-tint-sky);
+}
+@media (min-width: 768px) {
+  .acc-band {
+    height: 320px;
+  }
+}
+@media (min-width: 1024px) {
+  .acc-band {
+    height: 380px;
+  }
+}
+.acc-band img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* the two faces sit high in the frame, right of centre */
+  object-position: 62% 6%;
+}
+
+/* the name: huge, in two weights */
+.acc-name {
+  margin: 0;
+  font-size: clamp(2.7rem, 1.1rem + 5.4vw, 6.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.acc-name-hello {
+  display: block;
+  margin-bottom: 0.18em;
+  font-size: 0.34em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* the big number on tag bars */
+.acc-tagnum {
+  display: inline-block;
+  padding: 0.02em 0.16em 0.06em;
+  font-size: clamp(4.2rem, 2.4rem + 5vw, 7.6rem);
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.acc-taglabel {
+  display: inline-block;
+  padding: 0.12em 0.42em 0.16em;
+  font-size: clamp(1.15rem, 0.9rem + 0.9vw, 1.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+/* solid tiles for numbers and milestones */
+.acc-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  text-align: start;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+button.acc-tile:hover {
+  transform: translateY(-3px);
+}
+.acc-tile--orange { background: var(--acc-orange); color: var(--acc-navy); }
+.acc-tile--sky { background: var(--acc-sky); color: var(--acc-navy); }
+.acc-tile--gold { background: var(--acc-gold); color: var(--acc-navy); }
+.acc-tile--magenta { background: var(--acc-magenta); color: #fff; }
+.acc-tile--white { background: #fff; color: var(--acc-navy); box-shadow: inset 0 0 0 2.5px var(--acc-navy); }
+.acc-tile-num {
+  font-size: clamp(2.6rem, 1.6rem + 2.4vw, 4rem);
+  font-weight: 850;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.acc-tile-label {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+/* solid tags in place of pastel chips */
+.acc-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.acc-tag--gold { background: var(--acc-gold); color: var(--acc-navy); }
+.acc-tag--sky { background: var(--acc-sky); color: var(--acc-navy); }
+.acc-tag--orange { background: var(--acc-orange); color: var(--acc-navy); }
+.acc-tag--magenta { background: var(--acc-magenta); color: #fff; }
+.acc-tag--line { background: #fff; color: var(--acc-navy); box-shadow: inset 0 0 0 2px var(--acc-navy); }
+
+/* a thick progress bar: white track with a navy edge, gold into orange */
+.acc-bigbar {
+  height: 22px;
+  padding: 3px;
+  background: #fff;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2.5px var(--acc-navy);
+}
+.acc-bigbar > span {
+  display: block;
+  height: 100%;
+  min-width: 10px;
+  background: linear-gradient(90deg, #fdb813, #f37023);
+  border-radius: 1px;
+  transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* section headings in two weights */
+.acc-h-big {
+  margin: 0;
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+/* cards with a thick colour edge on top */
+.acc-card[data-accent] {
+  border-top-width: 6px;
+}
+.acc-card[data-accent="sky"] { border-top-color: var(--acc-sky); }
+.acc-card[data-accent="orange"] { border-top-color: var(--acc-orange); }
+.acc-card[data-accent="gold"] { border-top-color: var(--acc-gold); }
+.acc-card[data-accent="magenta"] { border-top-color: var(--acc-magenta); }
+
+/* primary button in magenta, as on the homepage */
+.acc-btn-magenta {
+  background: var(--acc-magenta);
+  color: #fff;
+}
+.acc-btn-magenta:hover {
+  filter: brightness(1.06);
+}
+.acc-btn-lg {
+  height: 52px;
+  padding: 0 22px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* numbers that roll into place (odometer) */
+.acc-roll-row {
+  display: inline-flex;
+  align-items: flex-start;
+  font-variant-numeric: tabular-nums;
+}
+.acc-roll-digit {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+}
+.acc-roll-strip {
+  display: flex;
+  flex-direction: column;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.acc-roll-strip > span {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+/* a milestone lighting up */
+@keyframes acc-light {
+  0% { transform: scale(0.9) rotate(-2deg); }
+  60% { transform: scale(1.04) rotate(1deg); }
+  100% { transform: none; }
+}
+.acc-light {
+  animation: acc-light 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acc-pop,
+  .acc-panel-in,
+  .acc-light {
+    animation: none;
+  }
+  button.acc-tile:hover {
+    transform: none;
+  }
+}
+
+/* ---------- account settings: the existing cards in the new look (presentation only) ---------- */
+.acc-settings .bg-card.rounded-2xl,
+.acc-settings main .bg-background.rounded-2xl {
+  background: #fff;
+  border: 1.5px solid var(--acc-hair);
+  border-top: 6px solid var(--acc-sky);
+  border-radius: 3px;
+  padding: 24px;
+}
+@media (min-width: 768px) {
+  .acc-settings .bg-card.rounded-2xl,
+  .acc-settings main .bg-background.rounded-2xl {
+    padding: 28px;
+  }
+}
+.acc-settings main > * > :nth-child(2) .bg-card.rounded-2xl,
+.acc-settings main > * > .bg-card.rounded-2xl:nth-child(2) { border-top-color: var(--acc-orange); }
+.acc-settings main > * > :nth-child(3) .bg-card.rounded-2xl,
+.acc-settings main > * > .bg-card.rounded-2xl:nth-child(3) { border-top-color: var(--acc-magenta); }
+.acc-settings main > * > :nth-child(4) .bg-card.rounded-2xl,
+.acc-settings main > * > .bg-card.rounded-2xl:nth-child(4) { border-top-color: var(--acc-gold); }
+.acc-settings main > * > .bg-card.rounded-2xl:nth-child(5) { border-top-color: var(--acc-sky); }
+.acc-settings .font-serif {
+  font-family: inherit;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--acc-navy);
+}
+.acc-settings h2.font-serif,
+.acc-settings h3.font-serif {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.acc-settings .text-primary,
+.acc-settings .text-sage {
+  color: var(--acc-sky);
+}
+.acc-settings .text-foreground\/60,
+.acc-settings .text-foreground\/70,
+.acc-settings .text-foreground\/50 {
+  color: var(--acc-ink2);
+}
+.acc-settings input:not([type="checkbox"]):not([type="radio"]),
+.acc-settings button[role="combobox"] {
+  height: 48px;
+  border: 2px solid var(--acc-hair);
+  border-radius: 3px;
+  font-size: 16px;
+  color: var(--acc-navy);
+}
+.acc-settings input:not([type="checkbox"]):not([type="radio"]):focus-visible {
+  border-color: var(--acc-sky);
+  box-shadow: none;
+  outline: none;
+}
+.acc-settings label {
+  font-weight: 700;
+  color: var(--acc-navy);
+}
+.acc-settings .rounded-xl {
+  border-radius: 3px;
+}
+/* the shared buttons: square corners, bold, magenta for the main action */
+.acc-settings main button.rounded-md,
+.acc-settings main a.rounded-md {
+  height: 44px;
+  border-radius: 3px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.acc-settings main .bg-primary {
+  background: var(--acc-magenta);
+  color: #fff;
+}
+.acc-settings main .bg-primary:hover {
+  background: var(--acc-magenta);
+  filter: brightness(1.08);
+}
+.acc-settings main .border-input {
+  border: 2px solid var(--acc-navy);
+  color: var(--acc-navy);
+}
+.acc-settings main .border-input:hover {
+  background: var(--acc-gold);
+}
+.acc-settings fieldset:disabled {
+  opacity: 1;
+}
+/* the demo shows the sample values in full colour, even though nothing can be changed */
+.acc-settings fieldset:disabled input,
+.acc-settings fieldset:disabled select,
+.acc-settings fieldset:disabled textarea {
+  color: var(--acc-navy);
+  -webkit-text-fill-color: var(--acc-navy);
+  opacity: 1;
+}
+.acc-settings fieldset:disabled button,
+.acc-settings fieldset:disabled a {
+  opacity: 1;
+}

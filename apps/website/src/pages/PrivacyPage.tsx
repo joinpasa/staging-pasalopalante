@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
+import LegalLayout from "@/components/redesign/act/LegalLayout";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { useScrollToHash } from "@/hooks/useScrollToHash";
 
@@ -22,7 +23,7 @@ export default function PrivacyPage() {
   );
 
   return (
-    <div className="min-h-screen bg-warm-cream">
+    <div className="min-h-screen bg-white">
       <SEO
         title={t(
           "Privacy Policy — Kindness Forward",
@@ -35,33 +36,33 @@ export default function PrivacyPage() {
         path="/privacy"
       />
       <Navbar />
-      <main className="pt-32 pb-20 section-padding">
-        <article className="max-w-3xl mx-auto">
-          <header className="mb-10 text-center">
-            <p className="eyebrow">Pásalo Pa'lante</p>
-            <h1 className="headline-xl text-foreground mt-3">
-              {t("Privacy Policy", "Política de Privacidad")}
-            </h1>
-            <p className="text-sm text-foreground/60 mt-3">
-              {t("Effective Date: June 17, 2026", "Fecha de vigencia: 17 de junio de 2026")}
-              {" · "}
-              {t("Last Updated: June 17, 2026", "Última actualización: 17 de junio de 2026")}
+      <LegalLayout
+        tone="magenta"
+        title={t("Privacy Policy", "Política de Privacidad")}
+        meta={
+          <>
+            {t("Effective Date: June 17, 2026", "Fecha de vigencia: 17 de junio de 2026")}
+            {" · "}
+            {t("Last Updated: June 17, 2026", "Última actualización: 17 de junio de 2026")}
+          </>
+        }
+        intro={
+          <>
+            <p>
+              <strong>Pásalo Pa'lante</strong> —{" "}
+              {t("a sister initiative of", "iniciativa hermana de")}{" "}
+              <strong>Te Amo PR</strong>
             </p>
-            <div className="mt-4 text-sm text-foreground/70 space-y-1">
-              <p>
-                <strong>Pásalo Pa'lante</strong> —{" "}
-                {t("a sister initiative of", "iniciativa hermana de")}{" "}
-                <strong>Te Amo PR</strong>
-              </p>
-              <p>
-                {t("Movement website:", "Sitio del movimiento:")}{" "}
-                <a href="https://pasalopalante.com" className="text-warm-sky underline">pasalopalante.com</a>
-                {" · "}
-                {t("Organization website:", "Sitio de la organización:")}{" "}
-                <a href="https://teamopr.org" target="_blank" rel="noopener noreferrer" className="text-warm-sky underline">teamopr.org</a>
-              </p>
-            </div>
-          </header>
+            <p>
+              {t("Movement website:", "Sitio del movimiento:")}{" "}
+              <a href="https://pasalopalante.com">pasalopalante.com</a>
+              {" · "}
+              {t("Organization website:", "Sitio de la organización:")}{" "}
+              <a href="https://teamopr.org" target="_blank" rel="noopener noreferrer">teamopr.org</a>
+            </p>
+          </>
+        }
+      >
 
           <section className="text-foreground/85 leading-relaxed text-base md:text-lg">
             <Section n={1} title={t("Our Relationship to Te Amo PR", "Nuestra relación con Te Amo PR")}>
@@ -375,8 +376,7 @@ export default function PrivacyPage() {
               <p className="text-sm text-foreground/70">{t("For privacy requests, please include \"Privacy Request\" in the subject line.", "Para solicitudes de privacidad, incluye \"Privacy Request\" en el asunto.")}</p>
             </Section>
           </section>
-        </article>
-      </main>
+      </LegalLayout>
       <Footer />
       <ScrollToTop />
     </div>

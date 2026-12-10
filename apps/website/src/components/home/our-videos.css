@@ -1,0 +1,194 @@
+/* "Our videos" on the homepage (9 Dec 2026). Imported by OurVideos.tsx only. Reduced motion shows the end state. */
+
+/* the page gutter, matching the other home sections (px-5, md:px-10, lg:px-14 inside a 1440 px column) */
+.ov {
+  --ov-gutter: 20px;
+  --ov-h: min(440px, 112vw);
+}
+@media (min-width: 768px) {
+  .ov { --ov-gutter: 40px; --ov-h: 480px; }
+}
+@media (min-width: 1024px) {
+  .ov { --ov-gutter: max(56px, calc((100vw - 1440px) / 2 + 56px)); --ov-h: clamp(440px, 64vh, 580px); }
+}
+
+/* ---------------------------------------------------------------- the featured film */
+
+.ov-stage { position: relative; }
+.ov-frame {
+  /* placed with Tailwind's absolute + right-*; no position here, or this file (loaded after Tailwind) would win */
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--pkf-sky-wash);
+  box-shadow: 0 1px 0 rgba(14, 35, 75, 0.06), 0 40px 70px -36px rgba(14, 35, 75, 0.55);
+}
+.ov-frame video,
+.ov-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* the solid colour block behind the frame, and the two stills from the film laid on the table */
+.ov-block { position: absolute; border-radius: 4px; }
+.ov-still {
+  position: absolute;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 4px;
+  background: var(--pkf-sky-wash);
+  border: 6px solid #fff;
+  box-shadow: 0 24px 44px -24px rgba(14, 35, 75, 0.5);
+}
+.ov-still img { width: 100%; height: 100%; object-fit: cover; }
+
+/* the play square: the one big target on a film */
+.ov-play {
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--pkf-magenta);
+  color: #fff;
+  box-shadow: 0 16px 30px -14px rgba(14, 35, 75, 0.7);
+  transition: transform 0.3s var(--ease-out-soft);
+}
+
+/* the language choice: two square buttons, the chosen one filled */
+.ov-lang { display: inline-flex; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--pkf-navy); }
+.ov-lang button {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 1rem;
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--pkf-navy);
+  border-radius: 3px;
+  transition: background-color 0.2s, color 0.2s;
+}
+.ov-lang button[aria-pressed="true"] { background: var(--pkf-navy); color: #fff; }
+.ov-lang button:not([aria-pressed="true"]):hover { background: var(--pkf-sky-wash); }
+
+/* ---------------------------------------------------------------- the rail */
+
+.ov-rail {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 18px var(--ov-gutter) 56px; /* room for the cards' shadows, which the scroll box would cut */
+  scroll-padding-inline: var(--ov-gutter);
+  -webkit-overflow-scrolling: touch;
+}
+.ov-rail::-webkit-scrollbar { display: none; }
+.ov-rail:focus-visible { outline: 3px solid var(--pkf-sky); outline-offset: -3px; }
+@media (min-width: 768px) { .ov-rail { gap: 22px; } }
+@media (min-width: 1024px) { .ov-rail { gap: 26px; } }
+@media (pointer: coarse) {
+  .ov-rail { scroll-snap-type: x mandatory; }
+  .ov-rail > * { scroll-snap-align: start; }
+}
+@media (pointer: fine) {
+  .ov-rail { cursor: grab; }
+  .ov-rail.is-dragging { cursor: grabbing; user-select: none; }
+  .ov-rail.is-dragging * { pointer-events: none; }
+}
+
+.ov-card {
+  position: relative;
+  flex: none;
+  height: var(--ov-h);
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--pkf-sky-wash);
+  box-shadow: 0 1px 0 rgba(14, 35, 75, 0.05), 0 30px 54px -32px rgba(14, 35, 75, 0.55);
+}
+.ov-card--reel { aspect-ratio: 9 / 16; }
+.ov-card--moment { aspect-ratio: 4 / 5; }
+.ov-card video,
+.ov-card img.ov-fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ov-card .ov-zoom { transition: transform 0.8s var(--ease-out-soft); }
+.ov-card:hover .ov-zoom,
+.ov-card:focus-within .ov-zoom { transform: scale(1.04); }
+.ov-card:hover .ov-play,
+.ov-card:focus-within .ov-play { transform: scale(1.08); }
+
+/* the rail's position: a navy line with a sky fill that follows the scroll */
+.ov-progress { position: relative; height: 4px; background: var(--pkf-hair); border-radius: 2px; overflow: hidden; }
+.ov-progress > span { position: absolute; inset: 0 auto 0 0; width: 100%; background: var(--pkf-sky); transform-origin: 0 50%; }
+
+.ov-arrow {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--pkf-navy);
+  box-shadow: inset 0 0 0 2px var(--pkf-navy);
+  transition: background-color 0.2s, color 0.2s, opacity 0.2s;
+}
+.ov-arrow:hover:not(:disabled) { background: var(--pkf-navy); color: #fff; }
+.ov-arrow:disabled { opacity: 0.35; cursor: default; }
+
+/* ---------------------------------------------------------------- the posts */
+
+/* the list item carries the tilt and the scroll motion; the link inside only lifts on hover (no CSS transition on
+   anything GSAP moves, or the two fight) */
+.ov-post {
+  position: relative;
+  display: block;
+  border-radius: 4px;
+  transition: transform 0.45s var(--ease-out-soft);
+}
+.ov-post__img {
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 4px;
+  background: var(--pkf-sky-wash);
+  border: 6px solid #fff;
+  box-shadow: 0 1px 0 rgba(14, 35, 75, 0.05), 0 26px 48px -28px rgba(14, 35, 75, 0.55);
+}
+.ov-post__img img { width: 100%; height: 100%; object-fit: cover; }
+@media (pointer: fine) {
+  .ov-post:hover { transform: translateY(-10px) scale(1.03); }
+  li:has(> .ov-post:hover) { z-index: 3 !important; }
+}
+
+/* ---------------------------------------------------------------- follow */
+
+/* one wide row per account (a handle as long as @passkindnessforward never breaks) */
+.ov-follow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 104px;
+  border-radius: 4px;
+  color: var(--pkf-navy);
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.35s var(--ease-out-soft), box-shadow 0.35s var(--ease-out-soft);
+  box-shadow: 0 22px 40px -28px rgba(14, 35, 75, 0.6);
+}
+.ov-follow::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 34%;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-12deg);
+  transition: transform 0.8s var(--ease-out-soft);
+}
+.ov-follow:hover { transform: translateX(6px); box-shadow: 0 30px 46px -28px rgba(14, 35, 75, 0.65); }
+.ov-follow:hover::after { transform: translateX(360%) skewX(-12deg); }
+.ov-follow .ov-follow__go { transition: transform 0.3s var(--ease-out-soft); }
+.ov-follow:hover .ov-follow__go { transform: translate(3px, -3px); }
+
+/* ---------------------------------------------------------------- the lightbox */
+
+.ov-box-portrait { height: min(calc(100dvh - 190px), 960px, calc((100vw - 32px) * 16 / 9)); aspect-ratio: 9 / 16; }
+.ov-box-landscape { width: min(calc(100vw - 32px), 1240px, calc((100dvh - 200px) * 16 / 9)); aspect-ratio: 16 / 9; }
+@supports not (height: 100dvh) {
+  .ov-box-portrait { height: min(calc(100vh - 190px), 960px, calc((100vw - 32px) * 16 / 9)); }
+}

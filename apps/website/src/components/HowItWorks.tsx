@@ -193,7 +193,7 @@ const HowItWorks = () => {
               ))}
             </div>
             <div className="pt-6 border-t border-warm-cream/15">
-              <PledgeCounter className="!justify-start !gap-10 [&_.text-primary]:!text-warm-gold [&_.text-muted-foreground]:!text-warm-cream/70" />
+              <PledgeCounter className="[&_.pledge-counter-stats]:!justify-start [&_.pledge-counter-stats]:!gap-x-10 [&_.pledge-counter-stats]:!text-start [&_.text-primary]:!text-warm-gold [&_.text-muted-foreground]:!text-warm-cream/70 [&_.pledge-chip]:!text-warm-cream [&_.pledge-chip]:!border-warm-cream/30 [&_.pledge-chip]:bg-white/5" />
             </div>
           </div>
           <div className="bg-warm-cream px-6 py-8 md:px-12 md:py-13">

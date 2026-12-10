@@ -11,6 +11,7 @@
     "zoomOut": "Verkleinern",
     "acts": "Taten",
     "commitments": "Zusagen",
+    "actsPledgedWorldwide": "weltweit zugesagte Taten",
     "radiusNote": "160-km-Radius um deinen Standort"
   },
   "appJoin": {
@@ -797,7 +798,11 @@
     "orgTypeMunicipality": "Gemeinde / Behörde",
     "orgTypeFaith": "Religiöse / spirituelle Gruppe",
     "orgTypeOther": "Sonstige",
-    "statActsLogged": "Erfasste Akte"
+    "statActsLogged": "Erfasste Akte",
+    "statGoal": "Unser Ziel",
+    "statGoalValue": "1 Milliarde",
+    "bigPledges": "Große Zusagen",
+    "bigPledgesMore": "und mehr"
   },
   "story": {
     "eyebrow": "Wo alles begann",
@@ -880,7 +885,7 @@
   "twoPaths": {
     "eyebrow": "Dein Platz in der Welle",
     "heading": "Wie auch immer du dich einbringst, du gehörst hierher.",
-    "body": "Egal, ob du eine einzelne Person auf der Suche nach einer bedeutungsvollen Art der Verbindung bist oder eine Gruppe, die bereit ist, ihre Gemeinschaft zu mobilisieren – diese Bewegung wurde für dich gebaut.",
+    "body": "Ob du als Einzelperson nach einer sinnvollen Verbindung suchst, eine Stimme mit Reichweite hast oder als Gruppe deine Gemeinschaft mobilisieren willst: Diese Bewegung ist für dich gemacht.",
     "indTitle": "Für Einzelpersonen",
     "indSubtitle": "Du brauchst keine Erlaubnis, um jemandes Tag zu verändern.",
     "indBody": "Du brauchst kein Budget, keinen Plan und niemandes Zustimmung. Nur die Entscheidung, eine gute Tat zu vollbringen und sie weiterzugeben. Dein einzelner Akt schlägt Wellen und bedeutet mehr, als du denkst.",
@@ -891,22 +896,30 @@
     "indBullet4": "→ Bau eine tägliche Freundlichkeitsserie auf und verdiene Abzeichen",
     "indBullet5": "→ Schaffe Geschichten, die es wert sind, erzählt (und gelebt) zu werden",
     "indCta": "Zusage machen",
-    "ambTitle": "Für Botschafter & Organisationen",
-    "ambSubtitle": "Du hast bereits die Gemeinschaft. Wir haben das Toolkit gebaut.",
-    "ambBody": "Unternehmen, Glaubensgemeinschaften, gemeinnützige Organisationen und Kreative mit einer Plattform: Du musst kein neues Programm aufbauen. Pass Kindness Forward fügt sich in das ein, was du bereits tust.",
+    "ambTitle": "Für Botschafter(innen)",
+    "ambSubtitle": "Geh mit Freundlichkeit voran, wo du lebst.",
+    "ambBody": "Vertritt die Bewegung in deiner Stadt, Schule, an deinem Arbeitsplatz oder in deinem Land. Du bringst die Gemeinschaft mit; wir bringen das Toolkit, die Erfassung und ein weltweites Netzwerk hinter dir.",
     "ambBullet1": "→ Ein schlüsselfertiges Aktivierungs-Toolkit",
     "ambBullet2": "→ Messwerkzeuge, um deine Wirkung zu verfolgen",
-    "ambBullet3": "→ Zugang zu einem globalen Netzwerk gleichgesinnter Organisationen",
+    "ambBullet3": "→ Zugang zu einem weltweiten Netzwerk gleichgesinnter Führungspersonen",
     "ambBullet4": "→ Eine Geschichte, an die sich deine Leute erinnern werden",
     "ambCta": "Werde Botschafter(in) der Freundlichkeit",
-    "grpTitle": "Für Partner & Gruppen",
+    "grpTitle": "Für Organisationen",
     "grpSubtitle": "Mobilisieren Sie Ihre Schule, Ihr Unternehmen oder Ihre Gemeinde in großem Maßstab.",
     "grpBody": "Schulen, Unternehmen, Gemeinden und Glaubensgemeinschaften, die sich als Gruppe verpflichten möchten, nicht nur einzeln. Registrieren Sie Ihre Organisation und vereinen Sie alle hinter einem gemeinsamen Ziel.",
     "grpBullet1": "→ Ein eigenes Portal für Ihre Schule, Ihr Unternehmen oder Ihre Gemeinde",
     "grpBullet2": "→ Das Versprechen Ihrer Organisation zählt zur globalen Gesamtsumme",
     "grpBullet3": "→ Anerkennung als offizieller Pass Kindness Forward-Partner",
     "grpBullet4": "→ Eine direkte Verbindung zu unserem Partnerschaftsteam",
-    "grpCta": "Organisation Registrieren"
+    "grpCta": "Organisation Registrieren",
+    "champTitle": "Für Champions der Freundlichkeit",
+    "champSubtitle": "Deine Stimme kann Freundlichkeit viral machen.",
+    "champBody": "Promis, Sportler(innen), Künstler(innen), Creator und Influencer: Nutze deine Plattform, um die Bewegung zu verbreiten. Ob tausend Follower oder eine Million, deine Zusage lädt deine Community ein, Freundlichkeit weiterzugeben.",
+    "champBullet1": "→ Sag mit deiner Community Taten der Freundlichkeit zu, die zur 1 Milliarde zählen",
+    "champBullet2": "→ Inhalte zum Teilen und Freundlichkeits-Challenges",
+    "champBullet3": "→ Anerkennung als offizieller Champion der Freundlichkeit",
+    "champBullet4": "→ Ein direkter Draht zu unserem Team",
+    "champCta": "Werde Champion der Freundlichkeit"
   },
   "partnersMarquee": {
     "heading": "Vertraut und Unterstützt von"
@@ -971,8 +984,8 @@
     "taxNote": "Spenden an Te Amo PR sind steuerlich absetzbar."
   },
   "footer": {
-    "brand": "Die weltweit größte koordinierte Bewegung der Freundlichkeit. In Puerto Rico geboren. Wächst in über 200 Ländern.",
-    "passKindnessForward": "Von Pásalo Pa'lante aus bauen wir jetzt Pass Kindness Forward auf — eine globale Bewegung hin zu 1 Milliarde Akten der Freundlichkeit.",
+    "brand": "Eine weltweite Bewegung der Freundlichkeit, in Puerto Rico entstanden und offen für alle, überall.",
+    "passKindnessForward": "Aus Pásalo Pa'lante bauen wir jetzt Kindness Forward auf, eine globale Bewegung, die alle einlädt, gemeinsam mit uns 1 Milliarde freundlicher Taten anzustoßen.",
     "poweredBy": "Betrieben von",
     "teAmoPR": "Te Amo PR",
     "joinHeader": "Beitreten",
@@ -1670,7 +1683,7 @@
     "q9": "Können meine Schule, mein Arbeitsplatz oder meine Gemeinschaft gemeinsam teilnehmen?",
     "a9": "Auf jeden Fall. Deine Schule kann mitmachen und ein gemeinsames Video von allen für die Freundlichkeits-Saison einsenden.",
     "q10": "Was ist die Globale Freundlichkeits-Saison?",
-    "a10": "Die Globale Freundlichkeits-Saison ist unsere weltweite Bewegung, 1 Milliarde freundlicher Taten anzustoßen – vom 1. November 2026 bis zum 31. Januar 2027. Sie ist aus Puerto Rico entstanden, wo 1,1 Millionen freundliche Taten im November 2025 zu einem zertifizierten Weltrekord wurden. Tu jeden Tag mindestens eine freundliche Tat – und so viele du kannst – und lade dann andere ein, sie weiterzugeben. {link}, um mitzumachen.",
+    "a10": "Die Globale Freundlichkeits-Saison ist unsere weltweite Bewegung, 1 Milliarde freundlicher Taten anzustoßen – vom 1. November 2026 bis zum 31. Januar 2027. Sie ist aus Puerto Rico entstanden, wo Menschen im November 2025 mehr als 1,1 Millionen Versprechen der Freundlichkeit abgegeben haben, anerkannt von Official World Record. Tu jeden Tag mindestens eine freundliche Tat – und so viele du kannst – und lade dann andere ein, sie weiterzugeben. {link}, um mitzumachen.",
     "a10Link": "Gib dein Versprechen ab",
     "q11": "Wird es eine Aufzeichnung geben?",
     "a11": "Ja. Die Aufzeichnung wird zu unserem {link} und auf unserer Website hinzugefügt.",

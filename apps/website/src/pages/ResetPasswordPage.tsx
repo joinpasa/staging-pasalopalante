@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
+import AuthShell from "@/components/account/AuthShell";
 import { Button } from "@shared/components/ui/button";
 import { Input } from "@shared/components/ui/input";
 import { Label } from "@shared/components/ui/label";
@@ -57,7 +58,7 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-warm-cream">
+    <div className="min-h-screen bg-white">
       <SEO
         title="Reset your password | Kindness Forward"
         description="Set a new password for your Pásalo Pa'lante account."
@@ -65,48 +66,59 @@ export default function ResetPasswordPage() {
         noindex
       />
       <Navbar />
-      <main className="pt-32 pb-20 section-padding">
-        <div className="max-w-md mx-auto bg-card border border-border rounded-2xl p-6 md:p-8">
+      {/* Presentation only (Dec 2026 redesign): the form, its handler and the links are unchanged. */}
+      <main className="flex flex-col pt-[72px]">
+        <AuthShell logos={false} topOffset>
           {loading ? (
-            <Skeleton className="h-40 w-full rounded-xl" />
+            <Skeleton className="h-40 w-full rounded-[3px]" />
           ) : done ? (
-            <div className="text-center space-y-3">
-              <CheckCircle2 className="mx-auto text-primary" size={40} />
-              <h1 className="font-serif text-2xl text-foreground">Password updated</h1>
-              <p className="text-sm text-foreground/70">
-                You can now sign in with your email and new password.
-              </p>
+            <div className="space-y-4">
+              <span className="flex h-12 w-12 items-center justify-center rounded-[3px] bg-[#00a3e0] text-[#0e234b]" aria-hidden="true">
+                <CheckCircle2 size={26} />
+              </span>
+              <h1 className="m-0 text-[34px] font-extrabold leading-[1.05] tracking-[-0.03em] text-[#0e234b] md:text-[42px]">Password updated</h1>
+              <p className="m-0 text-[15.5px] font-medium text-[#33415e]">You can now sign in with your email and new password.</p>
               <Link
                 to="/account"
-                className="inline-flex items-center justify-center rounded-full bg-warm-earth text-warm-cream px-6 py-3 font-medium hover:opacity-90 transition"
+                className="inline-flex h-12 items-center justify-center rounded-[3px] bg-[#d81b60] px-6 text-[16px] font-extrabold text-white transition hover:brightness-110"
               >
                 Go to your account
               </Link>
             </div>
           ) : !user ? (
-            <div className="text-center space-y-3">
-              <h1 className="font-serif text-2xl text-foreground">This link has expired</h1>
-              <p className="text-sm text-foreground/70">
+            <div className="space-y-4">
+              <span className="flex h-12 w-12 items-center justify-center rounded-[3px] bg-[#fdb813] text-[#0e234b]" aria-hidden="true">
+                <KeyRound size={26} />
+              </span>
+              <h1 className="m-0 text-[34px] font-extrabold leading-[1.05] tracking-[-0.03em] text-[#0e234b] md:text-[42px]">This link has expired</h1>
+              <p className="m-0 text-[15.5px] font-medium leading-relaxed text-[#33415e]">
                 Password reset links only work once and expire after a while. Request a new one to
                 continue.
               </p>
-              <Link to="/auth" className="text-warm-sky font-medium underline-offset-2 hover:underline">
+              <Link
+                to="/auth"
+                className="inline-flex h-12 items-center justify-center rounded-[3px] px-5 text-[15px] font-bold text-[#0e234b] shadow-[inset_0_0_0_2px_#0e234b] hover:bg-[#fdb813]"
+              >
                 Back to sign in →
               </Link>
             </div>
           ) : (
             <>
-              <div className="flex items-center gap-3 mb-6">
-                <KeyRound className="text-primary" size={20} />
+              <div className="mb-7 flex items-start gap-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[3px] bg-[#fdb813] text-[#0e234b]" aria-hidden="true">
+                  <KeyRound size={24} />
+                </span>
                 <div>
-                  <h1 className="font-serif text-2xl text-foreground">Reset your password</h1>
-                  <p className="text-sm text-foreground/60">Choose a new password for your account.</p>
+                  <h1 className="m-0 text-[30px] font-extrabold leading-[1.05] tracking-[-0.03em] text-[#0e234b] md:text-[38px]">Reset your password</h1>
+                  <p className="m-0 mt-1.5 text-[15px] font-medium text-[#33415e]">Choose a new password for your account.</p>
                 </div>
               </div>
-              <form onSubmit={submit} className="space-y-3">
+              <form onSubmit={submit} className="space-y-4">
                 <div>
-                  <Label htmlFor="new-pw">New password</Label>
-                  <div className="relative">
+                  <Label htmlFor="new-pw" className="text-[14px] font-bold text-[#0e234b]">
+                    New password
+                  </Label>
+                  <div className="relative mt-1.5">
                     <Input
                       id="new-pw"
                       type={showPw ? "text" : "password"}
@@ -119,20 +131,22 @@ export default function ResetPasswordPage() {
                       value={pw}
                       onChange={(e) => setPw(e.target.value)}
                       required
-                      className="pe-10"
+                      className="h-12 rounded-[3px] border-2 border-[#dcecf5] bg-white pe-11 text-[16px] text-[#0e234b] focus-visible:border-[#00a3e0] focus-visible:ring-0 focus-visible:ring-offset-0"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPw((v) => !v)}
                       aria-label={showPw ? "Hide password" : "Show password"}
-                      className="absolute end-3 top-1/2 -translate-y-1/2 text-foreground/50 hover:text-foreground"
+                      className="absolute end-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[3px] text-[#0e234b] hover:bg-[#fdb813]"
                     >
-                      {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                      {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
                   </div>
                 </div>
                 <div>
-                  <Label htmlFor="new-pw-confirm">Confirm password</Label>
+                  <Label htmlFor="new-pw-confirm" className="text-[14px] font-bold text-[#0e234b]">
+                    Confirm password
+                  </Label>
                   <Input
                     id="new-pw-confirm"
                     type={showPw ? "text" : "password"}
@@ -144,16 +158,21 @@ export default function ResetPasswordPage() {
                     value={pwConfirm}
                     onChange={(e) => setPwConfirm(e.target.value)}
                     required
+                    className="mt-1.5 h-12 rounded-[3px] border-2 border-[#dcecf5] bg-white text-[16px] text-[#0e234b] focus-visible:border-[#00a3e0] focus-visible:ring-0 focus-visible:ring-offset-0"
                   />
                 </div>
-                <p className="text-xs text-foreground/50">{PASSWORD_HINT}</p>
-                <Button type="submit" disabled={busy} className="w-full">
+                <p className="text-[13px] font-medium text-[#33415e]">{PASSWORD_HINT}</p>
+                <Button
+                  type="submit"
+                  disabled={busy}
+                  className="h-12 w-full rounded-[3px] bg-[#d81b60] text-[16px] font-extrabold text-white hover:bg-[#d81b60] hover:brightness-110"
+                >
                   {busy ? "…" : "Save new password"}
                 </Button>
               </form>
             </>
           )}
-        </div>
+        </AuthShell>
       </main>
       <Footer />
       <ScrollToTop />

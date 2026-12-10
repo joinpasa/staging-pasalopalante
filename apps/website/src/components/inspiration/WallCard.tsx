@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Heart, Play, Loader2, ExternalLink } from "lucide-react";
 import { useLanguage } from "@shared/contexts/LanguageContext";
-import { pickCardGradient } from "@shared/lib/cardGradients";
 import { useActTranslation } from "@/hooks/useActTranslation";
-import PalanteArrow from "@shared/components/icons/PalanteArrow";
 import { splitKindnessTag } from "@shared/lib/splitKindnessTag";
+import { FIELD } from "@/components/redesign/story/ui";
 import { SOCIAL_LINK_ICONS } from "@shared/components/share/SocialLinkChip";
 import type { DetectedSocialLink } from "@shared/lib/socialLinks";
 import ActBadgeTags from "@shared/components/badges/ActBadgeTags";
@@ -31,8 +30,34 @@ interface Props {
   onOpen: () => void;
 }
 
-const TEXT_COLOR = "hsl(20 35% 18%)";
-const MUTED_COLOR = "hsl(20 25% 30%)";
+/*
+ * Dec 2026 redesign: each card takes one brand colour from its id (always the same colour for the same story). Most
+ * cards are white with that colour as the tag and a frame; about one text-only card in three is filled with it, so the
+ * wall reads white with bright notes pinned among them. Montserrat throughout, no capitals, square-ish corners.
+ */
+const TONES = [
+  { bg: FIELD.sky, ink: FIELD.navy },
+  { bg: FIELD.gold, ink: FIELD.navy },
+  { bg: FIELD.orange, ink: FIELD.navy },
+  { bg: FIELD.magenta, ink: "#ffffff" },
+  { bg: FIELD.green, ink: FIELD.navy },
+  { bg: FIELD.coral, ink: FIELD.navy },
+] as const;
+
+function hashId(id: string) {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/** The brand colour a story wears on the wall (also used by its dialog). */
+export function wallTone(id: string | undefined | null) {
+  return TONES[hashId(id ?? "") % TONES.length];
+}
+
 const TRUNCATE_AT = 140;
 const TRUNCATE_AT_MEDIA = 90;
 
@@ -86,15 +111,21 @@ export default function WallCard({
   const isLong = hasText && displayText.length > cutoff;
   const truncated = isLong ? displayText.slice(0, cutoff).trimEnd() + "…" : displayText;
 
-  const gradient = pickCardGradient(id);
+  const tone = wallTone(id);
+  const n = hashId(id);
+  // a filled card only when there is no picture, so photos always sit on white
+  const filled = !(photoUrl || videoThumbUrl || socialPreviewImage || socialLink) && (n >> 4) % 3 === 0;
+  const TEXT_COLOR = filled ? tone.ink : FIELD.navy;
+  const MUTED_COLOR = TEXT_COLOR;
+  const cardBg = filled ? tone.bg : "#ffffff";
+  // a slight, fixed tilt per card, like notes pinned to a wall
+  const tilt = ((n >> 8) % 5) * 0.35 - 0.7;
   const modeLabel =
     mode === "performed"
       ? t.inspiration.tagGiven
       : mode === "received"
       ? t.inspiration.tagReceived
       : t.inspiration.tagSeen;
-
-  const fontStack = "'DM Sans', system-ui, sans-serif";
 
   const translatedLabel =
     sourceLang === "en"
@@ -110,7 +141,7 @@ export default function WallCard({
         e.stopPropagation();
         setRequested((v) => !v);
       }}
-      className="underline underline-offset-2 hover:opacity-70 transition-opacity"
+      className="inline-block py-2 font-bold underline underline-offset-2 hover:opacity-70 transition-opacity"
     >
       {label}
     </button>
@@ -120,7 +151,7 @@ export default function WallCard({
     if (!needed) return null;
     if (!requested) {
       return (
-        <span className="text-[10px]" style={{ color: MUTED_COLOR }}>
+        <span className="text-sm" style={{ color: MUTED_COLOR }}>
           {toggleButton(t.inspiration.seeTranslation)}
         </span>
       );
@@ -128,7 +159,7 @@ export default function WallCard({
     if (loading && !translation) {
       return (
         <span
-          className="inline-flex items-center gap-1 text-[10px] italic"
+          className="inline-flex items-center gap-1 text-sm italic"
           style={{ color: MUTED_COLOR }}
         >
           <Loader2 size={10} className="animate-spin" />
@@ -138,7 +169,7 @@ export default function WallCard({
     }
     if (!translation) return null;
     return (
-      <span className="text-[10px]" style={{ color: MUTED_COLOR }}>
+      <span className="text-sm" style={{ color: MUTED_COLOR }}>
         {translatedLabel && <span className="italic">{translatedLabel} · </span>}
         {toggleButton(t.inspiration.seeOriginal)}
       </span>
@@ -147,57 +178,61 @@ export default function WallCard({
 
   return (
     <div
-      className="relative w-full flex flex-col overflow-hidden rounded-2xl border border-border shadow-sm"
-      style={{ background: gradient, fontFamily: fontStack, minHeight: 360 }}
+      className="group/card relative flex w-full flex-col overflow-hidden transition-transform duration-300 ease-out hover:!rotate-0"
+      style={{
+        background: cardBg,
+        minHeight: 340,
+        borderRadius: 6,
+        transform: `rotate(${tilt}deg)`,
+        boxShadow: filled ? "0 26px 40px -30px rgba(14,35,75,0.55)" : "0 0 0 1px #dcecf5, 0 26px 40px -30px rgba(14,35,75,0.45)",
+      }}
     >
-      {/* Mode tag */}
-      <div
-        className="px-5 pt-4 pb-2 flex items-center gap-1.5"
-        style={{ color: TEXT_COLOR, opacity: 0.7 }}
-      >
-        <PalanteArrow size={13} />
-        <span className="text-[10px] uppercase tracking-[0.22em] leading-none">
-          <span className="font-normal">{splitKindnessTag(modeLabel).noun}</span>
+      {/* Mode tag: "Kindness given", the action word heavier */}
+      <div className="flex items-center px-5 pb-2 pt-5">
+        <span
+          className="inline-block -rotate-1 px-2 py-0.5 text-[0.82rem] leading-snug"
+          style={filled ? { background: "#ffffff", color: FIELD.navy, borderRadius: 2 } : { background: tone.bg, color: tone.ink, borderRadius: 2 }}
+        >
+          <span className="font-semibold">{splitKindnessTag(modeLabel).noun}</span>
           {splitKindnessTag(modeLabel).action && (
             <>
               {" "}
-              <span className="font-bold">{splitKindnessTag(modeLabel).action}</span>
+              <span className="font-extrabold">{splitKindnessTag(modeLabel).action}</span>
             </>
           )}
         </span>
       </div>
 
-
       {hasMedia ? (
         <>
           {/* Polaroid frame */}
-          <div className="px-5 pb-3 flex justify-center">
+          <div className="px-5 pb-4 pt-1">
             {mediaUrl ? (
               <button
                 type="button"
                 onClick={onOpen}
-                className="group relative block bg-white p-2 pb-5 rounded-sm shadow-md hover:shadow-lg transition-shadow"
-                style={{ border: "1px solid rgba(255,255,255,0.9)", width: 168 }}
+                className="group relative block w-full overflow-hidden"
+                style={{ borderRadius: 4, boxShadow: `0 0 0 4px ${tone.bg}` }}
                 aria-label={showVideo ? "Play video" : "View photo"}
               >
-                <div className="w-full aspect-square overflow-hidden bg-black/5">
+                <div className="aspect-[4/3] w-full overflow-hidden" style={{ background: FIELD.skyWash }}>
                   <img
                     src={mediaUrl}
                     alt=""
                     loading="lazy"
-                    className="w-full h-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                   />
                 </div>
                 {showVideo && (
                   <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <span className="flex items-center justify-center w-12 h-12 rounded-full bg-black/60 text-white group-hover:bg-black/75 transition-colors shadow-lg">
+                    <span className="flex h-14 w-14 items-center justify-center text-white shadow-lg transition-transform group-hover:scale-105" style={{ background: FIELD.magenta, borderRadius: 4 }}>
                       <Play size={22} className="fill-current ms-0.5" />
                     </span>
                   </span>
                 )}
                 {showSocialPreview && SocialIcon && (
-                  <span className="absolute top-1.5 end-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white shadow">
-                    <SocialIcon size={13} className="text-primary" />
+                  <span className="absolute end-2 top-2 flex h-7 w-7 items-center justify-center bg-white shadow" style={{ borderRadius: 3 }}>
+                    <SocialIcon size={14} style={{ color: FIELD.magenta }} />
                   </span>
                 )}
               </button>
@@ -207,23 +242,23 @@ export default function WallCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="group relative flex flex-col items-center justify-center gap-1.5 bg-white p-2 rounded-sm shadow-md hover:shadow-lg transition-shadow"
-                style={{ border: "1px solid rgba(255,255,255,0.9)", width: 168, aspectRatio: "1 / 1" }}
+                className="group relative flex w-full flex-col items-center justify-center gap-2 transition-colors"
+                style={{ aspectRatio: "4 / 3", borderRadius: 4, background: FIELD.skyWash, boxShadow: `0 0 0 4px ${tone.bg}` }}
               >
-                <SocialIcon size={30} className="text-primary" />
-                <span className="text-xs font-semibold text-center px-2" style={{ color: TEXT_COLOR }}>
+                <SocialIcon size={32} style={{ color: FIELD.magenta }} />
+                <span className="px-2 text-center text-sm font-bold" style={{ color: FIELD.navy }}>
                   View on {socialLink.label}
                 </span>
-                <ExternalLink size={12} className="text-muted-foreground" />
+                <ExternalLink size={13} style={{ color: FIELD.navy }} />
               </a>
             ) : null}
           </div>
 
           {/* Description under media */}
           {hasText && (
-            <div className="px-5 pb-3 text-center">
+            <div className="px-5 pb-3">
               <p
-                className="m-0 font-semibold text-sm leading-relaxed"
+                className="m-0 text-[0.98rem] font-semibold leading-relaxed"
                 style={{ color: TEXT_COLOR }}
               >
                 {`"${truncated}"`}
@@ -247,12 +282,15 @@ export default function WallCard({
         </>
       ) : (
         // No media → centered text layout
-        <div className="flex-1 flex flex-col items-center justify-center text-center px-6 py-6">
+        <div className="flex flex-1 flex-col justify-center px-6 pb-6 pt-2">
+          <span aria-hidden="true" className="block text-[4.2rem] font-black leading-[0.6]" style={{ color: filled ? tone.ink : tone.bg }}>
+            &ldquo;
+          </span>
           <p
-            className="m-0 font-bold text-base leading-relaxed"
+            className="m-0 mt-3 text-[1.2rem] font-bold leading-snug tracking-[-0.01em]"
             style={{ color: TEXT_COLOR }}
           >
-            {hasText ? `"${truncated}"` : t.inspiration.noDescription}
+            {hasText ? truncated : t.inspiration.noDescription}
             {isLong && (
               <>
                 {" "}
@@ -274,22 +312,26 @@ export default function WallCard({
       <ActBadgeTags
         mode={mode}
         actType={actType}
-        className="justify-center px-5 pb-3"
-        tagClassName="bg-white/70"
+        className="px-5 pb-3"
+        tagClassName={filled ? "rounded-[3px] bg-white text-sm text-pkf-navy" : "rounded-[3px] bg-pkf-sky-wash text-sm text-pkf-navy"}
       />
 
       {/* Footer chrome */}
-      <div className="mt-auto flex items-center justify-between px-5 py-3 border-t border-foreground/5">
-        <span className="text-xs font-semibold" style={{ color: TEXT_COLOR }}>
+      <div
+        className="mt-auto flex items-center justify-between px-5 py-1.5"
+        style={{ borderTop: `2px solid ${filled ? "rgba(255,255,255,0.45)" : "#eef6fb"}` }}
+      >
+        <span className="text-sm font-bold" style={{ color: TEXT_COLOR }}>
           {firstName || t.inspiration.anonymous}
         </span>
         <button
           onClick={onToggleReact}
           aria-label="Heart"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold hover:opacity-70 transition-opacity"
-          style={{ color: TEXT_COLOR }}
+          aria-pressed={reacted}
+          className="-me-2 inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[3px] px-2 text-sm font-bold transition-transform hover:scale-105"
+          style={{ color: reacted && !filled ? FIELD.magenta : TEXT_COLOR }}
         >
-          <Heart size={16} className={reacted ? "fill-current" : ""} />
+          <Heart size={17} className={reacted ? "fill-current" : ""} />
           {reactionCount}
         </button>
       </div>
@@ -297,24 +339,24 @@ export default function WallCard({
       {expanded && (
         <div
           className="absolute inset-0 z-10 flex flex-col px-5 py-3"
-          style={{ background: gradient }}
+          style={{ background: cardBg }}
         >
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col text-center">
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain" data-lenis-prevent>
             <p
               className={`m-0 my-auto py-1 leading-relaxed whitespace-pre-wrap ${
-                hasMedia ? "font-semibold text-sm" : "font-bold text-base"
+                hasMedia ? "font-semibold text-[0.98rem]" : "font-bold text-[1.05rem]"
               }`}
               style={{ color: TEXT_COLOR }}
             >
-              {`"${displayText}"`}
+              {hasMedia ? `"${displayText}"` : displayText}
             </p>
           </div>
-          <div className="pt-2 flex flex-col items-center gap-1.5">
+          <div className="flex flex-col items-start gap-1.5 pt-2">
             {renderTranslationStrip()}
             <button
               type="button"
               onClick={() => setExpanded(false)}
-              className="text-xs font-semibold underline underline-offset-2 hover:opacity-70 transition-opacity"
+              className="py-2 text-sm font-semibold underline underline-offset-2 hover:opacity-70 transition-opacity"
               style={{ color: MUTED_COLOR }}
             >
               {t.inspiration.showLess}

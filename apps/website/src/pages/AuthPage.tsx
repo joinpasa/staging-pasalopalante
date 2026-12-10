@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { CheckCircle2, KeyRound } from "lucide-react";
 import GoogleIcon from "@shared/components/icons/GoogleIcon";
 import Footer from "@/components/Footer";
+import AuthShell from "@/components/account/AuthShell";
 import { useNoIndex } from "@/hooks/useNoIndex";
 
 function safeNext(raw: string | null): string {
@@ -133,173 +134,181 @@ const AuthPage = () => {
     else setNeedsReset({ ...needsReset, sent: true });
   };
 
+  // Presentation only (Dec 2026 redesign): every handler, field name, id and redirect above is unchanged.
+  // House style: no exclamation marks, so shown text drops any "!" or "¡" from the shared translations.
+  const calm = (text: string) => text.replace(/\s*!/g, "").replace(/¡/g, "");
+  const tabClass = (active: boolean) =>
+    `h-12 rounded-[3px] text-[15px] font-extrabold transition-colors ${
+      active ? "bg-[#00a3e0] text-[#0e234b]" : "bg-white text-[#0e234b] shadow-[inset_0_0_0_2px_#0e234b] hover:bg-[#fdb813]"
+    }`;
+  const labelClass = "text-[14px] font-bold text-[#0e234b]";
+  const inputClass =
+    "mt-1.5 h-12 rounded-[3px] border-2 border-[#dcecf5] bg-white px-3.5 text-[16px] text-[#0e234b] focus-visible:border-[#00a3e0] focus-visible:ring-0 focus-visible:ring-offset-0";
+  const primaryClass = "h-12 w-full rounded-[3px] bg-[#d81b60] text-[16px] font-extrabold text-white hover:bg-[#d81b60] hover:brightness-110";
+  const outlineClass =
+    "h-12 w-full rounded-[3px] border-2 border-[#0e234b] bg-white text-[15px] font-bold text-[#0e234b] hover:bg-[#fdb813] hover:text-[#0e234b]";
+
   return (
-    <div className="min-h-screen bg-warm-cream flex flex-col">
-      <div className="flex-1 flex flex-col items-center justify-center px-6 py-20">
-        <Link to="/" className="mb-8">
-          <img src="/logo-PPL.png" alt="Pásalo Pa'lante" className="h-12" />
-        </Link>
-        <div className="w-full max-w-md bg-background rounded-2xl shadow-sm border border-border p-8">
-          {!magicSentTo && !needsReset && (
-            <div className="flex items-center gap-1 rounded-full bg-warm-sand/60 p-1 mb-6" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === "signin"}
-                onClick={() => selectTab("signin")}
-                className={`flex-1 rounded-full py-2 text-sm font-semibold transition-colors ${
-                  tab === "signin" ? "bg-background text-foreground shadow-sm" : "text-foreground/50 hover:text-foreground/70"
-                }`}
-              >
-                {t.auth.signInTab}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === "signup"}
-                onClick={() => selectTab("signup")}
-                className={`flex-1 rounded-full py-2 text-sm font-semibold transition-colors ${
-                  tab === "signup" ? "bg-background text-foreground shadow-sm" : "text-foreground/50 hover:text-foreground/70"
-                }`}
-              >
-                {t.auth.signUpTab}
-              </button>
-            </div>
-          )}
+    <div className="min-h-screen bg-white flex flex-col">
+      <AuthShell>
+        {!magicSentTo && !needsReset && (
+          <div className="mb-7 grid grid-cols-2 gap-2" role="tablist">
+            <button type="button" role="tab" aria-selected={tab === "signin"} onClick={() => selectTab("signin")} className={tabClass(tab === "signin")}>
+              {calm(t.auth.signInTab)}
+            </button>
+            <button type="button" role="tab" aria-selected={tab === "signup"} onClick={() => selectTab("signup")} className={tabClass(tab === "signup")}>
+              {calm(t.auth.signUpTab)}
+            </button>
+          </div>
+        )}
 
-          <h1 className="font-serif text-3xl text-center mb-2">
-            {tab === "signup" ? t.auth.createAccountHeading : t.auth.title}
-          </h1>
-          <p className="text-sm text-foreground/70 text-center mb-6">
-            {tab === "signup" ? t.auth.createAccountSubtitle : t.auth.subtitle}
-          </p>
+        <h1 className="m-0 mb-2 text-[34px] font-extrabold leading-[1.05] tracking-[-0.03em] text-[#0e234b] md:text-[42px]">
+          {calm(tab === "signup" ? t.auth.createAccountHeading : t.auth.title)}
+        </h1>
+        <p className="mb-7 text-[15.5px] font-medium leading-relaxed text-[#33415e]">
+          {calm(tab === "signup" ? t.auth.createAccountSubtitle : t.auth.subtitle)}
+        </p>
 
-          {magicSentTo ? (
-            <div className="text-center space-y-4 py-6">
-              <CheckCircle2 className="mx-auto text-primary" size={40} />
-              <h2 className="font-serif text-xl">{t.auth.magicSent}</h2>
-              <p className="text-sm text-foreground/70">
-                {t.auth.magicSentBody.replace("{email}", magicSentTo)}
-              </p>
-            </div>
-          ) : needsReset ? (
-            <div className="text-center space-y-4 py-6">
-              <KeyRound className="mx-auto text-primary" size={40} />
-              <h2 className="font-serif text-xl">{t.auth.welcomeBackHeading}</h2>
-              {needsReset.sent ? (
-                <p className="text-sm text-foreground/70">{t.auth.resetLinkSent.replace("{email}", needsReset.email)}</p>
-              ) : (
-                <>
-                  <p className="text-sm text-foreground/70">
-                    {needsReset.reason === "migrated" ? t.auth.welcomeBackBody : t.auth.forgotPasswordBody}
-                  </p>
-                  <Button type="button" className="w-full" disabled={busy} onClick={handleSendReset}>
-                    {busy ? "…" : t.auth.sendResetLink}
-                  </Button>
-                </>
-              )}
-              <button
-                type="button"
-                onClick={() => setNeedsReset(null)}
-                className="text-sm text-foreground/60 hover:text-foreground underline underline-offset-4"
-              >
-                {t.auth.tryDifferentEmail}
-              </button>
-            </div>
-          ) : (
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full gap-2"
-                disabled={googleBusy}
-                onClick={handleGoogleSignIn}
-              >
-                <GoogleIcon size={18} />
-                {googleBusy ? "…" : t.auth.continueWithGoogle}
-              </Button>
-
-              <div className="flex items-center gap-3 my-5">
-                <div className="h-px flex-1 bg-border" />
-                <span className="text-xs text-foreground/50">{t.auth.orContinueWithEmail}</span>
-                <div className="h-px flex-1 bg-border" />
-              </div>
-
-              <form onSubmit={handleMagicLink} className="space-y-4">
-                {tab === "signup" && (
-                  <div>
-                    <Label htmlFor="signup-first-name">{t.commit.firstNameLabel}</Label>
-                    <Input
-                      id="signup-first-name"
-                      required
-                      maxLength={60}
-                      value={firstName}
-                      onChange={(e) => setFirstName(e.target.value)}
-                      autoComplete="given-name"
-                    />
-                  </div>
-                )}
-                <div>
-                  <Label htmlFor="magic-email">{t.auth.email}</Label>
-                  <Input id="magic-email" name="email" type="email" required autoComplete="email" />
-                </div>
-                <Button type="submit" className="w-full" disabled={busy}>
-                  {busy ? "…" : tab === "signup" ? t.auth.magicSendSignup : t.auth.magicSend}
+        {magicSentTo ? (
+          <div className="space-y-4 border-2 border-[#00a3e0] p-6">
+            <span className="flex h-12 w-12 items-center justify-center rounded-[3px] bg-[#00a3e0] text-[#0e234b]" aria-hidden="true">
+              <CheckCircle2 size={26} />
+            </span>
+            <h2 className="m-0 text-[24px] font-extrabold leading-tight text-[#0e234b]">{calm(t.auth.magicSent)}</h2>
+            <p className="m-0 text-[15px] font-medium text-[#33415e]">{calm(t.auth.magicSentBody.replace("{email}", magicSentTo))}</p>
+          </div>
+        ) : needsReset ? (
+          <div className="space-y-4 border-2 border-[#fdb813] p-6">
+            <span className="flex h-12 w-12 items-center justify-center rounded-[3px] bg-[#fdb813] text-[#0e234b]" aria-hidden="true">
+              <KeyRound size={26} />
+            </span>
+            <h2 className="m-0 text-[24px] font-extrabold leading-tight text-[#0e234b]">{calm(t.auth.welcomeBackHeading)}</h2>
+            {needsReset.sent ? (
+              <p className="m-0 text-[15px] font-medium text-[#33415e]">{calm(t.auth.resetLinkSent.replace("{email}", needsReset.email))}</p>
+            ) : (
+              <>
+                <p className="m-0 text-[15px] font-medium text-[#33415e]">
+                  {calm(needsReset.reason === "migrated" ? t.auth.welcomeBackBody : t.auth.forgotPasswordBody)}
+                </p>
+                <Button type="button" className={primaryClass} disabled={busy} onClick={handleSendReset}>
+                  {busy ? "…" : t.auth.sendResetLink}
                 </Button>
-                <p className="text-xs text-foreground/60 text-center">{t.auth.magicHint}</p>
-              </form>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => setNeedsReset(null)}
+              className="text-[14px] font-bold text-[#0e234b] underline decoration-2 underline-offset-4 hover:text-[#d81b60]"
+            >
+              {calm(t.auth.tryDifferentEmail)}
+            </button>
+          </div>
+        ) : (
+          <>
+            <Button type="button" variant="outline" className={`${outlineClass} gap-2.5`} disabled={googleBusy} onClick={handleGoogleSignIn}>
+              <GoogleIcon size={18} />
+              {googleBusy ? "…" : t.auth.continueWithGoogle}
+            </Button>
 
-              {tab === "signin" && (
-                <div className="mt-6 pt-6 border-t border-border">
-                  {!showPassword ? (
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(true)}
-                      className="w-full text-sm text-foreground/60 hover:text-foreground underline underline-offset-4"
-                    >
-                      {t.auth.orPassword}
-                    </button>
-                  ) : (
-                    <form onSubmit={handleSignIn} className="space-y-4">
-                      <div>
-                        <Label htmlFor="signin-email">{t.auth.email}</Label>
-                        <Input ref={signinEmailRef} id="signin-email" name="email" type="email" required autoComplete="email" />
-                      </div>
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <Label htmlFor="signin-password">{t.auth.password}</Label>
-                          <button
-                            type="button"
-                            onClick={handleForgotPassword}
-                            className="text-xs text-foreground/60 hover:text-foreground underline underline-offset-4"
-                          >
-                            {t.auth.forgotPassword}
-                          </button>
-                        </div>
-                        <Input id="signin-password" name="password" type="password" required autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
-                      </div>
-                      <Button type="submit" variant="outline" className="w-full" disabled={busy}>
-                        {busy ? "…" : t.auth.signIn}
-                      </Button>
-                    </form>
-                  )}
+            <div className="my-6 flex items-center gap-3">
+              <div className="h-[2px] flex-1 bg-[#dcecf5]" />
+              <span className="text-[13px] font-bold text-[#33415e]">{calm(t.auth.orContinueWithEmail)}</span>
+              <div className="h-[2px] flex-1 bg-[#dcecf5]" />
+            </div>
+
+            <form onSubmit={handleMagicLink} className="space-y-4">
+              {tab === "signup" && (
+                <div>
+                  <Label htmlFor="signup-first-name" className={labelClass}>
+                    {t.commit.firstNameLabel}
+                  </Label>
+                  <Input
+                    id="signup-first-name"
+                    required
+                    maxLength={60}
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    autoComplete="given-name"
+                    className={inputClass}
+                  />
                 </div>
               )}
-            </>
-          )}
+              <div>
+                <Label htmlFor="magic-email" className={labelClass}>
+                  {calm(t.auth.email)}
+                </Label>
+                <Input id="magic-email" name="email" type="email" required autoComplete="email" className={inputClass} />
+              </div>
+              <Button type="submit" className={primaryClass} disabled={busy}>
+                {busy ? "…" : tab === "signup" ? t.auth.magicSendSignup : t.auth.magicSend}
+              </Button>
+              <p className="text-[13px] font-medium text-[#33415e]">{calm(t.auth.magicHint)}</p>
+            </form>
 
-          <p className="mt-6 pt-6 border-t border-border text-sm text-center text-foreground/70">
-            {t.auth.newHerePrompt}{" "}
-            <Link to="/commit" className="text-warm-sky underline underline-offset-4 font-medium">
-              {t.auth.newHereCta}
-            </Link>
-          </p>
-        </div>
+            {tab === "signin" && (
+              <div className="mt-7 border-t-2 border-[#dcecf5] pt-6">
+                {!showPassword ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(true)}
+                    className="text-[14.5px] font-bold text-[#0e234b] underline decoration-2 underline-offset-4 hover:text-[#d81b60]"
+                  >
+                    {calm(t.auth.orPassword)}
+                  </button>
+                ) : (
+                  <form onSubmit={handleSignIn} className="space-y-4">
+                    <div>
+                      <Label htmlFor="signin-email" className={labelClass}>
+                        {calm(t.auth.email)}
+                      </Label>
+                      <Input ref={signinEmailRef} id="signin-email" name="email" type="email" required autoComplete="email" className={inputClass} />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="signin-password" className={labelClass}>
+                          {calm(t.auth.password)}
+                        </Label>
+                        <button
+                          type="button"
+                          onClick={handleForgotPassword}
+                          className="text-[13px] font-bold text-[#0e234b] underline decoration-2 underline-offset-4 hover:text-[#d81b60]"
+                        >
+                          {calm(t.auth.forgotPassword)}
+                        </button>
+                      </div>
+                      <Input
+                        id="signin-password"
+                        name="password"
+                        type="password"
+                        required
+                        autoComplete="current-password"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        className={inputClass}
+                      />
+                    </div>
+                    <Button type="submit" variant="outline" className={outlineClass} disabled={busy}>
+                      {busy ? "…" : t.auth.signIn}
+                    </Button>
+                  </form>
+                )}
+              </div>
+            )}
+          </>
+        )}
 
-        <Link to="/" className="text-sm text-foreground/60 hover:text-foreground mt-6 mb-12">
-          ← {t.auth.backHome}
+        <p className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 bg-[#fdb813] px-4 py-3.5 text-[14.5px] font-bold text-[#0e234b]">
+          {calm(t.auth.newHerePrompt)}{" "}
+          <Link to="/commit" className="font-extrabold underline decoration-2 underline-offset-4 hover:text-[#d81b60]">
+            {calm(t.auth.newHereCta)}
+          </Link>
+        </p>
+
+        <Link to="/" className="mt-6 inline-block text-[14px] font-bold text-[#33415e] hover:text-[#0e234b]">
+          ← {calm(t.auth.backHome)}
         </Link>
-      </div>
+      </AuthShell>
       <Footer />
     </div>
   );

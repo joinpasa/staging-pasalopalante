@@ -1,126 +1,115 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Loader2, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowRight, Clock, Lightbulb, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@shared/components/ui/dialog";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { useUI } from "@shared/contexts/UIContext";
-import { supabase } from "@shared/integrations/supabase/client";
 import ShareActFlow from "@shared/components/share/ShareActFlow";
-import { toast } from "sonner";
+import { useAccountIdeas } from "@/hooks/useAccountData";
+import { useAccountCopy } from "./copy";
+import { SkeletonBlock, useDemoGuard } from "./ui";
 
-interface Act {
-  title: string;
-  why: string;
-  time_minutes: number;
-}
-
+/** Today's idea for an act of kindness, with "I did this" opening the share flow. */
 export default function InspirationCard() {
   const { t, lang } = useLanguage();
+  const { c } = useAccountCopy();
   const { setLocalShareFlowOpen } = useUI();
-  const [acts, setActs] = useState<Act[] | null>(null);
+  const guard = useDemoGuard();
+  const { data: ideas, isLoading, isError, refresh } = useAccountIdeas(lang);
   const [idx, setIdx] = useState(0);
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [open, setOpen] = useState(false);
 
-  async function fetchActs(force = false) {
-    if (force) setRefreshing(true);
-    else setLoading(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("daily-acts", {
-        body: { lang, force },
-      });
-      if (error) throw error;
-      setActs(data.acts);
-      setIdx(0);
-    } catch (e) {
-      console.error(e);
-      toast.error(t.inspiration.loadError);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }
-
-  useEffect(() => { fetchActs(false); /* eslint-disable-next-line */ }, [lang]);
-
+  useEffect(() => setIdx(0), [lang]);
   useEffect(() => {
     setLocalShareFlowOpen(open);
     return () => setLocalShareFlowOpen(false);
   }, [open, setLocalShareFlowOpen]);
 
-  function next() {
-    if (!acts || acts.length === 0) return;
-    if (idx + 1 < acts.length) setIdx(idx + 1);
-    else fetchActs(true);
+  async function next() {
+    if (!ideas?.length) return;
+    if (idx + 1 < ideas.length) return setIdx(idx + 1);
+    setRefreshing(true);
+    try {
+      await refresh();
+      setIdx(0);
+    } catch {
+      toast.error(c.ideaError);
+    } finally {
+      setRefreshing(false);
+    }
   }
 
-  const act = acts?.[idx];
+  const idea = ideas?.[idx];
 
   return (
-    <section className="bg-background border border-border rounded-2xl p-6 md:p-8">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <Sparkles size={16} className="text-primary" />
-          <h2 className="font-serif text-2xl">{t.account.inspirationHeading}</h2>
+    <section className="overflow-hidden rounded-[3px] bg-[#fdb813] text-[#0e234b]">
+      <div className="flex items-stretch">
+        <div className="min-w-0 flex-1 p-5 md:p-7">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <p className="m-0 flex items-center gap-1.5 text-[15px] font-extrabold">
+              <Lightbulb className="h-[18px] w-[18px]" aria-hidden="true" />
+              {c.ideaHeading}
+            </p>
+            <button
+              type="button"
+              onClick={next}
+              disabled={refreshing || isLoading || !ideas?.length}
+              className="flex h-9 items-center gap-1.5 rounded-sm bg-white px-3 text-[13px] font-extrabold text-[#0e234b] hover:brightness-95 disabled:opacity-60"
+            >
+              <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} aria-hidden="true" />
+              {c.nextIdea}
+            </button>
+          </div>
+
+          {isLoading ? (
+            <div className="flex flex-col gap-2">
+              <SkeletonBlock className="h-7 w-3/4 !bg-white" />
+              <SkeletonBlock className="h-4 w-full !bg-white" />
+            </div>
+          ) : isError || !idea ? (
+            <p className="m-0 text-[14px] font-bold">{c.ideaError}</p>
+          ) : (
+            <>
+              <h3 className="m-0 max-w-[36rem] text-[26px] font-extrabold leading-[1.15] tracking-[-0.02em] md:text-[32px]">{idea.title}</h3>
+              <p className="m-0 mt-3 max-w-[38rem] text-[15px] font-semibold leading-relaxed">{idea.why}</p>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (guard()) return;
+                    setOpen(true);
+                  }}
+                  className="acc-btn acc-btn-magenta"
+                >
+                  {t.inspiration.markDid}
+                </button>
+                <span className="inline-flex items-center gap-1 text-[13.5px] font-extrabold">
+                  <Clock className="h-4 w-4" aria-hidden="true" />~{idea.time_minutes} {t.inspiration.minutes}
+                </span>
+                <Link to="/ideas" className="acc-btn-quiet ms-auto !text-[#0e234b] underline decoration-2 underline-offset-4">
+                  {c.moreIdeas}
+                  <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                </Link>
+              </div>
+            </>
+          )}
         </div>
-        <button
-          onClick={next}
-          disabled={refreshing || loading}
-          aria-label={t.account.nextIdea}
-          className="p-2 rounded-full hover:bg-muted text-foreground/60 hover:text-foreground transition-colors"
-        >
-          <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
-        </button>
       </div>
 
-      {loading || !act ? (
-        <div className="flex justify-center py-10">
-          <Loader2 className="animate-spin text-primary" size={24} />
-        </div>
-      ) : (
-        <div>
-          <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">
-            ~{act.time_minutes} {t.inspiration.minutes}
-          </div>
-          <h3
-            className="text-2xl text-foreground mb-2 leading-snug"
-            style={{ fontFamily: "'DM Serif Display', serif" }}
-          >
-            {act.title}
-          </h3>
-          <p className="text-sm text-muted-foreground mb-5">{act.why}</p>
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              onClick={() => setOpen(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-lg py-2.5 px-5 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-            >
-              {t.inspiration.markDid}
-            </button>
-            <Link
-              to="/inspiration"
-              className="inline-flex items-center gap-1 text-sm text-warm-sky hover:underline"
-            >
-              {t.account.moreInspiration} <ArrowRight size={14} />
-            </Link>
-          </div>
-        </div>
-      )}
-
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="headline-md text-foreground">
-              {t.share.sectionHeading}
-            </DialogTitle>
+            <DialogTitle className="headline-md text-foreground">{t.share.sectionHeading}</DialogTitle>
           </DialogHeader>
-          <div className="pt-2 pb-2">
+          <div className="pb-2 pt-2">
             <ShareActFlow
               initialMode="performed"
-              initialDescription={act?.title || ""}
+              initialDescription={idea?.title || ""}
               onClose={() => {
                 setOpen(false);
-                next();
+                void next();
               }}
             />
           </div>

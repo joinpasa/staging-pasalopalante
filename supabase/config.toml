@@ -47,6 +47,14 @@ project_id = "tipfbleltjexofsjffwb"
     verify_jwt = false
   [functions.sync-media]
     verify_jwt = false
+  # Ambassadors' requests to the team from the website's /ambassadors/request form (public, no sign-in;
+  # it validates, rate-limits, saves with the service role and emails the team inbox itself).
+  [functions.ambassador-request]
+    verify_jwt = false
+  # World Meditation Day pre-registration from the website's /meditation-day form (public, no sign-in; it validates,
+  # rate-limits, saves with the service role and tags the person in HighLevel itself).
+  [functions.meditation-register]
+    verify_jwt = false
 
   # The Kindness Hub's pages for people without an account (the weekly kit and the suggestion box).
   [functions.hub-public]

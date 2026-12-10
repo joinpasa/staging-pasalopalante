@@ -8,9 +8,20 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ---
 
+## 2026-12-10 — sim1
+
+- **The 21 December banner and the pledge counter are now navy with white words (redesign, not live yet).** Edith found the gold hard to read and asked for the dark look. The banner across the top of every page, the matching label at the top of the 21 December page, and the big pledge counter with the globe changed. Everything else keeps its colours.
+- **Two broken background ribbons removed (redesign, not live yet).** In the homepage's 21 December section, the ribbon ended behind the growing date circle and showed a cut-off end. In "Join our movement in three steps", the ribbon behind the stacking cards showed as flat bars. Both spots now have no background ribbon. The ribbon before and after them still joins up.
+- **The 21 December sign-up count stays hidden until it is big (redesign, not live yet).** The "Be one of the first 1,000 hearts" bar is gone, so nobody reads the numbers as low. The count card and the "so far" line come back by themselves once more than 10,000 people have pre-registered.
+
 ## 2026-12-04 — sim1
 
 - **SHRM has its new logo on the Partners page.** SHRM asked, through PSol, for its partner logo to be updated to the new one with the "Better Workplaces Better World" line. The file is swapped in place, so both SHRM listings on /partners show it straight away and the PKF_Partners sheet needed no change. The SHRM Foundation listing is separate and stays as it was.
+
+## 2026-12-03 — sim1
+
+- **Big numbers only, no "acts logged".** The team asked to drop the logged-acts count because it looked small next to the acts pledged. The homepage pledge box now shows the acts pledged, the 1 billion goal, and a "Big pledges" row naming the organizations with the largest pledges (it reads them live, so new big pledges appear by themselves). The map page's summary now shows the acts pledged worldwide instead of the logged acts and commitment counts. The app and account pages are unchanged for now.
+- **Four ways to join on the homepage: Individuals, Ambassadors, Organizations and Kindness Champions.** The new Kindness Champions card is for celebrities, athletes, artists, creators and influencers; its button opens the pledge form with "Champion" already chosen. Ambassadors and Organizations now have their own cards and wording. All 10 languages updated.
 
 ## 2026-12-02 — sim1
 

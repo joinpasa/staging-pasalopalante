@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./fonts/fonts.css";
 import "@shared/styles/index.css";
+import "./styles/brand.css";
 import { detectLanguage } from "@shared/contexts/LanguageContext";
 import { loadTranslations } from "@shared/i18n/translations";
 import { reloadOnceForStaleBuild } from "@shared/components/ErrorBoundary";

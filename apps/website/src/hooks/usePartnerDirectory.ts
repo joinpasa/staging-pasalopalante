@@ -16,6 +16,12 @@ export interface PartnerEntry {
   founding: boolean;
 }
 
+// The sheet stores logos kept on the site itself as full addresses (https://pasalopalante.com/partners/...).
+// Load those from the same site instead, so a local preview shows the files in public/partners (4 Dec 2026:
+// SHRM asked for its new "Better Workplaces Better World" logo) and the other domain needs no second fetch.
+const SITE_LOGO = /^https?:\/\/(?:www\.)?(?:pasalopalante|passkindnessforward)\.com(?=\/partners\/)/i;
+const sameSite = (url: string | null) => (url ? url.replace(SITE_LOGO, "") : url);
+
 /**
  * Live read of the Partners directory — mirrored from the PKF_Partners
  * Google Sheet by the sync-partners edge function. Public, session-free
@@ -39,7 +45,7 @@ export function usePartnerDirectory() {
           id: e.id,
           category: e.category,
           name: e.name,
-          logoUrl: e.logo_url,
+          logoUrl: sameSite(e.logo_url),
           website: e.website,
           facebook: e.facebook,
           role: e.role,

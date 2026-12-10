@@ -18,8 +18,14 @@ export interface MediaCoverage {
   digitalNews: MediaItem[];
   videoAndPodcast: MediaItem[];
   socialCoverage: MediaItem[];
-  broadcastOutlets: string[];
-  otherOutletsReached: string[];
+  broadcastOutlets: OutletRef[];
+  otherOutletsReached: OutletRef[];
+}
+
+/** An outlet on the logo walls: its name as written in the sheet, and a logo the sheet gave (Image URL column). */
+export interface OutletRef {
+  name: string;
+  logoUrl?: string;
 }
 
 /** The hardcoded lists in data/mediaCoverage.ts — shown while the live read
@@ -31,8 +37,8 @@ export const staticMediaCoverage: MediaCoverage = {
   digitalNews,
   videoAndPodcast,
   socialCoverage,
-  broadcastOutlets,
-  otherOutletsReached,
+  broadcastOutlets: broadcastOutlets.map((name) => ({ name })),
+  otherOutletsReached: otherOutletsReached.map((name) => ({ name })),
 };
 
 const TYPES: MediaLinkType[] = ["article", "youtube", "spotify", "facebook", "instagram", "x", "linkedin"];
@@ -93,7 +99,7 @@ export function useMediaCoverage() {
         const key = sectionKey(e.section);
         if (!key) continue;
         if (key === "broadcastOutlets" || key === "otherOutletsReached") {
-          out[key].push(e.outlet);
+          out[key].push({ name: e.outlet, logoUrl: e.image_url ?? undefined });
           continue;
         }
         // Cards need somewhere to link to; a row without a URL is skipped

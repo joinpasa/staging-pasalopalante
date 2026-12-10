@@ -11,6 +11,7 @@
   "zoomOut": "Menos zoom",
   "acts": "atos",
   "commitments": "compromissos",
+  "actsPledgedWorldwide": "atos prometidos no mundo todo",
   "radiusNote": "Raio de 160 km mostrado ao redor da sua localização"
  },
  "navbar": {
@@ -398,6 +399,10 @@
   "phoneLabel": "Número de telefone (com código do país)",
   "phonePlaceholder": "+1 787 555 0123",
   "statActsLogged": "Atos registrados",
+  "statGoal": "Nossa meta",
+  "statGoalValue": "1 bilhão",
+  "bigPledges": "Grandes promessas",
+  "bigPledgesMore": "e mais",
   "orgTypeMunicipality": "Município / Governo"
  },
  "account": {
@@ -595,7 +600,7 @@
  "twoPaths": {
   "eyebrow": "Seu Lugar na Onda",
   "heading": "Não importa como você apareça, você pertence aqui.",
-  "body": "Seja você uma pessoa procurando uma maneira significativa de se conectar, ou um grupo pronto para mobilizar sua comunidade — este movimento foi construído para você.",
+  "body": "Seja você uma pessoa procurando uma maneira significativa de se conectar, uma voz com seguidores ou um grupo pronto para mobilizar sua comunidade, este movimento foi feito para você.",
   "indTitle": "Para Indivíduos",
   "indSubtitle": "Você não precisa de permissão para mudar o dia de alguém.",
   "indBody": "Você não precisa de orçamento, de um plano ou da aprovação de ninguém. Apenas a decisão de fazer uma coisa gentil e passá-la adiante. Seu único ato cria ondas e importa mais do que você pensa.",
@@ -605,23 +610,31 @@
   "indBullet3": "→ Participe dos Desafios da Gentileza",
   "indBullet4": "→ Construa uma sequência diária de gentileza e ganhe distintivos",
   "indBullet5": "→ Crie histórias que valem a pena contar (e viver)",
-  "ambTitle": "Para Embaixadores e Organizações",
-  "ambSubtitle": "Você já tem a comunidade. Nós construímos o kit de ferramentas.",
-  "ambBody": "Empresas, comunidades de fé, organizações sem fins lucrativos e criadores com uma plataforma: você não precisa construir um novo programa. Pass Kindness Forward se sobrepõe ao que você já está fazendo.",
+  "ambTitle": "Para Embaixadores",
+  "ambSubtitle": "Lidere a gentileza onde você vive.",
+  "ambBody": "Represente o movimento na sua cidade, escola, local de trabalho ou país. Você traz a comunidade; nós trazemos o kit de ferramentas, o acompanhamento e uma rede global ao seu lado.",
   "ambBullet1": "→ Um Kit de Ativação pronto para uso",
   "ambBullet2": "→ Ferramentas de medição para acompanhar seu impacto",
-  "ambBullet3": "→ Acesso a uma rede global de organizações alinhadas",
+  "ambBullet3": "→ Acesso a uma rede global de líderes alinhados",
   "ambBullet4": "→ Uma história que seu povo vai lembrar",
   "ambCta": "Torne-se um Embaixador da Gentileza",
   "indCta": "Fazer uma Promessa",
-  "grpTitle": "Para Parceiros e Grupos",
+  "grpTitle": "Para Organizações",
   "grpSubtitle": "Mobilize sua escola, empresa ou congregação em grande escala.",
   "grpBody": "Escolas, empresas, municípios e comunidades de fé prontos para se comprometer em grupo, não apenas uma pessoa de cada vez. Registre sua organização e reúna todos em torno de um objetivo comum.",
   "grpBullet1": "→ Um portal dedicado para sua escola, empresa ou município",
   "grpBullet2": "→ O compromisso da sua organização contado no total global",
   "grpBullet3": "→ Reconhecimento como parceiro oficial do Pass Kindness Forward",
   "grpBullet4": "→ Uma linha direta com nossa equipe de parcerias",
-  "grpCta": "Registre Sua Organização"
+  "grpCta": "Registre Sua Organização",
+  "champTitle": "Para Campeões da Gentileza",
+  "champSubtitle": "Sua voz pode fazer a gentileza viralizar.",
+  "champBody": "Celebridades, atletas, artistas, criadores e influenciadores: use sua plataforma para espalhar o movimento. Tenha você mil seguidores ou um milhão, sua promessa convida sua comunidade a passar a gentileza adiante.",
+  "champBullet1": "→ Prometa atos de gentileza com sua comunidade, somados à meta de 1 bilhão",
+  "champBullet2": "→ Conteúdo pronto para compartilhar e desafios de gentileza",
+  "champBullet3": "→ Reconhecimento como Campeão da Gentileza oficial",
+  "champBullet4": "→ Uma linha direta com nossa equipe",
+  "champCta": "Torne-se um Campeão da Gentileza"
  },
  "partnersMarquee": {
   "heading": "Com a Confiança e o Apoio de"
@@ -686,7 +699,7 @@
   "taxNote": "Doações para Te Amo PR são dedutíveis de impostos."
  },
  "footer": {
-  "brand": "O maior movimento de gentileza coordenado do mundo. Nascido em Porto Rico. Crescendo em mais de 200 países.",
+  "brand": "Um movimento global de gentileza, nascido em Porto Rico e aberto a todos, em todo lugar.",
   "poweredBy": "Desenvolvido por",
   "teAmoPR": "Te Amo PR",
   "joinHeader": "Junte-se",
@@ -708,7 +721,7 @@
   "contact": "Contato",
   "termsConditions": "Termos e Condições",
   "madeBy": "Website por We & Goliath",
-  "passKindnessForward": "A partir do Pásalo Pa'lante, agora estamos construindo o Pass Kindness Forward — um movimento global rumo a 1 Bilhão de Atos de Gentileza."
+  "passKindnessForward": "A partir do Pásalo Pa'lante, agora estamos construindo o Kindness Forward, um movimento global que convida todos a se juntarem a nós para despertar 1 bilhão de atos de gentileza."
  },
  "inspiration": {
   "heroEyebrow": "Inspiração",
@@ -1671,7 +1684,7 @@
   "q9": "Minha escola, local de trabalho ou comunidade pode participar em conjunto?",
   "a9": "Com certeza. Sua escola pode participar e enviar um vídeo colaborativo com todos para a Temporada da Bondade.",
   "q10": "O que é a Temporada Global da Bondade?",
-  "a10": "A Temporada Global da Bondade é o nosso movimento mundial para despertar 1 bilhão de atos de bondade, de 1º de novembro de 2026 a 31 de janeiro de 2027. Ela nasceu em Porto Rico, onde 1,1 milhão de atos de bondade em novembro de 2025 se tornaram um recorde mundial certificado. Faça pelo menos um ato de bondade por dia, e quantos puder, e depois convide outras pessoas a passá-lo adiante. {link} para participar.",
+  "a10": "A Temporada Global da Bondade é o nosso movimento mundial para despertar 1 bilhão de atos de bondade, de 1º de novembro de 2026 a 31 de janeiro de 2027. Ela nasceu em Porto Rico, onde as pessoas fizeram mais de 1,1 milhão de compromissos de bondade em novembro de 2025, reconhecidos pelo Official World Record. Faça pelo menos um ato de bondade por dia, e quantos puder, e depois convide outras pessoas a passá-lo adiante. {link} para participar.",
   "a10Link": "Faça seu compromisso",
   "q11": "Haverá reprise?",
   "a11": "Sim. A reprise será adicionada ao nosso {link} e ao nosso site.",

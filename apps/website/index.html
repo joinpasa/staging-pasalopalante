@@ -19,7 +19,7 @@
          the <img>. Preloading it here lets the browser fetch it starting
          at initial HTML parse, in parallel with the JS bundle, instead of
          after it.
-         Only on the pages that actually show the map, though: this shell is
+         Only on the page that actually shows the map (/partners): this shell is
          served for every route, and a high-priority 24 KB download nothing
          uses (e.g. /join, /wall) competes with that page's own content.
          Inline and kept above any stylesheet on purpose — a script after a
@@ -27,13 +27,31 @@
     <script>
       (function () {
         var path = location.pathname.replace(/\/+$/, "") || "/";
-        if (path !== "/" && path !== "/partners") return;
-        var link = document.createElement("link");
-        link.rel = "preload";
-        link.as = "image";
-        link.href = "/world-map.svg";
-        link.setAttribute("fetchpriority", "high");
-        document.head.appendChild(link);
+        function preload(href, extra) {
+          var link = document.createElement("link");
+          link.rel = "preload";
+          link.as = "image";
+          link.href = href;
+          for (var k in extra) link.setAttribute(k, extra[k]);
+          document.head.appendChild(link);
+        }
+        if (path === "/partners") preload("/world-map.svg", { fetchpriority: "high" });
+        // the home hero photo (components/home/HomeHero.tsx): the tall crop on phones and tablets, the wide one on
+        // a computer
+        if (path === "/") {
+          preload("/home/hero/volunteers-tall-900.webp", {
+            imagesrcset: "/home/hero/volunteers-tall-640.webp 640w, /home/hero/volunteers-tall-900.webp 900w, /home/hero/volunteers-tall-1400.webp 1400w",
+            imagesizes: "100vw",
+            media: "(max-width: 1023px)",
+            fetchpriority: "high",
+          });
+          preload("/home/hero/volunteers-wide-1280.webp", {
+            imagesrcset: "/home/hero/volunteers-wide-960.webp 960w, /home/hero/volunteers-wide-1280.webp 1280w, /home/hero/volunteers-wide-1920.webp 1920w",
+            imagesizes: "72vw",
+            media: "(min-width: 1024px)",
+            fetchpriority: "high",
+          });
+        }
       })();
     </script>
 
@@ -95,7 +113,7 @@
             "alternateName": ["Pass Kindness Forward", "1 Billion Acts of Kindness"],
             "url": "https://passkindnessforward.com",
             "logo": "https://passkindnessforward.com/logo-PKF-icon.png",
-            "description": "Kindness Forward is the global movement inspiring 1 billion acts of kindness. It grew from Pásalo Pa'lante, the Puerto Rico campaign that set a certified record of 1.1 million acts in November 2025.",
+            "description": "Kindness Forward is the global movement inspiring 1 billion acts of kindness. It grew from Pásalo Pa'lante, the Puerto Rico campaign that gathered more than 1.1 million pledges of kindness in November 2025, recognised by Official World Record.",
             "areaServed": "Worldwide",
             "parentOrganization": {
               "@type": "NGO",
@@ -122,7 +140,7 @@
             "@id": "https://pasalopalante.com/#org",
             "name": "Pásalo Pa'lante",
             "url": "https://pasalopalante.com",
-            "description": "Puerto Rico's kindness movement by Te Amo PR, which set a record of 1,135,096 acts of kindness in 5 days in November 2025.",
+            "description": "Puerto Rico's kindness movement by Te Amo PR, where people made more than 1.1 million pledges of kindness in five days in November 2025, recognised by Official World Record.",
             "areaServed": "Puerto Rico",
             "parentOrganization": {
               "@type": "NGO",
@@ -150,9 +168,9 @@
       /* Critical inline CSS: brand-correct first paint, no unstyled flash. */
       html, body {
         margin: 0;
-        background-color: #faf8f4; /* warm cream */
+        background-color: #ffffff; /* white (brand) */
         color: #292420;
-        font-family: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+        font-family: "Montserrat Variable", "Montserrat", ui-sans-serif, system-ui, -apple-system, sans-serif;
         -webkit-font-smoothing: antialiased;
       }
       /* #root itself is never width-constrained - React's real app renders
@@ -181,7 +199,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #faf8f4;
+        background: #ffffff;
         z-index: 9999;
       }
       #boot-splash img {
