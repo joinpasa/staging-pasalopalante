@@ -8,6 +8,10 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ---
 
+## 2026-12-11 — sim1
+
+- **A thank-you email after a World Meditation Day sign-up.** Anyone who pre-registers on /meditation-day now gets a branded email straight away, in English or Spanish to match their sign-up. It confirms Monday 21 December and the broadcast times, and says what's coming: the livestream link, the special guests as they're revealed, more details, and promo materials to share. It goes out once per email address (signing up again with the same address sends nothing), and through the site's own email queue, like the Partners Hub welcome. A problem sending it never stops the sign-up from saving.
+
 ## 2026-12-10 — sim1
 
 - **The 21 December banner and the pledge counter are now navy with white words (redesign, not live yet).** Edith found the gold hard to read and asked for the dark look. The banner across the top of every page, the matching label at the top of the 21 December page, and the big pledge counter with the globe changed. Everything else keeps its colours.

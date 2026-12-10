@@ -1,5 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { checkRateLimit, envInt, getClientIp, rateLimitedResponse, rateLimitIpKey, rateLimitMultiplier } from "../_shared/rateLimit.ts";
+import { SENDER_DOMAIN } from "../_shared/ops.ts";
+import { meditationThanksEmail } from "../_shared/meditationThanks.ts";
 
 // World Meditation Day pre-registration (Chin, 8 Dec 2026). The website's /meditation-day form posts here: first
 // name, email, country, an optional WhatsApp number, whether they want reminders, and whether they'd also like to
@@ -135,9 +137,11 @@ Deno.serve(async (req) => {
     };
 
     let id: string | null = null;
+    let isNew = false;
     const { data: inserted, error: insertError } = await supabase.from("meditation_registrations").insert(row).select("id").single();
     if (!insertError) {
       id = inserted.id;
+      isNew = true;
     } else if ((insertError as { code?: string }).code === "23505") {
       // Already registered with this email. Anyone can type any email, so a repeat sign-up only ever adds: it can
       // turn reminders or pledge interest on, or fill in a WhatsApp number that was missing, never take one away.
@@ -177,6 +181,31 @@ Deno.serve(async (req) => {
     );
     if (typeof EdgeRuntime !== "undefined") EdgeRuntime.waitUntil(task);
     else await task;
+
+    // The thank-you email (Simone, 10 Dec 2026), once, on the first sign-up for this email only, so typing someone
+    // else's address again can't be used to send them more mail. Queued like the Partners Hub welcome; a failure here
+    // is logged, never returned, because the sign-up is already saved.
+    if (isNew) {
+      try {
+        const mail = meditationThanksEmail({ firstName, lang, reminders, whatsapp: !!whatsapp });
+        const { error: mailError } = await supabase.rpc("enqueue_email", {
+          queue_name: "transactional_emails",
+          payload: {
+            message_id: crypto.randomUUID(),
+            to: email,
+            from: `Kindness Forward <noreply@${SENDER_DOMAIN}>`,
+            subject: mail.subject,
+            html: mail.html,
+            text: mail.text,
+            label: "meditation_day_thanks",
+            queued_at: new Date().toISOString(),
+          },
+        });
+        if (mailError) console.error("meditation-register: could not queue the thank-you email (non-fatal)", mailError);
+      } catch (e) {
+        console.error("meditation-register: thank-you email failed (non-fatal)", e);
+      }
+    }
 
     return json({ ok: true, id });
   } catch (e) {
