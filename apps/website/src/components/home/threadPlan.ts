@@ -38,6 +38,10 @@ const PIECE: Record<number, { tuck?: "start"; flatMax?: number; target?: number;
   // (Puerto Rico, the world), each kept clear of its own chapters' words; the story swaps them as the chapters change
   1: { target: 0.8, front: false, colors: [gold, gold], swirl: 2.6, flatMax: 0.34 },
   13: { target: 0.8, front: false, colors: [gold, gold], swirl: 2.6, flatMax: 0.34 },
+  // (11 Dec, Simone: the ribbon by the live country count looked cut off) 17 is the world chapter's own: 13 hid its end
+  // behind a Puerto Rico clip, which has gone by the world chapter, so its bare end showed. 17, not 15: the same
+  // swirl shape as 13 (k % 4)
+  17: { target: 0.8, front: false, colors: [gold, gold], swirl: 2.6, flatMax: 0.34 },
   2: { flatMax: 0.34 },
   4: { flatMax: 0.34 },
   9: { flatMax: 0.25 },

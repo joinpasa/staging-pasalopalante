@@ -483,7 +483,8 @@ function PinnedStory() {
       // one for Puerto Rico and the world comes in with Puerto Rico (thread.tsx, pieces 1 and 13)
       const ribA = q(".story-rib-a");
       const ribB = q(".story-rib-b");
-      gsap.set(ribB, { autoAlpha: 0 });
+      const ribC = q(".story-rib-c");
+      gsap.set([ribB, ribC], { autoAlpha: 0 });
       tl.fromTo(ribA, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3, ease: "power2.in", immediateRender: false }, AT.pr - 0.3);
       tl.fromTo(ribB, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: "power2.out", immediateRender: false }, AT.pr - 0.05);
       // 6. Puerto Rico: the frames make way for the island's clips, the ribbon carries on behind them
@@ -494,6 +495,10 @@ function PinnedStory() {
       // 7. the world: the loop closes round the live country count and the goal, then the ribbon is pulled through
       // its loop and away to the right as the story hands over to the next section
       inn(later[5], AT.world);
+      // (11 Dec) and the world chapter gets its own (piece 17), swapped in the same way, so no ribbon end is left showing
+      // where a Puerto Rico clip used to hide it
+      tl.fromTo(ribB, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3, ease: "power2.in", immediateRender: false }, AT.world - 0.3);
+      tl.fromTo(ribC, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: "power2.out", immediateRender: false }, AT.world - 0.05);
       // the tail waits just left of the loop (clear of the words), then the whole ribbon is pulled through and away
       tl.fromTo(rib, { t: 1.75, h: 4.7 }, { t: 1.75, h: 4.75, duration: 0.6, ease: "power1.inOut", immediateRender: false }, AT.world - 0.3);
       tl.fromTo(rib, { t: 1.75, h: 4.75 }, { t: 3.6, h: 5, duration: 1.1, ease: "power1.in", immediateRender: false }, AT.end - 1.1);
@@ -563,6 +568,7 @@ function PinnedStory() {
             its own chapters' words, so each has room to swirl; the story swaps them as Puerto Rico comes in) */}
         <ThreadPiece k={1} className="story-rib-a z-[1]" scope='[data-beat="b1"],[data-beat="lone"],[data-beat="wars"],[data-beat="pov"],[data-beat="turn"],nav' all />
         <ThreadPiece k={13} className="story-rib-b z-[1]" scope='[data-beat="pr"],[data-beat="world"],nav' all />
+        <ThreadPiece k={17} className="story-rib-c z-[1]" scope='[data-beat="world"],nav' all />
 
         {/* the four people, over the ribbon */}
         <div className="absolute inset-0 z-[2]">
