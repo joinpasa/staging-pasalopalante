@@ -43,6 +43,8 @@ const PIECE: Record<number, { tuck?: "start"; flatMax?: number; target?: number;
   // swirl shape as 13 (k % 4)
   17: { target: 0.8, front: false, colors: [gold, gold], swirl: 2.6, flatMax: 0.34 },
   2: { flatMax: 0.34 },
+  // (11 Dec) how it works: only the top part, under and beside the heading (JoinSteps), never behind the stacking cards
+  3: { flatMax: 0.34, swirl: 2.6 },
   4: { flatMax: 0.34 },
   9: { flatMax: 0.25 },
   // (round 5b) the white lane under the hero's panel, above the partners: its own piece, magenta into orange

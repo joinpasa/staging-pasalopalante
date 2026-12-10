@@ -139,13 +139,18 @@ export default function JoinSteps() {
 
   return (
     <>
-      <section id="how-it-works" className="relative isolate scroll-mt-[72px] bg-white pb-16 pt-16 md:pb-24 md:pt-24">
+      <section id="how-it-works" className="relative isolate scroll-mt-[72px] bg-white pb-16 md:pb-24">
         {/* an orange field wipes in from the right after the sky Meditation Day part; the steps' own cards stay gold, sky and magenta */}
         <FieldWipe tone="bg-pkf-orange" from="right" />
-        {/* (no background ribbon here, 10 Dec: the step cards stack as the page scrolls, so a ribbon behind them showed
-            as flat bars and loose loops between the cards; Simone and Edith saw it as broken. Piece 2 leaves in magenta
-            and piece 4 comes in magenta, so the long ribbon still reads as one.) */}
-        <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
+        {/* (10 Dec: no ribbon behind the step cards: they stack as the page scrolls, so a ribbon behind them showed as flat
+            bars and loose loops between the cards; Simone and Edith saw it as broken.) 11 Dec, Simone asked for one back
+            beside the heading: piece 3 lives in this top part only (the section's top, the heading and the gap down to the
+            first card), so the stacking cards never cross it. The gap under the heading is 130 px (phones) and 160 px
+            taller than it was: the least that lets the ribbon run left to right under the heading, with its swirl
+            beside it, at every screen size from 390 to 2560 px; with less, it could only lie flat along the bottom. */}
+        <div className="relative pb-[170px] pt-16 md:pb-[216px] md:pt-24">
+          <ThreadPiece k={3} />
+          <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
           {/* the last chapter of the "why" story (Chin's order): your turn, then join, follow and share, pledge, amplify */}
           <FadeUp>
             <p className="tag-bar tag-bar--white tag-tilt-l mb-6 text-xl font-extrabold md:text-2xl">{c.lead}</p>
@@ -157,8 +162,11 @@ export default function JoinSteps() {
               { className: "hl-heavy", segs: [{ text: c.line2 }] },
             ]}
           />
+          </div>
+        </div>
 
-          <ol ref={listRef} className="mt-10 space-y-6 md:mt-14 lg:space-y-[14vh]">
+        <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
+          <ol ref={listRef} className="space-y-6 lg:space-y-[14vh]">
             {steps.map((s, i) => {
               const tone = TONES[i];
               return (
