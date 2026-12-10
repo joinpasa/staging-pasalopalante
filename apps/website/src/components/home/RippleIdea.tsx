@@ -177,11 +177,10 @@ export default function RippleIdea() {
             aria-label={c.gridAlt}
             className="relative mx-auto aspect-square w-[min(80vw,46svh)] lg:w-[min(52vw,82vh,820px)]"
           >
-            {/* 10 Dec 2026: the background ribbon keeps clear of the round picture as it ends up (the outer rings reach
-                about 48% of the box from its centre once it has zoomed out), not just of what has grown so far */}
-            <span data-thread-avoid aria-hidden="true" className="pointer-events-none absolute left-[2%] top-[20%] h-[60%] w-[96%]" />
-            <span data-thread-avoid aria-hidden="true" className="pointer-events-none absolute left-[20%] top-[2%] h-[96%] w-[60%]" />
-            <span data-thread-avoid aria-hidden="true" className="pointer-events-none absolute left-[9%] top-[9%] h-[82%] w-[82%]" />
+            {/* 10 Dec 2026 (round 5, Simone: lots more ribbon): the background ribbon may pass behind the round picture as
+                it ends up (the outer rings reach about 48% of the box from its centre once it has zoomed out), showing
+                between the little photos like a ribbon behind a wreath, but never in front of it (thread.tsx, BEHIND) */}
+            <span data-thread-behind aria-hidden="true" className="pointer-events-none absolute left-[2%] top-[2%] h-[96%] w-[96%]" />
             <div data-zoom className="absolute inset-0">
               {/* the rings of little photos and dots grow in as you scroll: the background ribbon plans round the
                   finished picture, not whatever has grown by the time it measures, so it ignores them (it stays

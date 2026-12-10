@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarPlus, Check, ExternalLink, Facebook, Link2, Linkedin, Loader2, MessageCircle, Share2, Twitter } from "lucide-react";
+import { ArrowRight, CalendarPlus, Check, Facebook, Link2, Linkedin, Loader2, MessageCircle, Share2, Twitter } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -10,7 +10,7 @@ import { DriftImg, Parallax } from "./scroll";
 import { arrival } from "@/lib/attribution";
 import { trackEvent } from "@/lib/analytics";
 import { Wipe } from "@/components/redesign/story/ui";
-import { HEARTFULNESS_REGISTER_URL, ICS_URL, PHOTOS, SHOW_COUNT_FROM, previewParam, shareUrl } from "./config";
+import { ICS_URL, PHOTOS, SHOW_COUNT_FROM, previewParam, shareUrl } from "./config";
 import { useMeditationCopy } from "./copy";
 import { isLocalPreview, sendRegistration, useRegistrationCount, type RegisterOutcome } from "./data";
 import { useVisitorZone } from "./time";
@@ -121,17 +121,7 @@ function Thanks({ name, pledge, local, onAgain }: { name: string; pledge: boolea
       bar: "#00a3e0",
       t: m.thanks.s1T,
       b: m.thanks.s1B,
-      body: (
-        <a
-          href={HEARTFULNESS_REGISTER_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => trackEvent("heartfulness_register_click", { placement: "thanks" })}
-          className="btn-pkf text-base"
-        >
-          {m.thanks.s1Btn} <ExternalLink size={16} aria-hidden="true" />
-        </a>
-      ),
+      body: null,
     },
     {
       n: 2,
@@ -497,15 +487,6 @@ export default function PreRegister() {
                       className="rounded-[4px] bg-white px-4 py-4 text-[0.98rem] font-semibold leading-relaxed text-pkf-navy shadow-[0_0_0_2px_#f37023]"
                     >
                       <p>{problem === "not_live" ? m.form.notLive : problem === "rate_limited" ? m.form.rateLimited : m.form.error}</p>
-                      <a
-                        href={HEARTFULNESS_REGISTER_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => trackEvent("heartfulness_register_click", { placement: "form_fallback" })}
-                        className="mt-3 inline-flex items-center gap-1.5 font-extrabold text-pkf-magenta underline underline-offset-4"
-                      >
-                        {m.thanks.s1Btn} <ExternalLink size={15} aria-hidden="true" />
-                      </a>
                     </div>
                   )}
 

@@ -3,8 +3,9 @@
  * lives here; the words are in copy.ts.
  *
  * Checked facts (9 Dec 2026): Monday 21 December 2026, 8:00 PM IST = 10:30 AM Puerto Rico = 9:30 AM New York =
- * 14:30 UTC. Free. A 20-minute guided meditation with Daaji, about 30 minutes in all, live on YouTube. People register
- * on Heartfulness's page and get the livestream link by email or WhatsApp; the recording stays up for 48 hours.
+ * 14:30 UTC. Free. A 20-minute guided meditation with Daaji, about 30 minutes in all, live on YouTube; the recording stays
+ * up for 48 hours. No official livestream or registration link exists yet (Simone, 10 Dec), so the page links to none:
+ * people pre-register with us and we send them the link.
  */
 
 /** 14:30 UTC on Monday 21 December 2026. */
@@ -14,8 +15,6 @@ export const EVENT_END = EVENT_START + 30 * 60 * 1000;
 /** The recording stays up for 48 hours after the session. */
 export const RECORDING_UNTIL = EVENT_END + 48 * 3600 * 1000;
 
-/** Heartfulness's registration page: they send the livestream link by email or WhatsApp. Link out, never embed. */
-export const HEARTFULNESS_REGISTER_URL = "https://meditationday.global/en/";
 /** The official Heartfulness logo (downloaded from their asset server, used as is). */
 export const HEARTFULNESS_LOGO = "/partners/heartfulness-logo.svg";
 

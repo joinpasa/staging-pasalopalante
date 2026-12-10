@@ -15,13 +15,14 @@ const c = (en: string, es: string): Copy => ({ en, es });
 export const homeCopy = {
   hero: {
     eyebrow: c("Global Kindness Season, 1 November to 31 January", "Global Kindness Season, del 1 de noviembre al 31 de enero"),
-    line1: c("Join us in sparking", "Únete para impulsar"),
-    tag: c("1 billion", "mil millones"),
-    line2: c("acts of kindness", "de actos de bondad"),
+    // Simone, 10 Dec: "a good fishhook that makes people pledge" instead of "Join us in sparking ..."
+    line1: c("One kind act from you", "Un acto de bondad tuyo"),
+    tag: c("can start a wave", "puede empezar una ola"),
+    line2: c("around the world", "que recorra el mundo"),
     cta: c("Make your pledge", "Haz tu promesa"),
     body: c(
-      "It began in Puerto Rico: more than 1.1 million pledges, recognised by Official World Record. Now the whole world is invited.",
-      "Empezó en Puerto Rico: más de 1.1 millones de promesas, reconocidas por Official World Record. Ahora el mundo entero está invitado.",
+      "Pledge your acts of kindness in a minute, pass the card to three people and watch it spread, all the way to one billion. It began in Puerto Rico with more than 1.1 million pledges, recognised by Official World Record.",
+      "Promete tus actos de bondad en un minuto, pasa la tarjeta a tres personas y mira cómo se expande, hasta llegar a mil millones. Empezó en Puerto Rico con más de 1.1 millones de promesas, reconocidas por Official World Record.",
     ),
     wall: c("Wall of Kindness", "Muro de la Bondad"),
     // the small row under the pledge button (Simone, 9 Dec: "our main CTA is pledge and socials")
@@ -37,13 +38,28 @@ export const homeCopy = {
     // the live count in the small chip above the headline (short, so it fits a phone on one line)
     counterShort: c("acts of kindness pledged", "actos de bondad prometidos"),
     live: c("Live", "En vivo"),
-    // the hero photo (10 Dec 2026, Simone: "something that is about kindness with children ... or any light photos"):
-    // the bright stock photo of children already in the project (cleared for use; not PKF participants, so the words
-    // never say who they are)
+    // the hero photo (10 Dec 2026, Simone: bright and light, kindness with children, bigger): Pexels 8813511, stock
+    // models, not PKF participants, so the words never say who they are
     photo: c(
-      "A group of children laughing and playing together outside on a sunny afternoon",
-      "Un grupo de niños y niñas ríen y juegan juntos al aire libre en una tarde soleada",
+      "Children from different backgrounds stand arm in arm on a sunny lawn, smiling",
+      "Niñas y niños de distintos orígenes, abrazados por los hombros en un jardín soleado, sonríen",
     ),
+  },
+  // The big, gamified pledge counter right after the partner logos, with the interactive globe (Simone, 10 Dec: "a big
+  // gamified counter of the pledges ... with a bar ... the globe is there interactive ... then a big pledge button").
+  counter: {
+    eyebrow: c("The world's kindness count", "El conteo de bondad del mundo"),
+    label: c("acts of kindness pledged so far", "actos de bondad prometidos hasta ahora"),
+    goal: c("Goal: 1 billion this season", "Meta: mil millones esta temporada"),
+    progress: c("{p} of the way to one billion", "{p} del camino a mil millones"),
+    next: c("Next milestone: {m}", "Próxima meta: {m}"),
+    reached: c("Reached", "Logrado"),
+    yours: c("Your pledge could be number {n}.", "Tu promesa podría ser la número {n}."),
+    countries: c("countries taking part so far", "países participando hasta ahora"),
+    globeHint: c("Every country in gold already has people pledging. Drag the globe to look around.", "Cada país en dorado ya tiene personas prometiendo. Arrastra el globo para explorarlo."),
+    cta: c("Make your pledge", "Haz tu promesa"),
+    ctaNote: c("It takes a minute.", "Toma un minuto."),
+    asOf: c("Live from our pledge count", "En vivo de nuestro conteo de promesas"),
   },
   strip: {
     eyebrow: c("Real people, real places", "Gente real, lugares reales"),
@@ -163,8 +179,8 @@ export const homeCopy = {
     barLabel: c("World Meditation Day announcement", "Anuncio del Día Mundial de la Meditación"),
     barTitle: c("World Meditation Day, Monday 21 December:", "Día Mundial de la Meditación, lunes 21 de diciembre:"),
     barBody: c(
-      "join millions around the world for a heart-centred moment with Daaji and Heartfulness, live on YouTube.",
-      "únete a millones de personas en todo el mundo en un momento centrado en el corazón con Daaji y Heartfulness, en vivo por YouTube.",
+      "a live global broadcast with Daaji and Heartfulness, and special guests from around the world to be revealed soon. Pre-register to hear first.",
+      "una transmisión global en vivo con Daaji y Heartfulness, y con invitados especiales de todo el mundo que revelaremos pronto. Preinscríbete para enterarte primero.",
     ),
     barClose: c("Hide this announcement", "Ocultar este anuncio"),
     eyebrow: c("World Meditation Day, 21 December", "Día Mundial de la Meditación, 21 de diciembre"),
@@ -180,6 +196,13 @@ export const homeCopy = {
       "Join us for a guided heart-centred moment with Daaji and Heartfulness, live on YouTube: love for oneself, love for all living beings and love for planet Earth. Whatever you believe, you're welcome.",
       "Acompáñanos en un momento guiado centrado en el corazón con Daaji y Heartfulness, en vivo por YouTube: amor por uno mismo, amor por todos los seres vivos y amor por el planeta Tierra. Creas en lo que creas, aquí hay un lugar para ti.",
     ),
+    // the teaser: guests are coming, nobody is named (Simone, 10 Dec)
+    guestsKicker: c("Special guests to be revealed", "Invitados especiales por revelar"),
+    guests: c(
+      "The global broadcast will bring together leaders from government and education, business leaders, community leaders, celebrities and scientists. We'll reveal who soon, and people who pre-register hear first.",
+      "La transmisión global reunirá a líderes de gobierno y de educación, líderes empresariales, líderes comunitarios, celebridades y científicos. Pronto revelaremos quiénes, y quienes se preinscriban se enterarán primero.",
+    ),
+    linkNote: c("Pre-register and we'll send you the livestream link and every update.", "Preinscríbete y te enviaremos el enlace de la transmisión y cada novedad."),
     cta: c("Pre-register", "Pre-regístrate"),
     daysToGo: c("{n} days to go", "Faltan {n} días"),
     oneDay: c("Tomorrow", "Es mañana"),

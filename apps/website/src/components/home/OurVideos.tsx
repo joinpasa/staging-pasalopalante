@@ -830,7 +830,8 @@ function Follow({ c }: { c: OurVideosCopy }) {
   const ref = useRef<HTMLDivElement>(null);
   useScrubEach(ref, "[data-ov-follow]", { x: 120, rotate: 0 }, { x: 0 }, { start: "top 100%", end: "top 70%" });
   return (
-    <div ref={ref} className="mx-auto mt-24 grid max-w-[1440px] grid-cols-1 gap-10 px-5 md:mt-32 md:px-10 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-14">
+    // (round 5: on a computer a wider gap above, which the page's ribbon swirls through on its way to the follow cards)
+    <div ref={ref} className="mx-auto mt-24 grid max-w-[1440px] grid-cols-1 gap-10 px-5 md:mt-32 md:px-10 lg:mt-[23rem] lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-14">
       <div className="lg:col-span-5">
         <RiseHeadline
           as="h3"

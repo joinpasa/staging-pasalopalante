@@ -479,6 +479,13 @@ function PinnedStory() {
       tl.fromTo(togethers, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: "none", stagger: 0.12 }, AT.turn + 0.95);
       inn(later[3], AT.turn + 0.05);
       out(later[3], AT.pr - 0.3);
+      // the background ribbon swaps with the chapters: the opening chapters' one leaves with the kindness chapter, the
+      // one for Puerto Rico and the world comes in with Puerto Rico (thread.tsx, pieces 1 and 13)
+      const ribA = q(".story-rib-a");
+      const ribB = q(".story-rib-b");
+      gsap.set(ribB, { autoAlpha: 0 });
+      tl.fromTo(ribA, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3, ease: "power2.in", immediateRender: false }, AT.pr - 0.3);
+      tl.fromTo(ribB, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: "power2.out", immediateRender: false }, AT.pr - 0.05);
       // 6. Puerto Rico: the frames make way for the island's clips, the ribbon carries on behind them
       tl.to(cards, { x: (i: number, el: HTMLElement) => LOOP_X * W() + TOGETHER[i][0] * el.offsetWidth + W() * 0.55, rotation: 8, duration: 0.5, ease: "power2.in", stagger: 0.05 }, AT.pr - 0.5);
       tl.fromTo(rib, { t: 0, h: 4.3 }, { t: 1.75, h: 4.7, duration: 0.7, ease: "power1.in", immediateRender: false }, AT.pr - 0.55);
@@ -537,11 +544,6 @@ function PinnedStory() {
   return (
     <section ref={sectionRef} aria-label={c.label} className="relative bg-white text-pkf-navy">
       <div ref={stageRef} className="why-stage relative overflow-hidden">
-        {/* 10 Dec 2026: the page's background ribbon on the pinned story, whole and still, both ends off the screen. It
-            keeps clear of the words of every white chapter (opening, kindness, Puerto Rico, the world) and the chapter
-            rail, passes behind the frames, and lies UNDER the reasons' colour fields, so it shows only on the white. */}
-        <ThreadPiece k={1} className="z-0" scope='[data-beat="b1"],[data-beat="turn"],[data-beat="pr"],[data-beat="world"],nav' all />
-
         {/* the reasons' colour fields: full bleed, wiped in one over the other, under the ribbon and the frames */}
         <div className="absolute inset-0 z-0" aria-hidden="true">
           <div data-field="lone" className="absolute inset-0 bg-pkf-sky" />
@@ -552,12 +554,15 @@ function PinnedStory() {
         {/* (no background ribbon piece here: the story's own ribbon is this section's ribbon, and its words change under
             it as the story plays) */}
 
-        {/* the ribbon, over the colour fields and behind the people and words: one thread (3D when the device can draw it) */}
-        <div className="absolute inset-0 z-[1]">
-          {/* 10 Dec 2026: no ribbon on the pinned story. Always whole (Simone: a ribbon never visibly ends) it either
-              looped behind the reasons' big numbers or lay along the foot of every chapter as a stripe, so the story
-              plays without one; the page's background ribbon (thread.tsx) carries on in the sections around it. */}
-        </div>
+        {/* the page's background ribbon on the pinned story (thread.tsx, piece 1), whole and still, both ends off the
+            screen. 10 Dec 2026, round 5: it lies OVER the reasons' colour fields (it used to lie under them, and each
+            field cut it off as it wiped in; Simone: "a ribbon that's cut off"), so the fields now wipe in under it. It
+            keeps clear of the words of every chapter, white or coloured, and of the chapter rail, and passes behind the
+            people's photos. Gold, so it shows on white, sky, orange and magenta alike. */}
+        {/* (two pieces: the first for the opening chapters, the second for Puerto Rico and the world, each kept clear of
+            its own chapters' words, so each has room to swirl; the story swaps them as Puerto Rico comes in) */}
+        <ThreadPiece k={1} className="story-rib-a z-[1]" scope='[data-beat="b1"],[data-beat="lone"],[data-beat="wars"],[data-beat="pov"],[data-beat="turn"],nav' all />
+        <ThreadPiece k={13} className="story-rib-b z-[1]" scope='[data-beat="pr"],[data-beat="world"],nav' all />
 
         {/* the four people, over the ribbon */}
         <div className="absolute inset-0 z-[2]">

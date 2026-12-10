@@ -11,7 +11,9 @@ import { useLanguage } from "@shared/contexts/LanguageContext";
  *  - Heartfulness's 2025 record is theirs: the Guinness World Records title "Most viewers of a guided meditation live
  *    stream on YouTube", 357,635, on 21 December 2025. The 20 million in 175 countries is Heartfulness's estimate.
  *    Their own headline joins the two, so it only appears as a quotation, with its attribution.
- *  - Guests "may feature": nobody is confirmed.
+ *  - Guests (Simone, 10 Dec): say special guests WILL join (leaders from government and education, business and
+ *    community leaders, celebrities, scientists) but never name or confirm anyone. Daaji and Heartfulness are confirmed.
+ *  - No livestream or registration links yet (Simone, 10 Dec): "we'll send you the link" to people who pre-register.
  *  - Our own record stays "more than 1.1 million pledges, recognised by Official World Record" (never Guinness).
  *  - Global coherence is HeartMath's hypothesis ("HeartMath's Global Coherence Initiative explores ..."), not proven.
  *  - IN TRUTH: "Garmin and other supported wearables"; never Fitbit, Apple Watch or Oura, never "measures coherence",
@@ -45,6 +47,13 @@ export const meditationCopy = {
       c("Love for all living beings", "Amor por todos los seres vivos"),
       c("Love for planet Earth", "Amor por el planeta Tierra"),
     ],
+    // the teaser right under the headline (Simone, 10 Dec: people should think "who are these people, I have to sign up")
+    guestsKicker: c("Special guests to be revealed", "Invitados especiales por revelar"),
+    guestsTop: c("Special guests to be revealed: pre-register to hear first", "Invitados especiales por revelar: preinscríbete y entérate primero"),
+    guests: c(
+      "Leaders from government and education, business and community leaders, celebrities and scientists will join Daaji and Heartfulness on the global broadcast. Pre-register and you'll be the first to know who.",
+      "Líderes de gobierno y de educación, líderes empresariales y comunitarios, celebridades y científicos se unirán a Daaji y Heartfulness en la transmisión global. Preinscríbete y serás de las primeras personas en saber quiénes.",
+    ),
     lede: c(
       "Join us for a guided heart-centred moment with Daaji and Heartfulness, live on YouTube. Come to meditate, to pray or simply to sit in silence. Whatever you believe, you're welcome.",
       "Acompáñanos en un momento guiado centrado en el corazón con Daaji y Heartfulness, en vivo por YouTube. Ven a meditar, a orar o simplemente a estar en silencio. Creas en lo que creas, aquí hay un lugar para ti.",
@@ -59,10 +68,9 @@ export const meditationCopy = {
     hours: c("hours", "horas"),
     minutes: c("minutes", "minutos"),
     seconds: c("seconds", "segundos"),
-    ctaHeartfulness: c("Get the livestream link from Heartfulness", "Recibe el enlace de la transmisión con Heartfulness"),
     liveNow: c(
-      "Happening now. Heartfulness sends the livestream link to everyone who registers on their page.",
-      "Está pasando ahora. Heartfulness envía el enlace de la transmisión a todas las personas que se registran en su página.",
+      "Happening now. Everyone who pre-registered has the livestream link from us by email, and on WhatsApp if they added a number.",
+      "Está pasando ahora. Todas las personas que se preinscribieron recibieron el enlace de la transmisión por email, y por WhatsApp si añadieron su número.",
     ),
     after: c(
       "The session has finished. Heartfulness keeps the recording up for 48 hours, so you can still meditate with it.",
@@ -84,12 +92,12 @@ export const meditationCopy = {
     kicker: c("A global broadcast", "Una transmisión global"),
     h2: c("One of the largest heart-centred moments in history", "Uno de los momentos centrados en el corazón más grandes de la historia"),
     body1: c(
-      "On 21 December, millions of people around the world will pause together. The global broadcast may feature world leaders and ministers of education, alongside heart-centred community leaders, business leaders, celebrities and scientists from every corner of the world.",
-      "El 21 de diciembre, millones de personas en todo el mundo harán una pausa juntas. La transmisión global podría contar con líderes mundiales y ministros de educación, junto a líderes comunitarios, líderes empresariales, celebridades y científicos de todos los rincones del mundo, que viven con el corazón al centro.",
+      "On 21 December, millions of people around the world will pause together. Daaji and Heartfulness lead the global broadcast, and special guests will join them: leaders from government and education, heart-centred community and business leaders, celebrities and scientists from every corner of the world.",
+      "El 21 de diciembre, millones de personas en todo el mundo harán una pausa juntas. Daaji y Heartfulness guían la transmisión global, y se les unirán invitados especiales: líderes de gobierno y de educación, líderes comunitarios y empresariales que viven con el corazón al centro, celebridades y científicos de todos los rincones del mundo.",
     ),
     body2: c(
-      "This is going to be big, and there is more to come. Follow us and pre-register to hear it first.",
-      "Esto va a ser grande, y hay más por venir. Síguenos y preinscríbete para enterarte primero.",
+      "This is going to be big. We'll reveal the names soon, and people who pre-register hear first, along with the livestream link.",
+      "Esto va a ser grande. Pronto revelaremos los nombres, y quienes se preinscriban se enterarán primero, junto con el enlace de la transmisión.",
     ),
     photoAlt: c(
       "Five adults, women and men, meditate together on a sunlit rock above the sea",
@@ -298,8 +306,8 @@ export const meditationCopy = {
     ),
     where: c("Where", "Dónde"),
     whereV: c(
-      "Live on YouTube from Kanha Shanti Vanam, Heartfulness's world headquarters near Hyderabad, India. Register with Heartfulness and they will send you the link by email or WhatsApp.",
-      "En vivo por YouTube desde Kanha Shanti Vanam, la sede mundial de Heartfulness cerca de Hyderabad, India. Regístrate con Heartfulness y te enviarán el enlace por email o WhatsApp.",
+      "Live on YouTube from Kanha Shanti Vanam, Heartfulness's world headquarters near Hyderabad, India. Pre-register here and we'll send you the link by email, and on WhatsApp if you add your number.",
+      "En vivo por YouTube desde Kanha Shanti Vanam, la sede mundial de Heartfulness cerca de Hyderabad, India. Preinscríbete aquí y te enviaremos el enlace por email, y por WhatsApp si añades tu número.",
     ),
     cost: c("Cost", "Costo"),
     costV: c(
@@ -313,17 +321,17 @@ export const meditationCopy = {
     photoAlt: c("A woman meditating on a quiet beach in the early morning", "Una mujer medita en una playa tranquila temprano en la mañana"),
     calTitle: c("World Meditation Day with Heartfulness", "Día Mundial de la Meditación con Heartfulness"),
     calDetails: c(
-      "A free 20-minute guided meditation with Daaji, live on YouTube. Register with Heartfulness for the livestream link: https://meditationday.global/en/",
-      "Una meditación guiada gratuita de 20 minutos con Daaji, en vivo por YouTube. Regístrate con Heartfulness para recibir el enlace: https://meditationday.global/en/",
+      "A free 20-minute guided meditation with Daaji, live on YouTube. Pre-register at passkindnessforward.com/meditation-day and we'll send you the livestream link.",
+      "Una meditación guiada gratuita de 20 minutos con Daaji, en vivo por YouTube. Preinscríbete en passkindnessforward.com/meditation-day y te enviaremos el enlace de la transmisión.",
     ),
   },
 
   form: {
     h2a: c("Pre-register", "Preinscríbete"),
-    h2b: c("and we'll remind you", "y te lo recordamos"),
+    h2b: c("and we'll keep you updated", "y te mantenemos al tanto"),
     body: c(
-      "Leave your name and email and we'll remind you before the 21st. It also helps us show how many people are coming with Kindness Forward. To get the livestream link itself, you'll register on Heartfulness's page too: we'll take you there next.",
-      "Déjanos tu nombre y tu email y te lo recordaremos antes del 21. También nos ayuda a mostrar cuántas personas llegan con Kindness Forward. Para recibir el enlace de la transmisión, también te registrarás en la página de Heartfulness: te llevamos allí en el próximo paso.",
+      "Leave your name and email and we'll send you the livestream link, the news about the special guests and a reminder before the 21st. It also helps us show how many people are coming with Kindness Forward.",
+      "Déjanos tu nombre y tu email y te enviaremos el enlace de la transmisión, las novedades sobre los invitados especiales y un recordatorio antes del 21. También nos ayuda a mostrar cuántas personas llegan con Kindness Forward.",
     ),
     firstName: c("First name", "Nombre"),
     email: c("Email", "Email"),
@@ -351,16 +359,16 @@ export const meditationCopy = {
     errCountry: c("Please choose your country.", "Por favor, elige tu país."),
     errWhatsapp: c("Please check the WhatsApp number and its country code.", "Por favor, revisa el número de WhatsApp y su código de país."),
     notLive: c(
-      "Our reminder list isn't open just yet. You can already register with Heartfulness to get the livestream link, and please try us again soon.",
-      "Nuestra lista de recordatorios todavía no está abierta. Ya puedes registrarte con Heartfulness para recibir el enlace, y vuelve a intentarlo con nosotros pronto.",
+      "Our list isn't open just yet. Please try again soon, and follow us for the latest in the meantime.",
+      "Nuestra lista todavía no está abierta. Vuelve a intentarlo pronto y, mientras tanto, síguenos para enterarte de todo.",
     ),
     rateLimited: c(
       "We've had a lot of sign-ups from your connection in a short time. Please try again in a few minutes.",
       "Recibimos muchas inscripciones desde tu conexión en poco tiempo. Por favor, inténtalo de nuevo en unos minutos.",
     ),
     error: c(
-      "Something went wrong on our side. Please try again, or register directly with Heartfulness.",
-      "Algo falló de nuestro lado. Inténtalo de nuevo o regístrate directamente con Heartfulness.",
+      "Something went wrong on our side. Please try again in a moment.",
+      "Algo falló de nuestro lado. Por favor, inténtalo de nuevo en un momento.",
     ),
     localPreview: c(
       "Local preview: nothing was sent. This is what people see after they sign up.",
@@ -372,12 +380,11 @@ export const meditationCopy = {
     t1: c("Thank you, {name}.", "Gracias, {name}."),
     t1NoName: c("Thank you.", "Gracias."),
     t2: c("You're on the list.", "Ya estás en la lista."),
-    s1T: c("Now get your livestream link", "Ahora recibe tu enlace de la transmisión"),
+    s1T: c("Watch your inbox", "Revisa tu bandeja de entrada"),
     s1B: c(
-      "Heartfulness sends the YouTube link by email or WhatsApp to everyone who registers on their page. It takes a minute.",
-      "Heartfulness envía el enlace de YouTube por email o WhatsApp a todas las personas que se registran en su página. Toma un minuto.",
+      "We'll send you the livestream link and the news about the special guests by email, and on WhatsApp if you added your number.",
+      "Te enviaremos el enlace de la transmisión y las novedades sobre los invitados especiales por email, y por WhatsApp si añadiste tu número.",
     ),
-    s1Btn: c("Register with Heartfulness", "Regístrate con Heartfulness"),
     s2T: c("Put it in your calendar", "Ponlo en tu calendario"),
     s3T: c("Bring someone with you", "Trae a alguien contigo"),
     s3B: c(

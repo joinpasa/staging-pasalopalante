@@ -6,7 +6,7 @@ import { SmoothScroll } from "@/lib/motion";
 import { useScrollToHash } from "@/hooks/useScrollToHash";
 import { useScrollTriggerRefresh } from "@/components/home/motion";
 import { useMeditationCopy } from "@/components/redesign/meditation/copy";
-import { EVENT_END, EVENT_START, HEARTFULNESS_REGISTER_URL, PAGE_URL } from "@/components/redesign/meditation/config";
+import { EVENT_END, EVENT_START, PAGE_URL } from "@/components/redesign/meditation/config";
 import MeditationHero from "@/components/redesign/meditation/MeditationHero";
 import Broadcast from "@/components/redesign/meditation/Broadcast";
 import Welcome from "@/components/redesign/meditation/Welcome";
@@ -43,7 +43,7 @@ export default function MeditationDayPage() {
     eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
     eventStatus: "https://schema.org/EventScheduled",
     isAccessibleForFree: true,
-    location: { "@type": "VirtualLocation", url: HEARTFULNESS_REGISTER_URL },
+    location: { "@type": "VirtualLocation", url: PAGE_URL },
     organizer: [
       { "@type": "Organization", name: "Heartfulness", url: "https://heartfulness.org" },
       { "@type": "Organization", name: "Kindness Forward", url: "https://passkindnessforward.com" },

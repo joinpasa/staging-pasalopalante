@@ -63,7 +63,16 @@
   .breath-disc--on, .breath-ring--on, .breath-in, .breath-out, .meditate-dot, .live-dot { animation: none; }
   .breath-ring { opacity: 0; }
   .season-bar { transition: none; }
+  .pledge-count .roll-s { transition: none; }
 }
+
+/* World Meditation Day's sealed guests (MeditationDay.tsx): each circle lifts in turn, as if about to open */
+@keyframes guest-seal { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-6px); } 90% { transform: translateY(0); } }
+.guest-seal { animation: guest-seal 3.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .guest-seal { animation: none; } }
+
+/* the world's kindness count (PledgeCounter): the biggest button on the page */
+@media (min-width: 768px) { .count-cta.btn-pkf--xl { font-size: 1.5rem; padding: 1.45rem 2.6rem; } }
 
 /* the story's 3D ribbon (StoryThread): the 3D ribbon's own flat stand-in stays hidden, the story's flat ribbon
    underneath shows whenever the 3D canvas is not live */
@@ -76,4 +85,32 @@
   letter-spacing: -0.05em;
   white-space: nowrap;
   padding-bottom: 0.03em;
+}
+
+/* 10 Dec 2026, round 5b: the hero on a short computer screen (1366 by 768, 1280 by 720). Its photo's height is set by
+   HomeHero from the screen; here the words are a size smaller, so the photo can stay tall enough for every face, and
+   the meditation bar shows its short teaser on one line instead of the long sentence. Doubled classes: they win over
+   the utility classes whatever order they load in. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .hero-fit.hero-fit [data-hero-panel] {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+  .hero-fit.hero-fit [data-hero-panel] h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(2.1rem, 0.9rem + 1.6vw, 2.6rem);
+  }
+  .hero-fit.hero-fit [data-hero-panel] p.text-base {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .hero-fit.hero-fit [data-hero-cta] {
+    margin-top: 1rem;
+  }
+  .med-bar-body.med-bar-body {
+    display: none;
+  }
+  .med-bar-kicker.med-bar-kicker {
+    display: inline;
+  }
 }

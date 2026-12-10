@@ -21,6 +21,9 @@ import { ThreadPiece } from "./thread";
  * Global Kindness Season (worked out from today's date in Puerto Rico). Pledged numbers are called pledges.
  * Shared acts ("acts logged") are deliberately not shown: the team asked for that figure to be dropped.
  *
+ * 10 Dec 2026: the pledge total itself is now the big counter after the hero (PledgeCounter), so it is not repeated
+ * here; the time it was read still shows.
+ *
  * Compact tiles in solid brand colours on the white page; the tiles wipe up with the scroll and the digits roll. The pledge
  * total is read again every minute while the section is on screen.
  */
@@ -79,16 +82,7 @@ export default function LiveNumbers() {
         </div>
 
         <ul ref={listRef} className="mt-10 grid grid-cols-2 gap-3 md:mt-14 md:gap-4 lg:grid-cols-12">
-          {/* pledges: the big tile */}
-          <li data-tile className="live-tile col-span-2 flex flex-col justify-between bg-pkf-gold p-6 md:p-8 lg:col-span-6 lg:row-span-2 lg:p-10">
-            <div>
-              <RollingNumber value={pledges.data} locale={locale} placeholder="00,000,000" className="giant block text-[clamp(3rem,1.2rem+6vw,7.2rem)] leading-[0.92]" />
-              <p className="mt-3 text-2xl font-extrabold md:text-3xl">{c.pledges}</p>
-              <p className="mt-2 max-w-[36ch] text-base font-semibold leading-snug md:text-lg">{c.pledgesNote}</p>
-            </div>
-            <p className="mt-8 border-t-[3px] border-pkf-navy pt-4 text-lg font-extrabold md:text-xl">{c.goal}</p>
-          </li>
-
+          {/* (10 Dec 2026: the big pledge tile moved up to the pledge counter after the hero, so it isn't shown twice) */}
           <Tile i={1} className="bg-pkf-sky" link={{ to: "/map", label: c.mapLink }}>
             <RollingNumber value={countries} locale={locale} placeholder="00" className={big} />
             <p className="mt-2 text-base font-extrabold leading-tight sm:text-lg">{c.countries}</p>

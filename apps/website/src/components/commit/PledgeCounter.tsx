@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@shared/integrations/supabase/client";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { CountUp } from "@/components/home/motion";
+import { usePledgeTotal } from "@/components/home/data";
 
 interface Props {
   className?: string;
@@ -42,14 +43,20 @@ function shortName(name: string) {
  */
 export default function PledgeCounter({ className = "", refreshKey = 0 }: Props) {
   const { lang, t } = useLanguage();
-  const [acts, setActs] = useState<number | null>(null);
+  // 10 Dec 2026: the total is the same live read the homepage's hero and counter use (one query, shared), so every
+  // count on the page lands on the same number; a new pledge (refreshKey) reads it again
+  const { data: total, refetch } = usePledgeTotal();
+  const acts = total ?? null;
   const [big, setBig] = useState<BigPledge[]>([]);
   const [bigTotal, setBigTotal] = useState(0);
 
   useEffect(() => {
+    if (refreshKey) refetch();
+  }, [refreshKey, refetch]);
+
+  useEffect(() => {
     (async () => {
-      const [{ data: pledgeData }, { data: bigRows }] = await Promise.all([
-        supabase.from("pledge_totals").select("total_pledged_acts").maybeSingle(),
+      const [{ data: bigRows }] = await Promise.all([
         supabase
           .from("commitments")
           .select("org_name, pledge_count")
@@ -59,7 +66,6 @@ export default function PledgeCounter({ className = "", refreshKey = 0 }: Props)
           .order("pledge_count", { ascending: false })
           .order("org_name"),
       ]);
-      setActs(Number(pledgeData?.total_pledged_acts ?? 0));
       const rows = (bigRows ?? [])
         .filter((r) => r.org_name && r.pledge_count)
         .map((r) => ({ name: shortName(String(r.org_name)), count: Number(r.pledge_count) }));

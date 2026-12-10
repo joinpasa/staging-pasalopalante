@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Instagram } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -16,23 +16,20 @@ import RollingNumber from "@/components/brand/RollingNumber";
 import { ThreadPiece } from "./thread";
 
 /*
- * The hero, 10 Dec 2026 (fifth version). Simone: "Change hero to no bleed and change photo to maybe something that is
- * about kindness with children the world or any light photos."
+ * The hero, 10 Dec 2026 (sixth version). Simone: "the kids aren't really in white background ... find something else
+ * and make it bigger ... I'm scared we won't be able to read the words ... then add swirls and ribbons and stuff there
+ * too."
  *
- * So the photo no longer runs off the right edge and melts into the white: it is a framed photo inside the content
- * width (square-ish 6 px corners, never touching the screen's edge), the bright, sunny stock photo of children
- * laughing together that the project already holds (public/home/hero-kids-*, cleared for use; not PKF participants, so
- * the words never say who they are). On a computer the words sit on the white at the left and the photo stands at the
- * right; on a phone or tablet the photo comes first and the words follow.
+ * A big picture banner (Pexels 8813511, children arm in arm on a sunny lawn; stock models, not PKF participants, so the
+ * words never say who they are), nearly the full height of the first screen, inset from the screen's edges with small
+ * corners. The words never sit on the photo: they are on a solid white panel that overlaps the photo's bottom edge
+ * (lower left on a computer, under the photo on a phone), over grass and legs only, never a face. No dark overlay.
  *
- * The homepage's background ribbon starts here (thread.tsx, piece 0): it comes in from beyond the screen's edge and
- * sweeps across behind everything, the framed photo included (10 Dec 2026, Simone: a ribbon never covers a picture),
- * so it shows only in the space around the photo and the words. The headline, the pledge button and the follow links
- * are as they were.
+ * The background ribbon (thread.tsx, piece 0) comes out from behind the photo and swirls in the white round the panel.
  */
 
-// the photo's framing
-const KIDS_POS = "object-[50%_42%] sm:object-[50%_46%] lg:object-[57%_50%]";
+// the photo's framing: the faces stay in view at the top (the panel covers only grass and legs)
+const KIDS_POS = "object-[50%_30%] sm:object-[50%_20%] lg:object-[50%_15%]";
 
 export default function HomeHero() {
   const { lang } = useLanguage();
@@ -43,6 +40,55 @@ export default function HomeHero() {
   const locale = lang === "es" ? "es-PR" : "en-US";
   const logos = useMemo(() => orderedPartnerLogos(partners), [partners]);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  // 10 Dec 2026 (round 5b): on a computer the whole headline and the pledge button are on the first screen, with
+  // the meditation bar showing, from 1280 by 720 up. The photo's height is worked out from the screen: what is left
+  // once the bar, the panel's words and button are counted (the panel overlaps the photo's foot by 28%). The photo
+  // keeps a little room above the tallest head, so no head is ever cut at the top.
+  useLayoutEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const fit = () => {
+      const photo = wrap.querySelector<HTMLElement>("[data-hero-photo]");
+      const panel = wrap.querySelector<HTMLElement>("[data-hero-panel]");
+      const img = photo?.querySelector("img");
+      if (!photo || !panel || !img) return;
+      if (window.innerWidth < 1024) {
+        wrap.style.removeProperty("--hero-h");
+        img.style.removeProperty("object-position");
+        return;
+      }
+      // where the headline and the button end, from the panel's top (offsets: the words may still be rising in)
+      const below = (el: HTMLElement) => {
+        let y = 0;
+        let n: HTMLElement | null = el;
+        while (n && n !== panel) {
+          y += n.offsetTop;
+          n = n.offsetParent as HTMLElement | null;
+        }
+        return y + el.offsetHeight;
+      };
+      const need = Math.max(...Array.from(panel.querySelectorAll<HTMLElement>("h1,[data-hero-cta]")).map(below));
+      const top = photo.getBoundingClientRect().top + window.scrollY;
+      const h = Math.round(Math.min(780, Math.max(300, (window.innerHeight - 16 - need - top) / 0.72)));
+      wrap.style.setProperty("--hero-h", `${h}px`);
+      // the photo (3:2) fills the banner's width; its tallest head starts 8% down, so show from 5% down where it can
+      const imgH = (photo.clientWidth * 1602) / 2400;
+      const pos = imgH > h ? Math.min(0.15, (0.05 * imgH) / (imgH - h)) : 0.15;
+      img.style.objectPosition = `50% ${(pos * 100).toFixed(1)}%`;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    // (the bar closing, fonts arriving, the live count's width)
+    const ro = new ResizeObserver(fit);
+    ro.observe(document.body);
+    document.fonts?.ready.then(fit).catch(() => undefined);
+    return () => {
+      window.removeEventListener("resize", fit);
+      ro.disconnect();
+    };
+  }, []);
 
   const rise = (delay: number) =>
     reduce ? {} : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.85, ease: EASE, delay } };
@@ -51,42 +97,52 @@ export default function HomeHero() {
 
   return (
     <section id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-white">
-      {/* the background ribbon: behind the photo and the words */}
+      {/* the background ribbon: it comes out from behind the photo and swirls in the white round the panel */}
       <ThreadPiece k={0} />
+      {/* (round 5b) a second one, kept to the lane under the panel (thread.tsx, PIECE 14 `band`), so a computer gets a
+          swirl beside the panel and another below it, and a phone gets the one below */}
+      <ThreadPiece k={14} />
 
-      <div className="relative mx-auto max-w-[1240px] px-5 pt-4 md:px-10 md:pt-8 lg:grid lg:min-h-[clamp(600px,calc(100svh-212px),800px)] lg:grid-cols-[minmax(0,1.16fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:gap-10 lg:pb-[120px] lg:pt-10">
-        {/* the framed photo: inside the content width, never touching the screen's edge */}
-        <div className="relative lg:order-2">
-          <motion.figure
-            data-hero-frame=""
-            data-hero-photo=""
-            className="relative z-0 m-0 aspect-[6/5] overflow-hidden rounded-[6px] sm:aspect-[16/10] lg:aspect-auto lg:h-[clamp(420px,calc(100svh-250px),640px)]"
-            {...fade}
-          >
-            <picture className="block h-full w-full">
-              <source media="(min-width: 640px)" srcSet="/home/hero-kids-900.webp 900w, /home/hero-kids-1400.webp 1400w, /home/hero-kids-2000.webp 2000w" sizes="(min-width: 1024px) 48vw, 92vw" />
-              <img
-                src="/home/hero-kids-m-720.webp"
-                srcSet="/home/hero-kids-m-720.webp 720w, /home/hero-kids-m-1080.webp 1080w"
-                sizes="92vw"
-                width={720}
-                height={960}
-                alt={c.photo}
-                decoding="async"
-                {...{ fetchpriority: "high" }}
-                className={`block h-full w-full object-cover ${KIDS_POS}`}
-              />
-            </picture>
-          </motion.figure>
-        </div>
+      {/* (hero-fit: the photo's height is set from the screen, above; home-golive.css sets the words a size smaller
+          on a short computer screen) */}
+      <div ref={wrapRef} className="hero-fit relative mx-auto max-w-[1680px] px-3 pt-3 [--hero-h:clamp(480px,calc(100svh-250px),780px)] sm:px-4 md:px-5 md:pt-4">
+        {/* the photo: a big banner, inset from the screen's edges with small corners, never bleeding off the page */}
+        <motion.figure
+          data-hero-frame=""
+          data-hero-photo=""
+          className="relative z-0 m-0 aspect-square overflow-hidden rounded-[6px] sm:aspect-[16/10] lg:aspect-auto lg:h-[var(--hero-h)]"
+          {...fade}
+        >
+          <picture className="block h-full w-full">
+            <source
+              media="(min-width: 640px)"
+              srcSet="/home/hero-friends-1000.webp 1000w, /home/hero-friends-1600.webp 1600w, /home/hero-friends-2400.webp 2400w"
+              sizes="100vw"
+            />
+            <img
+              src="/home/hero-friends-m-720.webp"
+              srcSet="/home/hero-friends-m-720.webp 720w, /home/hero-friends-m-1080.webp 1080w"
+              sizes="96vw"
+              width={720}
+              height={720}
+              alt={c.photo}
+              decoding="async"
+              {...{ fetchpriority: "high" }}
+              className={`block h-full w-full object-cover ${KIDS_POS}`}
+            />
+          </picture>
+        </motion.figure>
 
-        {/* the words: centred under the photo on a phone, on the white at the left on a computer */}
-        {/* (10 Dec 2026: a little more room under the photo on phones and tablets, and below the photo and the follow row
-            on a computer, for the ribbon that comes out from behind the photo) */}
-        <div className="relative z-[3] pt-16 md:pt-[88px] lg:order-1 lg:pt-0">
-          <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+        {/* the words, on a solid white panel that overlaps the photo's bottom edge (never straight on the photo, never
+            over a face: the faces are all in the photo's upper half). On a computer it sits at the lower left. */}
+        <div
+          data-hero-panel=""
+          className="relative z-[3] -mt-12 rounded-[6px] bg-white px-3.5 pb-6 pt-6 shadow-[0_24px_60px_-34px_rgba(14,35,75,0.55)] min-[400px]:px-5 sm:mx-8 sm:-mt-24 md:px-10 md:pb-9 md:pt-9 lg:mx-0 lg:ms-[clamp(24px,3.4vw,64px)] lg:mt-[calc(var(--hero-h)*-0.28)] lg:w-[min(1120px,calc(100%-2*clamp(24px,3.4vw,64px)))] lg:px-10 lg:pb-8 lg:pt-8"
+        >
+          <div className="flex flex-col items-center text-center lg:grid lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:text-left">
+           <div className="flex flex-col items-center lg:items-start">
             <motion.p
-              className="inline-flex items-center gap-2 rounded-md bg-[#e8f6fd] px-3 py-1.5 text-[0.8rem] font-semibold min-[380px]:text-[0.9rem] text-pkf-navy md:px-4 md:py-2 md:text-base"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-[#e8f6fd] px-3 py-1.5 text-[0.78rem] font-semibold min-[400px]:text-[0.9rem] text-pkf-navy md:px-4 md:py-2 md:text-base"
               {...rise(0)}
             >
               <span className="hero-live inline-block h-2 w-2 shrink-0 rounded-full bg-pkf-magenta" aria-hidden="true" />
@@ -97,7 +153,7 @@ export default function HomeHero() {
 
             <h1
               id="hero-title"
-              className="mt-4 max-w-[15ch] text-[clamp(2.05rem,1.1rem+4.4vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-pkf-navy [text-wrap:balance] md:mt-6 lg:max-w-none lg:text-[clamp(2.7rem,0.6rem+3.6vw,4.1rem)]"
+              className="mt-4 max-w-[15ch] text-[clamp(2.05rem,1.1rem+4.4vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-pkf-navy [text-wrap:balance] md:mt-6 lg:max-w-none lg:text-[clamp(2.4rem,0.8rem+2.4vw,3.4rem)]"
             >
               <motion.span className="block" {...rise(0.08)}>
                 {c.line1}
@@ -106,15 +162,17 @@ export default function HomeHero() {
                 <span className="text-pkf-sky">{c.tag}</span> {c.line2}
               </motion.span>
             </h1>
+           </div>
 
+           <div className="flex flex-col items-center lg:items-start lg:pt-1">
             <motion.p
-              className="mt-4 max-w-[34rem] text-base font-medium leading-relaxed text-pkf-navy/85 md:mt-6 md:text-xl md:leading-relaxed lg:max-w-[28rem] xl:max-w-[30rem]"
+              className="mt-4 max-w-[34rem] text-base font-medium leading-relaxed text-pkf-navy/85 md:mt-6 md:text-xl md:leading-relaxed lg:mt-0 lg:max-w-none lg:text-lg lg:leading-relaxed"
               {...rise(0.3)}
             >
               {c.body}
             </motion.p>
 
-            <motion.div className="mt-6 w-full sm:w-auto md:mt-8" {...rise(0.4)}>
+            <motion.div data-hero-cta="" className="mt-6 w-full sm:w-auto md:mt-8 lg:mt-6" {...rise(0.4)}>
               <Magnetic className="w-full sm:w-auto">
                 <button
                   type="button"
@@ -149,13 +207,16 @@ export default function HomeHero() {
                 ))}
               </ul>
             </motion.nav>
+           </div>
           </div>
         </div>
       </div>
 
-      {/* the partners: official logos straight on the white, slowly moving */}
+      {/* the partners: official logos straight on the white, slowly moving (round 5b: below the first screen, a lane of
+          white above them where the page's ribbon swirls out from behind the panel, Simone: "swirls and ribbons and
+          stuff there too") */}
       <motion.div
-        className="relative z-[2] pb-8 pt-2 md:pb-10 md:pt-4"
+        className="relative z-[2] pb-8 pt-44 md:pb-10 md:pt-52 lg:pt-60"
         {...(reduce ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.9, delay: 0.9 } })}
       >
         <p className="px-5 text-center text-sm font-extrabold text-pkf-navy md:text-base">{c.partnersLabel}</p>

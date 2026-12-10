@@ -77,7 +77,10 @@ export function MeditationBanner() {
               className="group flex min-h-[44px] min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 text-base leading-snug"
             >
               <strong className="font-extrabold">{c.barTitle}</strong>
-              <span className="hidden font-semibold lg:inline">{c.barBody}</span>
+              <span className="med-bar-body hidden font-semibold lg:inline">{c.barBody}</span>
+              {/* phones, tablets and short computer screens (home-golive.css): the body is too long, so just the
+                  teaser, kept to one line */}
+              <span className="med-bar-kicker hidden whitespace-nowrap font-semibold min-[350px]:inline lg:hidden">{c.guestsKicker}</span>
               <span className="inline-flex items-center gap-1 font-extrabold underline decoration-2 underline-offset-4 group-hover:text-pkf-magenta">
                 {c.cta}
                 <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
@@ -102,6 +105,9 @@ export function MeditationBanner() {
  * The bold call to action, right after the "why" story: a full-bleed sky field with a gold disc that breathes in and
  * out (four seconds each way, the pace of a calm breath) around the date, and the invitation beside it.
  */
+/** the sealed guest circles: solid brand colours, each with a question mark */
+const GUEST_TONES = ["bg-pkf-magenta text-white", "bg-pkf-orange text-white", "bg-pkf-gold text-pkf-navy", "bg-pkf-navy text-white", "bg-pkf-sky text-white"];
+
 export function MeditationDayCta() {
   const [on] = useState(() => meditationDayOn());
   return on ? <MeditationDayCtaBody /> : null;
@@ -158,6 +164,27 @@ function MeditationDayCtaBody() {
             <p className="tag-bar tag-bar--gold tag-tilt-r mt-7 text-lg font-extrabold md:text-xl">{c.when}</p>
             <p className="mt-5 max-w-[44ch] text-lg font-semibold leading-snug md:text-xl">{c.body}</p>
           </FadeUp>
+          {/* the teaser (Simone, 10 Dec: people should think "who are these people, I have to sign up"): guests are
+              coming, nobody is named; five sealed circles wait to be revealed */}
+          <FadeUp delay={0.14} className="mt-7">
+            <div data-guests className="max-w-[640px] rounded-[6px] bg-white p-5 md:p-6">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                <ul className="flex" aria-hidden="true">
+                  {GUEST_TONES.map((t, i) => (
+                    <li
+                      key={i}
+                      className={`guest-seal grid h-11 w-11 place-items-center rounded-full border-[3px] border-white text-xl font-black md:h-12 md:w-12 ${t} ${i ? "-ms-2.5" : ""}`}
+                      style={{ animationDelay: `${i * 0.35}s` }}
+                    >
+                      ?
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-lg font-extrabold leading-tight md:text-xl">{c.guestsKicker}</p>
+              </div>
+              <p className="mt-3 text-base font-semibold leading-snug md:text-lg">{c.guests}</p>
+            </div>
+          </FadeUp>
           <FadeUp className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4" delay={0.18}>
             <Magnetic>
               <Link to={MEDITATION_PATH} className="btn-pkf btn-pkf--xl btn-pkf--white">
@@ -171,7 +198,8 @@ function MeditationDayCtaBody() {
               </p>
             )}
           </FadeUp>
-          <p className="mt-8 max-w-[52ch] text-base font-semibold">{c.note}</p>
+          <p className="mt-3 max-w-[48ch] text-base font-bold">{c.linkNote}</p>
+          <p className="mt-6 max-w-[52ch] text-base font-semibold">{c.note}</p>
         </div>
       </div>
     </section>

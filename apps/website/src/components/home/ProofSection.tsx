@@ -83,7 +83,9 @@ export default function ProofSection() {
       </div>
 
       {/* the outlets that covered it */}
-      <div className="mt-16 md:mt-24">
+      {/* (10 Dec, round 5: on a computer a wider gap before the press row, which the page's ribbon swirls through;
+          the heading, the figures and the logo strip leave it no other room) */}
+      <div className="mt-16 md:mt-24 lg:mt-[22rem]">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-3 px-5 md:px-10 lg:px-14">
           <p className="text-xl font-extrabold text-pkf-navy md:text-2xl">{c.pressLabel}</p>
           <Link to="/media" className="inline-flex min-h-[44px] items-center gap-2 text-base font-extrabold text-pkf-navy underline decoration-2 underline-offset-4 hover:text-pkf-magenta">

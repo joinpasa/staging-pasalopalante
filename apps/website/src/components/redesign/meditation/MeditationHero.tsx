@@ -1,11 +1,11 @@
-import { ArrowRight, ExternalLink, Heart, Instagram } from "lucide-react";
+import { ArrowRight, Heart, Instagram } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useRef } from "react";
 import { EASE } from "@/lib/motion";
 import { Magnetic } from "@/components/home/motion";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { trackEvent } from "@/lib/analytics";
-import { EVENT_START, FOLLOW, HEARTFULNESS_LOGO, HEARTFULNESS_REGISTER_URL, HERO_ZONES, PHOTOS, SOURCES } from "./config";
+import { EVENT_START, FOLLOW, HEARTFULNESS_LOGO, HERO_ZONES, PHOTOS, SOURCES } from "./config";
 import { useMeditationCopy } from "./copy";
 import { countdown, pad2, phaseAt, useNow, useTimeFormat, useVisitorZone } from "./time";
 import { DriftImg } from "./scroll";
@@ -103,6 +103,18 @@ export default function MeditationHero() {
               </span>
             </motion.div>
 
+            {phase === "before" && (
+              <motion.a
+                {...fade(0.2)}
+                href="#register"
+                onClick={() => trackEvent("meditation_preregister_click", { placement: "hero_guests_teaser" })}
+                className="tag-bar tag-bar--gold mt-5 inline-block py-2 text-base font-extrabold md:text-lg"
+              >
+                {m.hero.guestsTop}
+                <ArrowRight size={18} className="ml-1.5 inline-block align-[-3px]" aria-hidden="true" />
+              </motion.a>
+            )}
+
             <h1 className="mt-6 text-pkf-navy md:mt-8" style={{ fontSize: es ? "clamp(2rem, 1rem + 2.5vw, 3.6rem)" : "clamp(2.2rem, 1.05rem + 2.75vw, 3.95rem)", lineHeight: 1.04, letterSpacing: "-0.04em" }}>
               <span className="block">
                 <span className="rise-mask">
@@ -165,6 +177,16 @@ export default function MeditationHero() {
               )}
             </motion.div>
 
+            {/* the teaser (Simone, 10 Dec): special guests are coming, nobody is named; pre-register to hear first */}
+            {phase === "before" && (
+              <motion.div {...fade(0.7)} className="mt-6 max-w-[40rem] border-l-[6px] border-pkf-magenta bg-white py-1 pl-4">
+                <p className="tag-bar tag-bar--gold text-base font-extrabold md:text-lg">{m.hero.guestsKicker}</p>
+                <p className="mt-3 font-bold text-pkf-navy" style={{ fontSize: "clamp(1.05rem, 0.95rem + 0.4vw, 1.3rem)", lineHeight: 1.5 }}>
+                  {m.hero.guests}
+                </p>
+              </motion.div>
+            )}
+
             <motion.p {...fade(0.65)} className="mt-6 max-w-[40rem] font-semibold text-pkf-navy" style={{ fontSize: "clamp(1.1rem, 0.95rem + 0.5vw, 1.4rem)", lineHeight: 1.5 }}>
               {phase === "before" ? m.hero.lede : phase === "live" ? m.hero.liveNow : phase === "after" ? m.hero.after : m.hero.ended}
             </motion.p>
@@ -177,11 +199,6 @@ export default function MeditationHero() {
                     <ArrowRight size={20} className="btn-arrow" aria-hidden="true" />
                   </a>
                 </Magnetic>
-              ) : phase !== "ended" ? (
-                <a href={HEARTFULNESS_REGISTER_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("heartfulness_register_click", { placement: "hero" })} className="btn-pkf text-base">
-                  {m.hero.ctaHeartfulness}
-                  <ExternalLink size={16} aria-hidden="true" />
-                </a>
               ) : null}
               <div>
                 <p className="text-base font-extrabold text-pkf-navy">{m.hero.followLabel}</p>
