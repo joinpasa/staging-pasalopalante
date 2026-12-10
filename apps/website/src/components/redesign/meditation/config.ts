@@ -30,9 +30,11 @@ export const PR_COHERENCE_MAP = "";
 
 /**
  * The live pre-registration count (meditation_registration_count(), once the migration is applied) only shows from
- * this many people on, so the page never says "3 people have signed up".
+ * this many people on. Simone, 10 Dec: take the "first 1,000 hearts" bar off so nobody thinks the numbers are low, and
+ * show it only when there's a lot. Below this, the counter card and the "so far" line stay hidden; they appear by
+ * themselves once the total passes it.
  */
-export const SHOW_COUNT_FROM = 100;
+export const SHOW_COUNT_FROM = 10_000;
 
 /** Our sign-up list: the meditation-register edge function (supabase/functions/meditation-register). */
 export const REGISTER_FUNCTION = "meditation-register";

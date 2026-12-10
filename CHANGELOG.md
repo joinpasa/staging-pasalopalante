@@ -12,6 +12,7 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 - **The 21 December banner and the pledge counter are now navy with white words (redesign, not live yet).** Edith found the gold hard to read and asked for the dark look. The banner across the top of every page, the matching label at the top of the 21 December page, and the big pledge counter with the globe changed. Everything else keeps its colours.
 - **Two broken background ribbons removed (redesign, not live yet).** In the homepage's 21 December section, the ribbon ended behind the growing date circle and showed a cut-off end. In "Join our movement in three steps", the ribbon behind the stacking cards showed as flat bars. Both spots now have no background ribbon. The ribbon before and after them still joins up.
+- **The 21 December sign-up count stays hidden until it is big (redesign, not live yet).** The "Be one of the first 1,000 hearts" bar is gone, so nobody reads the numbers as low. The count card and the "so far" line come back by themselves once more than 10,000 people have pre-registered.
 
 ## 2026-12-03 — sim1
 

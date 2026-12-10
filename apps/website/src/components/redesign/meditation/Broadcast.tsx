@@ -124,6 +124,9 @@ export default function Broadcast() {
   const band = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLDivElement>(null);
   const phase = phaseAt(useNow(60_000));
+  // the counter card only once the total is big (SHOW_COUNT_FROM, Simone 10 Dec); until then nothing shows here
+  const { data: count } = useRegistrationCount();
+  const showCounter = phase === "before" && count != null && count >= SHOW_COUNT_FROM;
   const fade = (delay = 0) => ({
     initial: reduce ? false : { opacity: 0, y: 26 },
     whileInView: { opacity: 1, y: 0 },
@@ -170,7 +173,7 @@ export default function Broadcast() {
             </Wipe>
           </div>
         </div>
-        {phase === "before" && (
+        {showCounter && (
           // the ribbon tucks in behind this card, so it doesn't fade in (it would show through)
           <div ref={counterRef} className="relative mt-12 md:mt-16">
             <Counter placement="counter" />
