@@ -142,8 +142,9 @@ export default function JoinSteps() {
       <section id="how-it-works" className="relative isolate scroll-mt-[72px] bg-white pb-16 pt-16 md:pb-24 md:pt-24">
         {/* an orange field wipes in from the right after the sky Meditation Day part; the steps' own cards stay gold, sky and magenta */}
         <FieldWipe tone="bg-pkf-orange" from="right" />
-        {/* the page's long ribbon (thread.tsx, piece 3) */}
-        <ThreadPiece k={3} />
+        {/* (no background ribbon here, 10 Dec: the step cards stack as the page scrolls, so a ribbon behind them showed
+            as flat bars and loose loops between the cards; Simone and Edith saw it as broken. Piece 2 leaves in magenta
+            and piece 4 comes in magenta, so the long ribbon still reads as one.) */}
         <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
           {/* the last chapter of the "why" story (Chin's order): your turn, then join, follow and share, pledge, amplify */}
           <FadeUp>

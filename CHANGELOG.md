@@ -8,6 +8,11 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ---
 
+## 2026-12-10 — sim1
+
+- **The 21 December banner and the pledge counter are now navy with white words (redesign, not live yet).** Edith found the gold hard to read and asked for the dark look. The banner across the top of every page, the matching label at the top of the 21 December page, and the big pledge counter with the globe changed. Everything else keeps its colours.
+- **Two broken background ribbons removed (redesign, not live yet).** In the homepage's 21 December section, the ribbon ended behind the growing date circle and showed a cut-off end. In "Join our movement in three steps", the ribbon behind the stacking cards showed as flat bars. Both spots now have no background ribbon. The ribbon before and after them still joins up.
+
 ## 2026-12-03 — sim1
 
 - **Big numbers only, no "acts logged".** The team asked to drop the logged-acts count because it looked small next to the acts pledged. The homepage pledge box now shows the acts pledged, the 1 billion goal, and a "Big pledges" row naming the organizations with the largest pledges (it reads them live, so new big pledges appear by themselves). The map page's summary now shows the acts pledged worldwide instead of the logged acts and commitment counts. The app and account pages are unchanged for now.

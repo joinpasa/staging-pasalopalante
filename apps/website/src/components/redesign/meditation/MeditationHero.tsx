@@ -108,7 +108,8 @@ export default function MeditationHero() {
                 {...fade(0.2)}
                 href="#register"
                 onClick={() => trackEvent("meditation_preregister_click", { placement: "hero_guests_teaser" })}
-                className="tag-bar tag-bar--gold mt-5 inline-block py-2 text-base font-extrabold md:text-lg"
+                /* (navy with white words, 10 Dec, to match the top banner: Edith found the gold hard to read) */
+                className="tag-bar mt-5 inline-block bg-pkf-navy py-2 text-base font-extrabold text-white md:text-lg"
               >
                 {m.hero.guestsTop}
                 <ArrowRight size={18} className="ml-1.5 inline-block align-[-3px]" aria-hidden="true" />

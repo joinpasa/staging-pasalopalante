@@ -63,7 +63,8 @@ export function MeditationBanner() {
         <motion.aside
           key="bar"
           aria-label={c.barLabel}
-          className="relative overflow-hidden bg-pkf-gold text-pkf-navy"
+          /* (navy with white words, 10 Dec: Edith found the gold bar hard to read and asked for the dark look) */
+          className="relative overflow-hidden bg-pkf-navy text-white"
           initial={reduce ? false : { height: 0 }}
           animate={{ height: "auto" }}
           exit={reduce ? { opacity: 0 } : { height: 0 }}
@@ -81,7 +82,7 @@ export function MeditationBanner() {
               {/* phones, tablets and short computer screens (home-golive.css): the body is too long, so just the
                   teaser, kept to one line */}
               <span className="med-bar-kicker hidden whitespace-nowrap font-semibold min-[350px]:inline lg:hidden">{c.guestsKicker}</span>
-              <span className="inline-flex items-center gap-1 font-extrabold underline decoration-2 underline-offset-4 group-hover:text-pkf-magenta">
+              <span className="inline-flex items-center gap-1 font-extrabold text-pkf-gold underline decoration-2 underline-offset-4 group-hover:text-white">
                 {c.cta}
                 <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
               </span>
@@ -89,7 +90,7 @@ export function MeditationBanner() {
             <button
               type="button"
               onClick={dismiss}
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-[3px] transition-colors hover:bg-white/60"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-[3px] transition-colors hover:bg-white/15"
               aria-label={c.barClose}
             >
               <X size={20} aria-hidden="true" />
@@ -129,7 +130,9 @@ function MeditationDayCtaBody() {
       <ThreadPiece k={2} />
       <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-16 md:px-10 md:py-20 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:py-24">
         {/* the date inside a breathing disc */}
-        <div data-disc className="relative mx-auto mb-10 grid aspect-square w-[min(78vw,360px,38svh)] place-items-center md:w-[min(400px,38svh)] lg:col-span-5 lg:mb-0 lg:w-[min(36vw,480px,58svh)]">
+        {/* (data-thread-avoid, 10 Dec: the disc grows and turns as it rolls in, and breathes, so a ribbon end tucked
+            behind it showed as a cut end while it was small; the background ribbon now keeps clear of it) */}
+        <div data-disc data-thread-avoid className="relative mx-auto mb-10 grid aspect-square w-[min(78vw,360px,38svh)] place-items-center md:w-[min(400px,38svh)] lg:col-span-5 lg:mb-0 lg:w-[min(36vw,480px,58svh)]">
           <span className={`breath-disc absolute inset-0 rounded-full bg-pkf-gold ${reduce ? "" : "breath-disc--on"}`} aria-hidden="true" />
           <span className={`breath-ring absolute inset-[-7%] rounded-full border-[3px] border-white ${reduce ? "" : "breath-ring--on"}`} aria-hidden="true" />
           <p className="relative text-center leading-none">

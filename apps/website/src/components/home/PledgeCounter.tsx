@@ -25,7 +25,7 @@ import { ThreadPiece } from "./thread";
  * along the season is, the next milestone, and the number the visitor's own pledge could be. Beside it (under it on a
  * phone), the live globe that used to have its own section further down (WaveMap, now gone): every country with
  * pledges is gold, and the latest pledges along the foot light their countries up one by one. Then the big button.
- * A bright gold field; no dark panels. The globe (three.js) loads only when the section comes near.
+ * A navy field with white words (10 Dec: Edith found the gold hard to read and asked for the dark look). The globe (three.js) loads only when the section comes near.
  */
 /*
  * The ribbon tied round the world (wide screens, the 3D look only), moved here with the globe from its old section: a
@@ -75,7 +75,7 @@ export default function PledgeCounter() {
       : new Intl.NumberFormat(locale, { notation: "compact", compactDisplay: "long" }).format(m);
 
   return (
-    <section ref={ref} id="count" aria-labelledby="count-title" className="pledge-count relative isolate overflow-hidden bg-pkf-gold text-pkf-navy">
+    <section ref={ref} id="count" aria-labelledby="count-title" className="pledge-count relative isolate overflow-hidden bg-pkf-navy text-white">
       {/* the page's ribbon (thread.tsx, piece 7) */}
       <ThreadPiece k={7} />
       {/* (round 5: on phones and tablets a taller top, where the page's ribbon swirls on the gold before the count; the
@@ -134,10 +134,10 @@ export default function PledgeCounter() {
                     style={last ? undefined : { left: `${(m / GOAL) * 100}%` }}
                   >
                     <span
-                      className={`grid h-5 w-5 place-items-center rounded-full border-[3px] border-pkf-navy md:h-6 md:w-6 ${lit ? "bg-pkf-magenta" : "bg-white"}`}
+                      className={`grid h-5 w-5 place-items-center rounded-full border-[3px] border-white md:h-6 md:w-6 ${lit ? "bg-pkf-magenta" : "bg-pkf-navy"}`}
                       aria-hidden="true"
                     />
-                    <span className={`mt-1 whitespace-nowrap text-sm md:text-base ${lit ? "font-black" : "font-bold text-pkf-navy/75"}`}>
+                    <span className={`mt-1 whitespace-nowrap text-sm md:text-base ${lit ? "font-black" : "font-bold text-white/80"}`}>
                       {short(m)}
                       {lit && <span className="sr-only"> {c.reached}</span>}
                     </span>
@@ -148,7 +148,7 @@ export default function PledgeCounter() {
             <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
               {next && <p className="text-base font-extrabold md:text-lg">{c.next.replace("{m}", long(next))}</p>}
               {total ? (
-                <p className="rounded-[4px] bg-white px-3 py-1.5 text-base font-extrabold md:text-lg">
+                <p className="rounded-[4px] bg-white px-3 py-1.5 text-base font-extrabold text-pkf-navy md:text-lg">
                   {c.yours.replace("{n}", (total + 1).toLocaleString(locale))}
                 </p>
               ) : null}
