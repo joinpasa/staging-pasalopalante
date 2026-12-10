@@ -1,5 +1,5 @@
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
-import { useRef, type CSSProperties, type ImgHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ImgHTMLAttributes, type ReactNode } from "react";
 
 /*
  * Scroll-linked helpers for /meditation-day. Every one of them reads the native scroll (Lenis drives it smoothly),
@@ -64,4 +64,38 @@ export function DriftImg({
       style={{ ...style, scale: reduce ? 1 : scale, y: reduce ? 0 : y, willChange: "transform" }}
     />
   );
+}
+
+/**
+ * Runs `paint` whenever the page scrolls, resizes or changes height (at most once a frame), and once on mount. For
+ * scroll-linked parts that must always match where the page is: `paint` reads the element's box straight from the
+ * layout every time, so nothing can go stale after a fast fling, a reload part-way down or a phone's address bar
+ * changing the screen height.
+ */
+export function useScrollPaint(paint: () => void) {
+  const ref = useRef(paint);
+  ref.current = paint;
+  useEffect(() => {
+    let raf = 0;
+    const run = () => {
+      raf = 0;
+      ref.current();
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(run);
+    };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    ro?.observe(document.body);
+    const t = window.setTimeout(schedule, 400);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.clearTimeout(t);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      ro?.disconnect();
+    };
+  }, []);
 }

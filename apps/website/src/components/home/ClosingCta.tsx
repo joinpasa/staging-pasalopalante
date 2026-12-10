@@ -4,27 +4,17 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { smoothScrollTo } from "@shared/lib/smoothScrollTo";
 import { EASE } from "@/lib/motion";
-import { loop, pt } from "@/lib/ribbon";
-import SectionRibbon from "@/components/brand/SectionRibbon";
 import RollingNumber from "@/components/brand/RollingNumber";
 import friends900 from "@/assets/home/friends-cut-900.webp";
 import friends1600 from "@/assets/home/friends-cut-1600.webp";
 import { useHomeCopy } from "./copy";
 import { usePledgeTotal } from "./data";
 import { FieldWipe, Magnetic } from "./motion";
-
-/*
- * The finale ribbon, behind everything in the section (fractions of the section box, desktop only): it comes in low
- * from the left, rises into its one loop beside the pledge button, half hidden behind the friends, and runs off to
- * the right behind them.
- */
-// starts with its own tapered tip low in the open space right of the donate link (it used to run along the very
-// bottom and was cut flat by the section's edge), loops once beside the pledge button and runs off the right edge
-const CLOSE = [pt(0.24, 0.92), loop(0.5, 0.6), pt(1.06, 0.7)];
+import { ThreadPiece } from "./thread";
 
 /**
  * The finale (#pledge-now): a full sky field, the call to action set giant in navy with four friends standing in
- * front of it, a gold ribbon that loops beside the pledge button and runs behind them, the live count, the magenta URL pill, the
+ * front of it, the end of the page's long ribbon, the live count, the magenta URL pill, the
  * hashtag, and donating as the quieter second option.
  */
 export default function ClosingCta() {
@@ -49,21 +39,9 @@ export default function ClosingCta() {
     <section id="pledge-now" className="relative isolate scroll-mt-[72px] overflow-hidden bg-white text-pkf-navy">
       {/* the last field: sky wipes across from the right, after the gold stories */}
       <FieldWipe tone="bg-pkf-sky" from="right" />
-      <SectionRibbon
-        anchors={CLOSE}
-        tone="ember"
-        wmin={66}
-        wmax={84}
-        tip={240}
-        px={72}
-        loopB={210}
-        base={1440}
-        minScale={0.75}
-        scrub
-        scrubStart="top 75%"
-        scrubEnd="bottom 95%"
-        className="z-0 hidden lg:block"
-      />
+      {/* the end of the page's long ribbon (thread.tsx, piece 12): from the loop on the top edge, one last sweep to its
+          tapered tip (it took over from the finale's own loop, 10 Dec 2026) */}
+      <ThreadPiece k={12} />
       <div className="relative mx-auto max-w-[1440px] px-5 pt-16 md:px-10 md:pt-24 lg:min-h-[min(100svh,980px)] lg:px-14">
         <p className="tag-bar tag-bar--white tag-tilt-l relative z-[2] text-base font-extrabold md:text-lg">{c.tagline}</p>
 

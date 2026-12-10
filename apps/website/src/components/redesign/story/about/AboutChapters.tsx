@@ -116,9 +116,24 @@ function FiveDaysPictures({ alt }: { alt: string }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   // the stack is still closed when it first sits whole on the screen, and fans out as it rises to just above the
-  // middle (it used to start opening as soon as its top edge appeared, so it arrived half open)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["end end", "center 40%"] });
-  const spring = useSpring(useTransform(scrollYProgress, [0, 1], [0, 1]), { stiffness: 80, damping: 20 });
+  // middle (it used to start opening as soon as its top edge appeared, so it arrived half open).
+  // Phones (10 Dec 2026): the box is two thirds of a small phone's screen, so "whole on the screen" to "centre at 40%"
+  // was under 200 px of scroll and the fan was mostly open before it could be watched. There it starts as soon as the
+  // cards themselves (the middle of the box) are whole on the screen and opens over the rest of the way to 40%, with a
+  // quicker spring so it keeps up with a flick. Wider screens are unchanged.
+  const { scrollY } = useScroll();
+  const open = useTransform(scrollY, () => {
+    const el = ref.current;
+    if (!el || typeof window === "undefined") return 0;
+    const r = el.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const centre = r.top + r.height / 2;
+    const from = window.innerWidth < 640 ? vh - Math.min(150, r.height * 0.36) : vh - r.height / 2;
+    const to = vh * 0.4;
+    return Math.max(0, Math.min(1, (from - centre) / Math.max(1, from - to)));
+  });
+  const phone = typeof window !== "undefined" && window.innerWidth < 640;
+  const spring = useSpring(open, phone ? { stiffness: 150, damping: 24 } : { stiffness: 80, damping: 20 });
   const settled = useMotionValue(1);
   const spread = reduce ? settled : spring;
   return (

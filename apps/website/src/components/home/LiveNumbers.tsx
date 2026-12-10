@@ -11,6 +11,7 @@ import { useHomeCopy } from "./copy";
 import { seasonDaysLeft, seasonProgress, useCountryCounts, usePledgeTotal } from "./data";
 import { RiseHeadline, useScrubEach } from "./motion";
 import "./home-golive.css";
+import { ThreadPiece } from "./thread";
 
 /*
  * Live numbers (Chin, 8 Dec 2026: "a section where we have updated metrics, a dashboard", like the Heartfulness
@@ -49,7 +50,9 @@ export default function LiveNumbers() {
   const big = "giant block text-[clamp(2.6rem,1.4rem+3.2vw,4.4rem)] leading-[0.95]";
 
   return (
-    <section ref={ref} id="live-numbers" aria-labelledby="live-title" className="relative scroll-mt-[72px] bg-white pb-20 pt-20 text-pkf-navy md:pb-28 md:pt-28">
+    <section ref={ref} id="live-numbers" aria-labelledby="live-title" className="relative isolate scroll-mt-[72px] bg-white pb-20 pt-20 text-pkf-navy md:pb-28 md:pt-28">
+      {/* the page's long ribbon (thread.tsx, piece 6) */}
+      <ThreadPiece k={6} />
       <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
           <div>

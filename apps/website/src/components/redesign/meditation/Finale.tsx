@@ -1,26 +1,22 @@
-import { ArrowRight, Instagram } from "lucide-react";
+import { ArrowRight, Instagram, Share2 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useRef } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { EASE } from "@/lib/motion";
-import SectionRibbon from "@/components/brand/SectionRibbon";
-import { loop, pt } from "@/lib/ribbon";
 import { Magnetic } from "@/components/home/motion";
-import { HANDLES } from "@/components/redesign/story/ui";
 import { trackEvent } from "@/lib/analytics";
-import { HEARTFULNESS_LOGO, SOURCES } from "./config";
+import { FOLLOW, HEARTFULNESS_LOGO, SOURCES } from "./config";
 import { useMeditationCopy } from "./copy";
+import { phaseAt, useNow } from "./time";
+import { ShareRow } from "./PreRegister";
+import Thread from "./Thread";
+import { WRAP } from "./layout";
 
 /*
- * The close: the tagline ("Meditate for peace. Act with kindness. Pass it forward."), the season it belongs to, and the
- * calls to action in the team's order (Chin, 2 Dec): join the movement; follow and share @joinpasa, @te.amo_pr,
- * @passkindnessforward; register your pledge; amplify through the four ways to take part. A ribbon with its one loop
- * runs underneath, clear of the words. Then the official partner logos and the sources.
+ * 10. The close ("let's make it even bigger", Simone 10 Dec): the tagline, set huge, and the asks in order: pre-register,
+ * follow @passkindnessforward, follow @joinpasa, share the invitation. Then the season's lines and paragraph, where the
+ * page's ribbon turns its last loop and ends in a long tapered tip, and the official partner logos and sources.
  */
-
-// fractions of the tagline-and-actions block (desktop) and of the band (smaller screens)
-const RIBBON_WIDE = [pt(1.06, 0.08), pt(0.9, 0.2), loop(0.74, 0.42), pt(0.78, 0.74), pt(1.06, 0.9)];
-const RIBBON_BAND = [pt(-0.08, 0.26), pt(0.28, 0.42), loop(0.5, 0.48), pt(0.74, 0.38), pt(1.08, 0.2)];
 
 const LOGOS = [
   { name: "Kindness Forward", src: "/logo-PKF-horizontal-color.png", h: "h-9 md:h-11" },
@@ -32,9 +28,14 @@ const LOGOS = [
 export default function Finale() {
   const m = useMeditationCopy();
   const reduce = useReducedMotion();
-  // the actions card: the 3D ribbon knows it passes behind it, so it can turn over out of sight there
-  const card = useRef<HTMLDivElement>(null);
-  // the in-view trigger sits on the headline: the words start hidden inside their masks, where an observer can't see them
+  const band = useRef<HTMLDivElement>(null);
+  const [sharing, setSharing] = useState(false);
+  const phase = phaseAt(useNow(60_000));
+  const [taglineA, taglineB] = (() => {
+    const t = m.finale.tagline;
+    const i = t.indexOf(". ");
+    return i > 0 ? [t.slice(0, i + 1), t.slice(i + 2)] : [t, ""];
+  })();
   const line = (delay: number) => ({
     variants: { hidden: { y: "110%" }, show: { y: "0%", transition: { duration: 0.9, ease: EASE, delay } } },
   });
@@ -46,127 +47,115 @@ export default function Finale() {
   });
 
   return (
-    <section id="finale" className="relative overflow-hidden bg-white pb-16 pt-16 md:pb-20 md:pt-24">
-      <div className="relative">
-        {/* desktop: the ribbon loops in the open space beside the tagline, then runs behind the actions card and off the
-          right edge, clear of every word */}
-        <SectionRibbon anchors={RIBBON_WIDE} wraps={[{ el: card, over: "behind" }]} tone="sky" px={68} pxSmall={30} wmin={60} wmax={72} scrub scrubStart="top 85%" scrubEnd="center 35%" className="hidden lg:block" />
-        <div className="relative mx-auto max-w-[1320px] px-5 md:px-10 lg:px-14">
-          {/* the tagline across the full width, so each sentence keeps to one line on a laptop */}
-          <motion.h2
-            className="text-pkf-navy"
-            style={{ fontSize: "clamp(2.3rem, 0.9rem + 3.9vw, 4.6rem)", lineHeight: 1.04, letterSpacing: "-0.04em" }}
-            initial={reduce ? false : "hidden"}
-            whileInView="show"
-            viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-          >
-            <span className="block">
-              <span className="rise-mask">
-                <motion.span className="rise-word hl-light" {...line(0)}>
-                  {m.finale.l1}
-                </motion.span>
-              </span>
+    <section id="finale" className="relative overflow-hidden bg-white">
+      <div className={`${WRAP} pt-10 md:pt-14`}>
+        {/* the tagline, huge */}
+        <motion.p
+          className="font-extrabold text-pkf-navy"
+          style={{ fontSize: "clamp(2.6rem, 0.9rem + 5.4vw, 6.4rem)", lineHeight: 1, letterSpacing: "-0.05em" }}
+          initial={reduce ? false : "hidden"}
+          whileInView="show"
+          viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+        >
+          <span className="block">
+            <span className="rise-mask">
+              <motion.span className="rise-word hl-heavy" {...line(0)}>
+                {taglineA}
+              </motion.span>
             </span>
-            <span className="block">
-              <span className="rise-mask">
-                <motion.span className="rise-word hl-heavy" {...line(0.12)}>
-                  {m.finale.l2}
-                </motion.span>
-              </span>
-            </span>
+          </span>
+          {taglineB && (
             <span className="mt-1 block">
               <span className="rise-mask !overflow-visible">
-                <motion.span className="rise-word hl-heavy" {...line(0.24)}>
-                  <span className="tag-bar tag-bar--magenta inline-block -rotate-[1.2deg]">{m.finale.l3}</span>
+                <motion.span className="rise-word hl-heavy" {...line(0.14)}>
+                  <span className="tag-bar tag-bar--magenta inline-block -rotate-[1.2deg]">{taglineB}</span>
                 </motion.span>
               </span>
             </span>
-          </motion.h2>
+          )}
+        </motion.p>
 
-          <div className="mt-10 grid grid-cols-1 gap-12 md:mt-12 lg:grid-cols-12 lg:gap-10">
-            <motion.p {...fade(0.3)} className="lede max-w-[38rem] font-medium lg:col-span-6">
+        <div className="mt-10 grid grid-cols-1 gap-8 md:mt-14 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-6">
+            <motion.h2 {...fade()} className="text-pkf-navy" style={{ fontSize: "clamp(1.8rem, 1rem + 2.2vw, 3rem)", lineHeight: 1.08, letterSpacing: "-0.03em" }}>
+              <span className="hl-heavy">{m.finale.h2}</span>
+            </motion.h2>
+            <motion.p {...fade(0.08)} className="lede mt-5 font-medium">
               {m.finale.body}
             </motion.p>
-
-            {/* the calls to action, in order */}
-            <motion.div
-              ref={card}
-              {...fade(0.15)}
-              className="relative z-[2] flex flex-col gap-3 rounded-[6px] bg-white p-6 shadow-[0_0_0_2px_#0e234b,0_40px_60px_-40px_rgba(14,35,75,0.7)] md:p-7 lg:col-span-5 lg:col-start-8 lg:self-start"
-            >
-              <Magnetic className="self-start">
-                <Link to="/#get-involved-inline" onClick={() => trackEvent("join_click", { placement: "meditation_finale" })} className="btn-pkf text-base">
-                  <span className="tabular opacity-80">1</span> {m.finale.join}
-                  <ArrowRight size={18} className="btn-arrow" aria-hidden="true" />
-                </Link>
-              </Magnetic>
-              <div className="border-t-2 border-pkf-hair pt-3">
-                <p className="text-base font-extrabold text-pkf-navy">
-                  <span className="tabular me-2 text-pkf-magenta">2</span>
-                  {m.finale.follow}
-                </p>
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {HANDLES.map((h) => (
-                    <li key={h.handle}>
-                      <a
-                        href={h.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="md-chip"
-                        onClick={() => trackEvent("follow_click", { handle: h.handle, placement: "meditation_finale" })}
-                      >
-                        <Instagram size={17} aria-hidden="true" />
-                        {h.handle}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <Link
-                to="/commit?utm_source=pasalopalante&utm_medium=meditation_page&utm_campaign=wmd2026"
-                onClick={() => trackEvent("pledge_click", { placement: "meditation_finale" })}
-                className="group flex min-h-11 items-center justify-between gap-3 border-t-2 border-pkf-hair pt-3 text-base font-extrabold text-pkf-navy hover:text-pkf-magenta"
-              >
-                <span>
-                  <span className="tabular me-2 text-pkf-magenta">3</span>
-                  {m.finale.pledge}
-                </span>
-                <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/get-involved"
-                className="group flex min-h-11 items-center justify-between gap-3 border-t-2 border-pkf-hair pt-3 text-base font-extrabold text-pkf-navy hover:text-pkf-magenta"
-              >
-                <span>
-                  <span className="tabular me-2 text-pkf-magenta">4</span>
-                  {m.finale.amplify}
-                </span>
-                <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </Link>
-            </motion.div>
           </div>
+
+          {/* the asks, in order */}
+          <motion.div {...fade(0.12)} className="relative flex flex-col gap-4 rounded-[6px] bg-white p-6 shadow-[0_0_0_2px_#0e234b,0_40px_60px_-40px_rgba(14,35,75,0.7)] md:p-8 lg:col-span-6">
+            {phase === "before" && (
+              <Magnetic className="self-start">
+                <a href="#register" onClick={() => trackEvent("meditation_preregister_click", { placement: "finale" })} className="btn-pkf btn-pkf--xl">
+                  {m.hero.cta}
+                  <ArrowRight size={20} className="btn-arrow" aria-hidden="true" />
+                </a>
+              </Magnetic>
+            )}
+            <ul className="flex flex-col gap-2 border-t-2 border-pkf-hair pt-4 sm:flex-row sm:flex-wrap">
+              {FOLLOW.map((f) => (
+                <li key={f.handle}>
+                  <a href={f.href} target="_blank" rel="noopener noreferrer" className="md-chip" onClick={() => trackEvent("follow_click", { handle: f.handle, placement: "meditation_finale" })}>
+                    <Instagram size={17} aria-hidden="true" />
+                    {m.finale.follow.replace("{h}", f.handle)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <div className="border-t-2 border-pkf-hair pt-4">
+              <button type="button" onClick={() => setSharing((v) => !v)} aria-expanded={sharing} className="btn-pkf-line text-base">
+                <Share2 size={18} aria-hidden="true" /> {m.finale.share}
+              </button>
+              <AnimatePresence initial={false}>
+                {sharing && (
+                  <motion.div key="share" initial={reduce ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="mt-4">
+                    <ShareRow />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* the season: the lines and the paragraph, shorter */}
+        <div className="mt-14 grid grid-cols-1 gap-6 md:mt-20 lg:grid-cols-12 lg:gap-12">
+          <motion.p {...fade()} className="font-extrabold text-pkf-navy lg:col-span-5" style={{ fontSize: "clamp(1.6rem, 1rem + 1.6vw, 2.4rem)", lineHeight: 1.12, letterSpacing: "-0.03em" }}>
+            <span className="hl-light block">{m.finale.l1}</span>
+            <span className="block">{m.finale.l2}</span>
+            <span className="block text-pkf-magenta">{m.finale.l3}</span>
+          </motion.p>
+          <motion.div {...fade(0.08)} className="lg:col-span-7">
+            <p className="text-base font-medium leading-relaxed text-pkf-navy md:text-lg">{m.finale.season}</p>
+            <Link
+              to="/commit?utm_source=pasalopalante&utm_medium=meditation_page&utm_campaign=wmd2026"
+              onClick={() => trackEvent("pledge_click", { placement: "meditation_finale" })}
+              className="group mt-2 inline-flex min-h-11 items-center gap-2 text-base font-extrabold text-pkf-navy underline decoration-pkf-sky decoration-2 underline-offset-4 hover:text-pkf-magenta"
+            >
+              {m.finale.pledge}
+              <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </Link>
+          </motion.div>
         </div>
       </div>
 
-      {/* phones and tablets: the ribbon has a band of its own between the actions and the logos */}
-      <div className="pointer-events-none relative mt-8 h-[300px] md:h-[460px] lg:hidden" aria-hidden="true">
-        <SectionRibbon anchors={RIBBON_BAND} tone="sky" px={68} pxSmall={30} wmin={60} wmax={72} scrub scrubStart="top 90%" scrubEnd="bottom 45%" />
-      </div>
+      {/* the ribbon's last loop, ending in its tip */}
+      <div ref={band} className="md-band" />
 
-      <div className="relative mx-auto max-w-[1320px] px-5 md:px-10 lg:px-14">
+      <div className={`${WRAP} pb-16 md:pb-20`}>
         {/* official logos only, as supplied, straight on the page (never on a white box) */}
-        <div className="relative z-[2] mt-6 md:mt-8 lg:mt-24">
-          <p className="text-base font-extrabold text-pkf-navy">{m.finale.partners}</p>
-          <ul className="mt-5 flex flex-wrap items-center gap-x-10 gap-y-7 border-t-2 border-pkf-hair pt-7 md:gap-x-16">
-            {LOGOS.map((l) => (
-              <li key={l.name} className="flex items-center">
-                <img src={l.src} alt={m.finale.logoAlt.replace("{name}", l.name)} loading="lazy" className={`${l.h} w-auto max-w-full object-contain`} />
-              </li>
-            ))}
-          </ul>
-        </div>
+        <p className="text-base font-extrabold text-pkf-navy">{m.finale.partners}</p>
+        <ul className="mt-5 flex flex-wrap items-center gap-x-10 gap-y-7 border-t-2 border-pkf-hair pt-7 md:gap-x-16">
+          {LOGOS.map((l) => (
+            <li key={l.name} className="flex items-center">
+              <img src={l.src} alt={m.finale.logoAlt.replace("{name}", l.name)} loading="lazy" className={`${l.h} w-auto max-w-full object-contain`} />
+            </li>
+          ))}
+        </ul>
 
-        <div className="relative z-[2] mt-10 text-sm font-medium leading-relaxed text-pkf-navy/80">
+        <div className="mt-10 text-base font-medium leading-relaxed text-pkf-navy/80">
           <p className="font-extrabold text-pkf-navy">{m.finale.sources}</p>
           <ul className="mt-1 flex flex-col">
             <li>
@@ -180,15 +169,21 @@ export default function Finale() {
               </a>
             </li>
             <li>
+              <a href={SOURCES.ani} target="_blank" rel="noopener noreferrer" className="md-tap py-1 underline underline-offset-2 hover:text-pkf-magenta">
+                {m.finale.srcAni}
+              </a>
+            </li>
+            <li>
               <a href={SOURCES.estimate} target="_blank" rel="noopener noreferrer" className="md-tap py-1 underline underline-offset-2 hover:text-pkf-magenta">
                 {m.finale.srcEstimate}
               </a>
             </li>
-            <li>{m.finale.srcRelease}</li>
-            <li>{m.finale.photoCredit}</li>
+            <li className="py-1">{m.finale.srcRelease}</li>
+            <li className="py-1">{m.finale.photoCredit}</li>
           </ul>
         </div>
       </div>
+      <Thread order={9} band={band} loopAt={0.45} />
     </section>
   );
 }

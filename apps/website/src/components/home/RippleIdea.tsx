@@ -3,6 +3,7 @@ import { useLanguage } from "@shared/contexts/LanguageContext";
 import { gsap, prefersReducedMotion } from "@/lib/motion";
 import centre from "@/assets/home/ripple-center.webp";
 import { useHomeCopy } from "./copy";
+import { ThreadPiece } from "./thread";
 
 // Real acts of kindness from the movement (adults only: no children from our own shoots).
 const tiles = import.meta.glob<string>("./img/ripple-*.webp", { eager: true, import: "default", query: "?url" });
@@ -122,7 +123,10 @@ export default function RippleIdea() {
       style={pinned ? { height: `${Math.round((1 + pinned) * 100)}svh` } : undefined}
     >
       {/* the stage: sticks to the top of the screen while the rounds play (the section's extra height is the scroll) */}
-      <div data-sticky-stage={pinned ? "" : undefined} className={`overflow-hidden ${pinned ? "sticky top-0 h-[100svh]" : ""}`}>
+      <div data-sticky-stage={pinned ? "" : undefined} className={`isolate overflow-hidden ${pinned ? "sticky top-0 h-[100svh]" : ""}`}>
+      {/* the page's long ribbon (thread.tsx, piece 9), in gold and orange on the magenta. It rides with the stage, so it
+          meets the pieces above and below exactly when the stage sits at the section's top and bottom edges */}
+      <ThreadPiece k={9} />
       <div className="mx-auto grid min-h-[100svh] max-w-[1440px] grid-cols-1 content-center gap-4 px-5 pb-8 pt-20 md:px-10 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-14 lg:py-16">
         {/* words */}
         <div className="relative z-[2] lg:col-span-5">
@@ -173,8 +177,16 @@ export default function RippleIdea() {
             aria-label={c.gridAlt}
             className="relative mx-auto aspect-square w-[min(80vw,46svh)] lg:w-[min(52vw,82vh,820px)]"
           >
+            {/* 10 Dec 2026: the background ribbon keeps clear of the round picture as it ends up (the outer rings reach
+                about 48% of the box from its centre once it has zoomed out), not just of what has grown so far */}
+            <span data-thread-avoid aria-hidden="true" className="pointer-events-none absolute left-[2%] top-[20%] h-[60%] w-[96%]" />
+            <span data-thread-avoid aria-hidden="true" className="pointer-events-none absolute left-[20%] top-[2%] h-[96%] w-[60%]" />
+            <span data-thread-avoid aria-hidden="true" className="pointer-events-none absolute left-[9%] top-[9%] h-[82%] w-[82%]" />
             <div data-zoom className="absolute inset-0">
-              <div className="absolute inset-0">
+              {/* the rings of little photos and dots grow in as you scroll: the background ribbon plans round the
+                  finished picture, not whatever has grown by the time it measures, so it ignores them (it stays
+                  behind them either way) */}
+              <div data-thread-skip className="absolute inset-0">
                 <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
                   {RINGS.map((ring, ri) => (
                     <circle

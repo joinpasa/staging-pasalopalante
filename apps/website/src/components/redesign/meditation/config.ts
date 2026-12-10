@@ -60,6 +60,8 @@ export const SOURCES = {
   un: "https://news.un.org/en/story/2025/12/1166641",
   guinness: "https://www.guinnessworldrecords.com/world-records/774533-most-viewers-of-a-guided-meditation-video-live-stream-on-youtube",
   estimate: "https://lite.aol.com/entertainment/story/0022/20260104/9619380.htm",
+  /** ANI's story of Heartfulness's 2025 announcement, whose headline the page quotes */
+  ani: "https://www.lokmattimes.com/business/heartfulness-sets-guinness-world-record-as-20-million-participate-in-global-meditation-on-world-meditation-day",
 } as const;
 
 /** Shared links carry the network so the team can see which one brings people back. */
@@ -67,16 +69,34 @@ export const shareUrl = (source: string) => `${PAGE_URL}?utm_source=${source}&ut
 
 /* ---------------------------------------------------------------- time zones */
 
-/** The converter's fixed rows (computed from 14:30 UTC, so they are always right). The visitor's own zone is added. */
+/**
+ * The converter's fixed rows (computed from 14:30 UTC, so they are always right). India, New York and the UK come first
+ * (Simone, 10 Dec) and are also the hero's times row; the visitor's own zone is added on top when it isn't one of these.
+ */
 export const ZONES = [
+  { id: "Asia/Kolkata", en: "India (IST)", es: "India (IST)" },
+  { id: "America/New_York", en: "New York (EST)", es: "Nueva York (EST)" },
+  { id: "Europe/London", en: "UK", es: "Reino Unido" },
   { id: "America/Puerto_Rico", en: "Puerto Rico", es: "Puerto Rico" },
-  { id: "America/New_York", en: "New York", es: "Nueva York" },
   { id: "America/Los_Angeles", en: "Los Angeles", es: "Los Ángeles" },
-  { id: "Europe/London", en: "London", es: "Londres" },
   { id: "Europe/Madrid", en: "Madrid", es: "Madrid" },
-  { id: "Asia/Kolkata", en: "India", es: "India" },
   { id: "Asia/Manila", en: "Manila", es: "Manila" },
 ] as const;
+/** The hero's times row: the first three zones. */
+export const HERO_ZONES = ZONES.slice(0, 3);
+
+/* ---------------------------------------------------------------- follow us (Simone, 10 Dec: this page asks people to
+   follow @passkindnessforward first, then @joinpasa; @te.amo_pr is not on this page) */
+
+export const FOLLOW = [
+  { handle: "@passkindnessforward", href: "https://www.instagram.com/passkindnessforward/" },
+  { handle: "@joinpasa", href: "https://www.instagram.com/joinpasa/" },
+] as const;
+
+/* ---------------------------------------------------------------- the pre-registration counter */
+
+/** The bar fills toward the next of these; passed ones show as hearts. */
+export const MILESTONES = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000] as const;
 
 /* ---------------------------------------------------------------- photos (Pexels License, credits in
    D:/PKF/redesign-shots/stock/credits.txt; models, not PKF participants, so the words never say who they are) */
@@ -91,6 +111,9 @@ export const PHOTOS = {
   dawn: { src: "/meditation/beach-dawn-1200.webp", small: "/meditation/beach-dawn-700.webp" },
   pair: { src: "/meditation/sun-pair-1200.webp", small: "/meditation/sun-pair-700.webp" },
   sit: { src: "/meditation/sky-sit-900.webp", small: "/meditation/sky-sit-560.webp" },
+  // added 10 Dec (faces, men and women): Pexels 8174435, 8795385, 8556604
+  pray: { src: "/meditation/pray-1200.webp", small: "/meditation/pray-700.webp" },
+  silence: { src: "/meditation/silence-1200.webp", small: "/meditation/silence-700.webp" },
 } as const;
 
 /** `?preview=live`, `?preview=after`, `?preview=ended` and `?preview=thanks` let the team check the other states early. */

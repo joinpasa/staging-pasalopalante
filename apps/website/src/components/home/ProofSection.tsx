@@ -7,6 +7,7 @@ import RollingNumber from "@/components/brand/RollingNumber";
 import { EASE } from "@/lib/motion";
 import { useHomeCopy } from "./copy";
 import { FadeUp } from "./motion";
+import { ThreadPiece } from "./thread";
 
 // Outlets that covered the 2025 campaign: their own logo files (see public/press/logos/SOURCES.md).
 const PRESS = [
@@ -32,7 +33,9 @@ export default function ProofSection() {
   const locale = lang === "es" ? "es-PR" : "en-US";
 
   return (
-    <section id="proof" className="relative overflow-hidden bg-white pb-16 pt-20 md:pb-24 md:pt-32">
+    <section id="proof" className="relative isolate overflow-hidden bg-white pb-16 pt-20 md:pb-24 md:pt-32">
+      {/* the page's long ribbon (thread.tsx, piece 10) */}
+      <ThreadPiece k={10} />
       <div id="story" className="mx-auto max-w-[1440px] scroll-mt-28 px-5 md:px-10 lg:px-14">
         <FadeUp>
           <p className="tag-bar tag-bar--magenta tag-tilt-l text-base font-extrabold md:text-lg">{c.eyebrow}</p>

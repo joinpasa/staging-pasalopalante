@@ -6,14 +6,13 @@ import { useLanguage } from "@shared/contexts/LanguageContext";
 import { smoothScrollTo } from "@shared/lib/smoothScrollTo";
 import { useAmbassadors } from "@/hooks/useAmbassadors";
 import { EASE } from "@/lib/motion";
-import { pt, type RibbonTone } from "@/lib/ribbon";
-import SectionRibbon from "@/components/brand/SectionRibbon";
 import photoIndividuals from "@/assets/home/way-individuals.webp";
 import photoAmbassadors from "@/assets/home/way-ambassadors.webp";
 import photoOrganizations from "@/assets/home/way-organizations.webp";
 import photoChampions from "@/assets/home/way-champions.webp";
 import { useHomeCopy } from "./copy";
 import { FieldWipe, RiseHeadline } from "./motion";
+import { ThreadPiece } from "./thread";
 
 type Card = {
   key: string;
@@ -33,10 +32,8 @@ type Card = {
 
 const strip = (s: string) => s.replace(/^→\s*/, "");
 
-// A band of ribbon that draws across the bottom of the photo when a card is hovered, like a ribbon round a gift.
-const BAND = [pt(-0.08, 0.8), pt(0.35, 0.93), pt(0.7, 0.8), pt(1.08, 0.9)];
-// the hover band's colours, card by card (their blocks are sky, orange, gold, magenta): each reads on its card
-const BAND_TONES: RibbonTone[] = ["sunset", "sky", "sky", "sun"];
+// (10 Dec 2026: the hover band that drew across the card photos is gone: a ribbon never sits in front of a photo. The
+// page's background ribbon, thread.tsx piece 5, passes behind the cards instead.)
 
 /**
  * Four ways to take part (#join): four big cards, each a real photo over a solid block of brand colour
@@ -138,6 +135,8 @@ export default function FourWays() {
     <section id="join" className="relative isolate scroll-mt-[72px] bg-white pb-20 pt-16 md:pb-28 md:pt-24">
       {/* a sky field wipes in from the left after the white pledge form; the first card's block turns white on it */}
       <FieldWipe tone="bg-pkf-sky" from="left" />
+      {/* the page's long ribbon (thread.tsx, piece 5) */}
+      <ThreadPiece k={5} />
       <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
           <RiseHeadline
@@ -175,9 +174,6 @@ export default function FourWays() {
                   viewport={{ once: true }}
                   transition={{ duration: 1.1, ease: [0.77, 0, 0.18, 1], delay: 0.1 + (i % 2) * 0.12 }}
                 />
-                {!reduce && hover === card.key && (
-                  <SectionRibbon anchors={BAND} tone={BAND_TONES[i % BAND_TONES.length]} wmin={44} wmax={56} tip={160} px={50} base={640} minScale={0.7} duration={0.9} delay={0} viewAmount={0} glint={false} className="hidden md:block" />
-                )}
                 {card.badge && <span className="tag-bar tag-bar--white tag-tilt-l absolute start-4 top-4 text-base font-extrabold md:text-lg">{card.badge}</span>}
               </div>
               <div className={`flex flex-1 flex-col px-6 pb-7 pt-6 md:px-9 md:pb-9 md:pt-8 ${card.block} ${card.text}`}>

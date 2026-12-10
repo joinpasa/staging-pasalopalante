@@ -1,6 +1,6 @@
 import { ArrowRight, CalendarPlus, Check, ExternalLink, Facebook, Link2, Linkedin, Loader2, MessageCircle, Share2, Twitter } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { COUNTRIES } from "@shared/data/countries";
 import { useLanguage } from "@shared/contexts/LanguageContext";
@@ -15,6 +15,8 @@ import { useMeditationCopy } from "./copy";
 import { isLocalPreview, sendRegistration, useRegistrationCount, type RegisterOutcome } from "./data";
 import { useVisitorZone } from "./time";
 import { useGoogleCalendarUrl } from "./WhenBlock";
+import Thread from "./Thread";
+import { WRAP } from "./layout";
 
 /*
  * Our pre-registration: a short form so we can remind people and count interest, then a thank-you that sends them to
@@ -29,7 +31,7 @@ type Errors = Partial<Record<"first" | "email" | "country" | "whatsapp", string>
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const digits = (s: string) => s.replace(/\D/g, "");
 
-function ShareRow() {
+export function ShareRow() {
   const m = useMeditationCopy();
   const [copied, setCopied] = useState(false);
   const enc = encodeURIComponent;
@@ -177,7 +179,7 @@ function Thanks({ name, pledge, local, onAgain }: { name: string; pledge: boolea
   return (
     <div>
       {local && (
-        <p className="mb-5 rounded-[4px] bg-[#fff6e0] px-4 py-3 text-sm font-bold text-pkf-navy shadow-[0_0_0_2px_#fdb813]" role="note">
+        <p className="mb-5 rounded-[4px] bg-white px-4 py-3 text-sm font-bold text-pkf-navy shadow-[0_0_0_2px_#fdb813]" role="note">
           {/* never shown on the live site: the form only skips sending on the local dev server */}
           {m.form.localPreview}
         </p>
@@ -217,6 +219,8 @@ export default function PreRegister() {
   const reduce = useReducedMotion();
   const tz = useVisitorZone();
   const { data: count } = useRegistrationCount();
+  const band = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLDivElement>(null);
   const [first, setFirst] = useState("");
   const [email, setEmail] = useState("");
   const [country, setCountry] = useState(() => (tz === "America/Puerto_Rico" ? "Puerto Rico" : ""));
@@ -313,8 +317,8 @@ export default function PreRegister() {
   const showCount = count != null && count >= SHOW_COUNT_FROM;
 
   return (
-    <section id="register" className="relative scroll-mt-20 overflow-hidden bg-white pb-20 pt-8 md:pb-28 md:pt-12">
-      <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-12 px-5 md:px-10 lg:grid-cols-12 lg:gap-14 lg:px-14">
+    <section id="register" className="relative scroll-mt-20 md-sec bg-white">
+      <div className={`${WRAP} grid grid-cols-1 gap-12 pt-10 md:pt-14 lg:grid-cols-12 lg:gap-14`}>
         <div className="lg:col-span-5">
           <RiseHeadline
             className="display-lg text-pkf-navy"
@@ -324,9 +328,13 @@ export default function PreRegister() {
             {m.form.body}
           </motion.p>
           {showCount && (
-            <p className="mt-6 text-base font-bold text-pkf-navy">
-              <span className="text-3xl font-extrabold tracking-[-0.03em]">{new Intl.NumberFormat(lang === "es" ? "es-PR" : "en-US").format(count)}</span>{" "}
-              {m.big.count}
+            <p className="mt-6 text-lg font-bold text-pkf-navy">
+              {m.counter.sofar.split("{n}").map((part, i) => (
+                <span key={i}>
+                  {i > 0 && <span className="text-3xl font-extrabold tracking-[-0.03em]">{new Intl.NumberFormat(lang === "es" ? "es-PR" : "en-US").format(count)}</span>}
+                  {part}
+                </span>
+              ))}
             </p>
           )}
           <Wipe from="bottom" className="photo-card mt-9 hidden aspect-[3/2] w-full lg:block">
@@ -347,7 +355,7 @@ export default function PreRegister() {
           <Parallax className="!absolute -end-2 top-6 bottom-[-18px] start-8 md:-end-5 md:start-14" from={60} to={-40}>
             <span aria-hidden="true" className="absolute inset-0 rounded-[6px]" style={{ background: "#fdb813" }} />
           </Parallax>
-          <div className="relative rounded-[6px] bg-white p-6 shadow-[0_0_0_2px_#0e234b,0_40px_70px_-44px_rgba(14,35,75,0.8)] md:p-9">
+          <div ref={formRef} className="relative rounded-[6px] bg-white p-6 shadow-[0_0_0_2px_#0e234b,0_40px_70px_-44px_rgba(14,35,75,0.8)] md:p-9">
             <AnimatePresence mode="wait" initial={false}>
               {done ? (
                 <motion.div
@@ -486,7 +494,7 @@ export default function PreRegister() {
                   {problem && (
                     <div
                       role="alert"
-                      className="rounded-[4px] bg-[#fff6e0] px-4 py-4 text-[0.98rem] font-semibold leading-relaxed text-pkf-navy shadow-[0_0_0_2px_#f37023]"
+                      className="rounded-[4px] bg-white px-4 py-4 text-[0.98rem] font-semibold leading-relaxed text-pkf-navy shadow-[0_0_0_2px_#f37023]"
                     >
                       <p>{problem === "not_live" ? m.form.notLive : problem === "rate_limited" ? m.form.rateLimited : m.form.error}</p>
                       <a
@@ -521,6 +529,9 @@ export default function PreRegister() {
           </div>
         </div>
       </div>
+      {/* below the form until lg, the gold block hangs down into this space as it scrolls: the band starts clear of it */}
+      <div ref={band} className="md-band mt-12 lg:mt-0" />
+      <Thread order={8} band={band} loopAt={0.3} tuck={formRef} />
     </section>
   );
 }

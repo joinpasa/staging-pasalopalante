@@ -9,10 +9,13 @@ import { Wipe } from "@/components/redesign/story/ui";
 import { EVENT_END, EVENT_START, ICS_URL, PAGE_URL, PHOTOS, ZONES } from "./config";
 import { useMeditationCopy } from "./copy";
 import { useTimeFormat, useVisitorZone } from "./time";
+import { useRef } from "react";
+import Thread from "./Thread";
+import { WRAP } from "./layout";
 
 /*
- * When and where: the time in the visitor's own zone first, then a few fixed ones (Puerto Rico, New York, Los Angeles,
- * London, Madrid, India, Manila), all worked out from 14:30 UTC, so they can't drift. Then the plain facts and the
+ * When and where: the time in the visitor's own zone first, then a few fixed ones (India, New York and the UK first,
+ * then Puerto Rico, Los Angeles, Madrid and Manila), all worked out from 14:30 UTC, so they can't drift. Then the plain facts and the
  * calendar links.
  */
 
@@ -32,6 +35,7 @@ export default function WhenBlock() {
   const known = ZONES.find((z) => z.id === tz);
   const rows = [...(known ? [] : [{ id: tz, name: tf.city(tz), mine: true }]), ...ZONES.map((z) => ({ id: z.id, name: es ? z.es : z.en, mine: z.id === tz }))];
   const google = useGoogleCalendarUrl();
+  const band = useRef<HTMLDivElement>(null);
 
   const fade = (delay = 0) => ({
     initial: reduce ? false : { opacity: 0, y: 26 },
@@ -48,8 +52,8 @@ export default function WhenBlock() {
   ];
 
   return (
-    <section id="when" className="relative scroll-mt-24 bg-white pb-20 pt-12 md:pb-24 md:pt-28">
-      <div className="mx-auto max-w-[1320px] px-5 md:px-10 lg:px-14">
+    <section id="when" className="relative scroll-mt-24 md-sec bg-white">
+      <div className={`${WRAP} pt-10 md:pt-14`}>
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-6">
             <RiseHeadline
@@ -64,7 +68,7 @@ export default function WhenBlock() {
               {rows.map((r) => (
                 <li
                   key={r.id}
-                  className={`flex items-center justify-between gap-4 border-b-2 border-pkf-hair px-4 py-3 last:border-b-0 md:px-5 ${r.mine ? "bg-[#fff6e0]" : ""}`}
+                  className={`flex items-center justify-between gap-4 border-b-2 border-pkf-hair px-4 py-3 last:border-b-0 md:px-5 ${r.mine ? "shadow-[inset_6px_0_0_#fdb813]" : ""}`}
                 >
                   <span className="min-w-0 text-[0.98rem] font-bold text-pkf-navy md:text-base">
                     {r.name}
@@ -80,7 +84,7 @@ export default function WhenBlock() {
                 </li>
               ))}
             </motion.ul>
-            <p className="mt-3 text-sm font-semibold text-pkf-navy/75">{m.when.note}</p>
+            <p className="mt-3 text-base font-semibold text-pkf-navy/75">{m.when.note}</p>
           </div>
 
           <div className="lg:col-span-6">
@@ -120,6 +124,8 @@ export default function WhenBlock() {
           </div>
         </div>
       </div>
+      <div ref={band} className="md-band" />
+      <Thread order={7} band={band} loopAt={0.6} />
     </section>
   );
 }

@@ -93,12 +93,10 @@ select.md-field { appearance: none; background-image: linear-gradient(45deg, tra
 }
 .md-chip:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--pkf-magenta); color: var(--pkf-magenta); }
 
-/* phones first: most people arrive from Instagram or WhatsApp, so body copy is never under 16 px on a phone or tablet. Labels (the
-   countdown units, the "Your time" tag, the lockup date) keep their own sizes. */
-@media (max-width: 1023.98px) {
-  .md-page :is(.text-sm, .text-\[0\.95rem\], .text-\[0\.96rem\], .text-\[0\.98rem\]):not(.md-label),
-  .md-page .md-chip { font-size: 1rem; line-height: 1.55; }
-}
+/* body copy is never under 16 px, at any size (v2, 10 Dec: this used to stop at 1024 px). Labels (the countdown units,
+   the "Your time" tag) keep their own sizes. */
+.md-page :is(.text-sm, .text-\[0\.95rem\], .text-\[0\.96rem\], .text-\[0\.98rem\]):not(.md-label),
+.md-page .md-chip { font-size: 1rem; line-height: 1.55; }
 
 /* a link that sits on its own line still gets a full 44 px tap height */
 .md-tap { display: inline-flex; align-items: center; min-height: 44px; }
@@ -111,3 +109,44 @@ select.md-field { appearance: none; background-image: linear-gradient(45deg, tra
   .md-sun--breathe, .md-nudge { animation: none; }
   .md-stage-btn:hover, .md-chip:hover { transform: none; }
 }
+
+/* ---------------------------------------------------------------- v2 (10 Dec): the ribbon's band, the counter */
+
+/* the empty strip at the foot of each section where the page's ribbon turns its one loop and crosses to the other
+   side (Thread.tsx sizes the loop to it). Heights follow the ribbon's width at each screen size. */
+/* the ribbon's band: room for its one loop (Thread.tsx) */
+.md-band { position: relative; height: 150px; pointer-events: none; }
+@media (min-width: 640px) { .md-band { height: 180px; } }
+@media (min-width: 1024px) { .md-band { height: 210px; } }
+@media (min-width: 1100px) { .md-band { height: 240px; } }
+@media (min-width: 1440px) { .md-band { height: 262px; } }
+@media (min-width: 1800px) { .md-band { height: 282px; } }
+
+/* the sections clip sideways (the ribbon's ends lie off the screen's edges, Thread.tsx) and let things hang over their
+   top and bottom edges as before. Without overflow: clip, they clip both ways. */
+.md-sec { overflow: hidden; }
+@supports (overflow: clip) {
+  .md-sec { overflow: visible; overflow-x: clip; }
+}
+
+/* every photo is a framed card inside the content width, square-ish corners (Simone, 10 Dec: no bleed) */
+.md-photo { position: relative; overflow: hidden; border-radius: 6px; background: #dcecf5; }
+.md-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* the completion bar: thick, brand colours, a sheen that keeps moving */
+.md-meter { position: relative; height: 30px; border-radius: 5px; background: #e8eef5; overflow: hidden; box-shadow: inset 0 0 0 2px rgba(14, 35, 75, 0.12); }
+@media (min-width: 768px) { .md-meter { height: 40px; } }
+.md-meter__fill { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: linear-gradient(90deg, #fdb813, #f37023 55%, #d81b60); transform-origin: 0 50%; transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1); overflow: hidden; }
+.md-meter__fill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 0%, transparent 38%, rgba(255, 255, 255, 0.55) 50%, transparent 62%, transparent 100%); background-size: 220% 100%; animation: md-sheen 2.6s linear infinite; }
+@keyframes md-sheen { from { background-position: 130% 0; } to { background-position: -90% 0; } }
+.md-meter__head { animation: md-beat 1.6s ease-in-out infinite; }
+@keyframes md-beat { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 40% { transform: translate(-50%, -50%) scale(1.18); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .md-meter__fill { transition: none; }
+  .md-meter__fill::after, .md-meter__head { animation: none; }
+}
+
+/* Simone, 10 Dec: no @te.amo_pr anywhere on this page. The site footer is shared, so it is left alone and its link is
+   simply not shown here (its list item collapses to nothing). */
+.md-root footer a[href*="instagram.com/te.amo_pr"] { display: none; }

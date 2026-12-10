@@ -8,7 +8,9 @@ import { useScrollTriggerRefresh } from "@/components/home/motion";
 import { useMeditationCopy } from "@/components/redesign/meditation/copy";
 import { EVENT_END, EVENT_START, HEARTFULNESS_REGISTER_URL, PAGE_URL } from "@/components/redesign/meditation/config";
 import MeditationHero from "@/components/redesign/meditation/MeditationHero";
-import BigMoment from "@/components/redesign/meditation/BigMoment";
+import Broadcast from "@/components/redesign/meditation/Broadcast";
+import Welcome from "@/components/redesign/meditation/Welcome";
+import Heartfulness from "@/components/redesign/meditation/Heartfulness";
 import Coherence from "@/components/redesign/meditation/Coherence";
 import FivePause from "@/components/redesign/meditation/FivePause";
 import InTruthBlock from "@/components/redesign/meditation/InTruthBlock";
@@ -20,9 +22,11 @@ import "@/components/redesign/meditation/meditation.css";
 
 /*
  * /meditation-day: World Meditation Day with Heartfulness, Monday 21 December 2026 (Chin's ask, 8 Dec; see
- * D:/PKF/website-golive/CHANGES.md item 2). English and Spanish through the language toggle. The order follows Chin:
- * how big this is, why it matters (global coherence), the five-minute pause, IN TRUTH, then when, pre-registration and
- * the calls to action. Constants the team may change are in components/redesign/meditation/config.ts.
+ * D:/PKF/website-golive/CHANGES.md item 2). English and Spanish through the language toggle. Version 2 (Simone, 10 Dec;
+ * D:/PKF/website-golive/meditation-v2-copy.md): short sections in this order: hero, the broadcast with the counter,
+ * everyone is welcome, the five-minute pause, Heartfulness, why a shared pause matters, IN TRUTH, when, the form and
+ * the finale. One ribbon runs through all of them (Thread.tsx). Constants the team may change are in
+ * components/redesign/meditation/config.ts.
  */
 export default function MeditationDayPage() {
   const m = useMeditationCopy();
@@ -49,14 +53,17 @@ export default function MeditationDayPage() {
 
   return (
     <SmoothScroll>
-      <div className="min-h-screen bg-white [&_h1]:text-balance [&_h2]:text-balance [&_h3]:text-balance">
+      {/* md-root: lets meditation.css leave @te.amo_pr out of the shared footer on this page only (Simone, 10 Dec) */}
+      <div className="md-root min-h-screen bg-white [&_h1]:text-balance [&_h2]:text-balance [&_h3]:text-balance">
         <SEO title={m.seoTitle} description={m.seoDesc} path="/meditation-day" schema={schema} />
         <Navbar />
         <main className="md-page">
           <MeditationHero />
-          <BigMoment />
-          <Coherence />
+          <Broadcast />
+          <Welcome />
           <FivePause />
+          <Heartfulness />
+          <Coherence />
           <InTruthBlock />
           <WhenBlock />
           <PreRegister />

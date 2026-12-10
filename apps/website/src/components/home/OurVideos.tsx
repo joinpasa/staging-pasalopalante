@@ -2,9 +2,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Instagram, Play, X } from "lucide-react";
-import SectionRibbon from "@/components/brand/SectionRibbon";
 import { EASE, gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/motion";
-import { loop, pt, type Anchor } from "@/lib/ribbon";
 import { useHomeCopy } from "./copy";
 import { HANDLES } from "./socials";
 import { Magnetic, RiseHeadline, useScrub, useScrubEach } from "./motion";
@@ -23,6 +21,7 @@ import {
   type OurVideosCopy,
 } from "./our-videos";
 import "./our-videos.css";
+import { ThreadPiece } from "./thread";
 
 /**
  * "This is what kindness looks like": our films and posts on the homepage (9 Dec 2026). Simone: "I want the side
@@ -33,8 +32,8 @@ import "./our-videos.css";
  * - The featured film (the gratitude film, posted 27 Nov) big on the right, laid on a gold block with two stills from
  *   it; the visitor's language first, with an English / Español choice; it opens with sound in a light lightbox.
  * - A rail of reels and real moments that you swipe on a phone, drag or arrow through on a computer, and that glides
- *   sideways with the page scroll on a computer (never pinned, so it never holds the page). One 3D ribbon weaves
- *   behind it, its loop passing under the rail.
+ *   sideways with the page scroll on a computer (never pinned, so it never holds the page). The page's long
+ *   ribbon (thread.tsx) sweeps behind it.
  * - Six of our recent posts, fanned out like prints on a table, linking to the account each went out on.
  * - Follow us: the three accounts in Chin's order.
  *
@@ -447,13 +446,6 @@ function FilmWords({ c }: { c: OurVideosCopy }) {
 
 /* ================================================================== the rail */
 
-// The ribbon behind the rail, in fractions of the rail and the empty band under it (yb = the cards' bottom edge):
-// in from the left side behind the cards, down under the rail, one loop centred on the cards' bottom edge (a loop
-// enters and leaves at the bottom of its ring, so only its lower half shows, under the cards), then back up behind
-// the cards and off the right side. Nothing in the band but the ribbon, so it never crosses words or faces.
-const weave = (yb: number, wide: boolean): Anchor[] =>
-  wide ? [pt(-0.06, yb * 0.6), loop(0.36, yb), pt(1.08, yb * 0.6)] : [pt(-0.14, yb * 0.6), loop(0.5, yb), pt(1.16, yb * 0.6)];
-
 function useWide(query = "(min-width: 768px)") {
   const [wide, setWide] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
   useEffect(() => {
@@ -474,25 +466,6 @@ function Rail({ c, visitor, onOpen }: { c: OurVideosCopy; visitor: Lang; onOpen:
   const [ends, setEnds] = useState({ start: true, end: false });
   const wide = useWide();
   const weaveRef = useRef<HTMLDivElement>(null);
-  const [yb, setYb] = useState(0.7);
-
-  // where the cards' bottom edge sits in the ribbon's box (layout sizes, so the cards' scroll motion doesn't count)
-  useEffect(() => {
-    const box = weaveRef.current;
-    const rail = railRef.current;
-    if (!box || !rail) return;
-    const measure = () => {
-      const card = rail.firstElementChild as HTMLElement | null;
-      if (!card || !box.offsetHeight) return;
-      const bottom = rail.offsetTop + card.offsetTop + card.offsetHeight;
-      const f = Math.round((bottom / box.offsetHeight) * 100) / 100;
-      setYb((v) => (v === f ? v : f));
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(box);
-    return () => ro.disconnect();
-  }, []);
 
   // the position bar and the arrows' ends follow the rail
   useEffect(() => {
@@ -657,21 +630,7 @@ function Rail({ c, visitor, onOpen }: { c: OurVideosCopy; visitor: Lang; onOpen:
       </div>
 
       <div ref={weaveRef} className="relative mt-4 md:mt-6">
-        {/* the one ribbon: behind the rail, never inside its scroll box (which would cut it flat) */}
-        <SectionRibbon
-          key={wide ? "wide" : "narrow"}
-          anchors={weave(yb, wide)}
-          tone="sunset"
-          wmin={52}
-          wmax={60}
-          tip={260}
-          px={60}
-          pxSmall={28}
-          scrub
-          scrubStart="top 80%"
-          scrubEnd="bottom 75%"
-          className="z-0"
-        />
+        {/* the page's long ribbon (thread.tsx, piece 8) sweeps behind the rail: the cards pass over it */}
 
         <ul ref={railRef} className="ov-rail relative z-[1]" tabIndex={0} role="list" aria-label={c.rail.label} data-lenis-prevent-horizontal>
           {RAIL.map((item, i) => {
@@ -927,7 +886,9 @@ export default function OurVideos() {
   const close = useCallback(() => setOpened(null), []);
 
   return (
-    <section id="watch" aria-label={`${c.line1} ${c.line2}`} className="ov relative scroll-mt-[72px] overflow-hidden bg-white pb-24 pt-20 text-pkf-navy md:pb-32 md:pt-28">
+    <section id="watch" aria-label={`${c.line1} ${c.line2}`} className="ov relative isolate scroll-mt-[72px] overflow-hidden bg-white pb-24 pt-20 text-pkf-navy md:pb-32 md:pt-28">
+      {/* the page's long ribbon (thread.tsx, piece 8) */}
+      <ThreadPiece k={8} />
       <Featured c={c} visitor={lang} onOpen={open} />
       <Rail c={c} visitor={lang} onOpen={open} />
       <Feed c={c} visitor={lang} />

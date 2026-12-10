@@ -1,16 +1,18 @@
 import { Pause, Play, RotateCcw } from "lucide-react";
-import { motion, useReducedMotion, useTransform } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EASE } from "@/lib/motion";
 import { RiseHeadline } from "@/components/home/motion";
-import { Parallax, useThrough } from "./scroll";
+import { Parallax, useScrollPaint } from "./scroll";
+import Thread from "./Thread";
+import { WRAP } from "./layout";
 import { trackEvent } from "@/lib/analytics";
 import { PHOTOS } from "./config";
 import { useMeditationCopy } from "./copy";
 
 /*
  * The five-minute pause (Chin: "love for oneself, love for all living beings, love for planet Earth"), as something
- * people can do right here. The page's one full-bleed colour field: sky. A gold sun rises as you breathe in (4 s) and
+ * people can do right here. The page's one full-width colour field: sky (the photos stay framed inside the column). A gold sun rises as you breathe in (4 s) and
  * settles behind the white card as you breathe out (6 s); three parts of 100 seconds each, ten breaths per part.
  * For people who ask for reduced motion the sun stays still and the words lead each breath.
  */
@@ -42,16 +44,40 @@ export default function FivePause() {
   const m = useMeditationCopy();
   const reduce = useReducedMotion();
   const [status, setStatus] = useState<Status>("idle");
+  // the three parts stagger as they scroll only when they sit side by side; stacked on a phone they stay put, so the
+  // last one never slides down into the ribbon's band below it
+  const [cols, setCols] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 640px)");
+    const on = () => setCols(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
   const [elapsed, setElapsed] = useState(0);
   const elapsedRef = useRef(0);
   const sunRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const sunBoxRef = useRef<HTMLDivElement>(null);
   // as the card comes up the screen, the sun climbs up behind it (scroll-linked); the breathing then moves the sun
-  // inside it. Measured on the card's own box, not the section: on phones the headline sits above the card, and the
-  // climb used to be nearly over before the card was even on screen.
-  const arrive = useThrough(sunBoxRef, ["start 95%", "start 35%"]);
-  const sunRise = useTransform(arrive, [0, 1], [150, 0]);
+  // inside it. Read from the layout on every scroll, resize and height change (10 Dec: it used to be 40% risen
+  // already when it came into view at 1280 to 1440, and could stall at 360 x 640): the climb starts as the box comes
+  // up past the bottom of the screen and ends when its top is 30% down the screen, so the sun comes into view low and
+  // rises in full view.
+  const riseRef = useRef<HTMLDivElement>(null);
+  const band = useRef<HTMLDivElement>(null);
+  useScrollPaint(() => {
+    const box = sunBoxRef.current;
+    const el = riseRef.current;
+    if (!box || !el) return;
+    if (reduce) {
+      el.style.transform = "";
+      return;
+    }
+    const vh = window.innerHeight;
+    const p = Math.min(1, Math.max(0, (vh - box.getBoundingClientRect().top) / (vh * 0.7)));
+    el.style.transform = `translate3d(0, ${(150 * (1 - p)).toFixed(1)}px, 0)`;
+  });
   const barRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
   const stage = Math.min(2, Math.max(0, Math.floor(elapsed / STAGE_MS)));
@@ -144,8 +170,8 @@ export default function FivePause() {
   });
 
   return (
-    <section ref={sectionRef} id="pause" className="md-pause-sky relative scroll-mt-20 overflow-hidden text-pkf-navy">
-      <div className="mx-auto max-w-[1320px] px-5 pb-20 pt-20 md:px-10 md:pb-28 md:pt-24 lg:px-14">
+    <section ref={sectionRef} id="pause" className="md-pause-sky relative scroll-mt-20 md-sec text-pkf-navy">
+      <div className={`${WRAP} pt-14 md:pt-20`}>
         <div className="grid grid-cols-1 items-end gap-4 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-5 lg:pb-10">
             <RiseHeadline
@@ -164,7 +190,7 @@ export default function FivePause() {
           {/* the sun and the card it rises behind */}
           <div className="lg:col-span-7">
             <div ref={sunBoxRef} className="relative pt-[170px] sm:pt-[210px] md:pt-[230px]">
-              <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ y: reduce ? 0 : sunRise }}>
+              <div ref={riseRef} aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ transform: reduce ? undefined : "translate3d(0, 150px, 0)" }}>
                 <div
                   ref={sunRef}
                   aria-hidden="true"
@@ -173,7 +199,7 @@ export default function FivePause() {
                 >
                   <span className={`md-sun block aspect-square w-full ${status === "idle" && !reduce ? "md-sun--breathe" : ""}`} />
                 </div>
-              </motion.div>
+              </div>
 
               <div className="relative rounded-[6px] bg-white px-6 pb-6 pt-7 shadow-[0_40px_70px_-40px_rgba(14,35,75,0.75)] md:px-9 md:pb-8 md:pt-9">
                 <p className="text-sm font-extrabold text-pkf-magenta md:text-base">
@@ -229,24 +255,25 @@ export default function FivePause() {
         </div>
 
         {/* the three parts, each with a real moment; click to go to one */}
-        <ol className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-3 md:mt-14 md:gap-6">
+        {/* side by side, the parts stagger downwards as they scroll in; the padding keeps them clear of the ribbon */}
+        <ol className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-3 sm:pb-12 md:mt-14 md:gap-6">
           {m.pause.stages.map((st, i) => {
             const active = stage === i && status !== "idle";
             return (
               <motion.li key={st.t} {...fade(0.06 * i)} className={i === 1 ? "sm:translate-y-6" : ""}>
-                <Parallax from={[24, 64, 104][i]} to={[-12, -36, -60][i]}>
+                <Parallax from={cols ? [12, 32, 52][i] : 0} to={cols ? [-12, -36, -60][i] : 0}>
                   <button
                     type="button"
                     onClick={() => jump(i)}
                     aria-current={active ? "step" : undefined}
                     aria-label={`${m.pause.jump.replace("{n}", String(i + 1))}: ${st.t}`}
-                    className="md-stage-btn group flex w-full flex-col overflow-hidden rounded-[6px] bg-white/0 text-left"
+                    className="md-stage-btn group grid w-full grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-4 overflow-hidden rounded-[6px] bg-white/0 text-left sm:flex sm:flex-col sm:gap-0"
                   >
-                    <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-[6px]">
+                    <span className="relative block aspect-[4/5] w-full overflow-hidden rounded-[6px] sm:aspect-[4/3]">
                       <img
                         src={STAGE_PHOTOS[i].small}
                         srcSet={`${STAGE_PHOTOS[i].small} 700w, ${STAGE_PHOTOS[i].src} 1200w`}
-                        sizes="(min-width: 640px) 32vw, 92vw"
+                        sizes="(min-width: 640px) 32vw, 40vw"
                         alt={st.alt}
                         loading="lazy"
                         decoding="async"
@@ -261,7 +288,7 @@ export default function FivePause() {
                         {i + 1}
                       </span>
                     </span>
-                    <span className="block px-1 pb-3 pt-4 md:px-2">
+                    <span className="block pb-3 pt-1 sm:px-1 sm:pt-4 md:px-2">
                       <span className="block text-xl font-extrabold leading-snug md:text-2xl">{st.t}</span>
                       <span className="mt-1.5 block text-[0.95rem] font-semibold leading-relaxed text-pkf-navy/90">{st.g}</span>
                     </span>
@@ -272,6 +299,8 @@ export default function FivePause() {
           })}
         </ol>
       </div>
+      <div ref={band} className="md-band" />
+      <Thread order={3} band={band} loopAt={0.4} />
     </section>
   );
 }

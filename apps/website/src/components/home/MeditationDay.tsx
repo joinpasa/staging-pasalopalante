@@ -6,6 +6,7 @@ import { EASE } from "@/lib/motion";
 import { useHomeCopy } from "./copy";
 import { FadeUp, FieldWipe, Magnetic, RiseHeadline, useScrubEach } from "./motion";
 import "./home-golive.css";
+import { ThreadPiece } from "./thread";
 
 /*
  * World Meditation Day, 21 December 2026 (Chin, 8 Dec; wording from the team, 9 Dec): a slim bar at the very top of
@@ -118,6 +119,8 @@ function MeditationDayCtaBody() {
     <section ref={ref} id="meditation-day" aria-labelledby="meditation-title" className="relative isolate overflow-hidden bg-white text-pkf-navy">
       {/* the sky field wipes in from the left as the story's last white page hands over */}
       <FieldWipe tone="bg-pkf-sky" from="left" />
+      {/* the page's long ribbon (thread.tsx, piece 2) */}
+      <ThreadPiece k={2} />
       <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-16 md:px-10 md:py-20 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:py-24">
         {/* the date inside a breathing disc */}
         <div data-disc className="relative mx-auto mb-10 grid aspect-square w-[min(78vw,360px,38svh)] place-items-center md:w-[min(400px,38svh)] lg:col-span-5 lg:mb-0 lg:w-[min(36vw,480px,58svh)]">
@@ -128,7 +131,8 @@ function MeditationDayCtaBody() {
             <span className="mt-1 block text-2xl font-extrabold md:text-3xl">{c.month}</span>
           </p>
           {!reduce && (
-            <p className="breath-words absolute -bottom-12 inset-x-0 text-center text-base font-bold md:text-lg" aria-hidden="true">
+            // (data-thread-avoid: the words swap as the disc breathes, so the background ribbon keeps clear of the whole line)
+            <p data-thread-avoid className="breath-words absolute -bottom-12 inset-x-0 text-center text-base font-bold md:text-lg" aria-hidden="true">
               <span className="breath-in">{c.breatheIn}</span>
               <span className="breath-out">{c.breatheOut}</span>
             </p>

@@ -2,6 +2,7 @@ import { useLanguage } from "@shared/contexts/LanguageContext";
 import DragCarousel from "@/components/brand/DragCarousel";
 import { useHomeCopy } from "./copy";
 import { FieldWipe, RiseHeadline } from "./motion";
+import { ThreadPiece } from "./thread";
 
 // Real moments shared by people in the movement (crops of photos already on the site), in the order of copy.stories.cards.
 const photos = import.meta.glob<string>("../../assets/home/story-*.webp", { eager: true, import: "default", query: "?url" });
@@ -77,6 +78,8 @@ export default function RealStories() {
     <section id="stories" className="relative isolate scroll-mt-[72px] overflow-hidden bg-white pb-16 pt-20 md:pb-24 md:pt-28">
       {/* a gold field wipes in from the left after the white press part (a white card takes the gold card's place) */}
       <FieldWipe tone="bg-pkf-gold" from="left" />
+      {/* the page's long ribbon (thread.tsx, piece 11) */}
+      <ThreadPiece k={11} />
       <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
         <p className="tag-bar tag-bar--sky tag-tilt-l text-base font-extrabold md:text-lg">{c.eyebrow}</p>
         <RiseHeadline

@@ -37,10 +37,12 @@ export const homeCopy = {
     // the live count in the small chip above the headline (short, so it fits a phone on one line)
     counterShort: c("acts of kindness pledged", "actos de bondad prometidos"),
     live: c("Live", "En vivo"),
-    // the hero photo (bright stock, Pexels License; not PKF participants, so the words never say who they are)
+    // the hero photo (10 Dec 2026, Simone: "something that is about kindness with children ... or any light photos"):
+    // the bright stock photo of children already in the project (cleared for use; not PKF participants, so the words
+    // never say who they are)
     photo: c(
-      "Three volunteers laughing together as they sort and hand over clothes to give away",
-      "Tres voluntarios ríen juntos mientras organizan y entregan ropa para regalar",
+      "A group of children laughing and playing together outside on a sunny afternoon",
+      "Un grupo de niños y niñas ríen y juegan juntos al aire libre en una tarde soleada",
     ),
   },
   strip: {
@@ -159,20 +161,24 @@ export const homeCopy = {
   },
   meditation: {
     barLabel: c("World Meditation Day announcement", "Anuncio del Día Mundial de la Meditación"),
-    barTitle: c("World Meditation Day, 21 December:", "Día Mundial de la Meditación, 21 de diciembre:"),
+    barTitle: c("World Meditation Day, Monday 21 December:", "Día Mundial de la Meditación, lunes 21 de diciembre:"),
     barBody: c(
-      "a free 20-minute guided meditation with Daaji and Heartfulness, live on YouTube.",
-      "una meditación guiada gratuita de 20 minutos con Daaji y Heartfulness, en vivo por YouTube.",
+      "join millions around the world for a heart-centred moment with Daaji and Heartfulness, live on YouTube.",
+      "únete a millones de personas en todo el mundo en un momento centrado en el corazón con Daaji y Heartfulness, en vivo por YouTube.",
     ),
     barClose: c("Hide this announcement", "Ocultar este anuncio"),
     eyebrow: c("World Meditation Day, 21 December", "Día Mundial de la Meditación, 21 de diciembre"),
     month: c("December", "de diciembre"),
-    line1: c("Meditate with Heartfulness", "Medita con Heartfulness"),
-    line2: c("and millions around the world", "y millones de personas en el mundo"),
-    when: c("Monday 21 December, 10:30 AM Puerto Rico time", "Lunes 21 de diciembre, 10:30 a. m., hora de Puerto Rico"),
+    // Simone, 10 Dec: lead with universal, inclusive words (meditate, pray or sit in silence); times in India, EST and UK
+    line1: c("Meditate, pray or sit in silence", "Medita, ora o quédate en silencio"),
+    line2: c("with millions around the world", "con millones de personas en todo el mundo"),
+    when: c(
+      "Monday 21 December · 8:00 PM India (IST) · 9:30 AM New York (EST) · 2:30 PM UK",
+      "Lunes 21 de diciembre · 8:00 p. m. India (IST) · 9:30 a. m. Nueva York (EST) · 2:30 p. m. Reino Unido",
+    ),
     body: c(
-      "A free 20-minute guided meditation with Daaji and Heartfulness, live on YouTube. Take a pause with us: love for yourself, for all living beings and for planet Earth.",
-      "Una meditación guiada gratuita de 20 minutos con Daaji y Heartfulness, en vivo por YouTube. Haz una pausa con nosotros: amor por ti, por todos los seres vivos y por el planeta Tierra.",
+      "Join us for a guided heart-centred moment with Daaji and Heartfulness, live on YouTube: love for oneself, love for all living beings and love for planet Earth. Whatever you believe, you're welcome.",
+      "Acompáñanos en un momento guiado centrado en el corazón con Daaji y Heartfulness, en vivo por YouTube: amor por uno mismo, amor por todos los seres vivos y amor por el planeta Tierra. Creas en lo que creas, aquí hay un lugar para ti.",
     ),
     cta: c("Pre-register", "Pre-regístrate"),
     daysToGo: c("{n} days to go", "Faltan {n} días"),

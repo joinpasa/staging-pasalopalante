@@ -9,13 +9,16 @@ import { useLanguage } from "@shared/contexts/LanguageContext";
  *  - World Meditation Day was "proclaimed by the United Nations General Assembly". Never the UN emblem, never
  *    "official UN event", "UN-endorsed" or "in partnership with the UN".
  *  - Heartfulness's 2025 record is theirs: the Guinness World Records title "Most viewers of a guided meditation live
- *    stream on YouTube", 357,635, on 21 December 2025. The 20 million in 175 countries is always "an estimate by
- *    Heartfulness" and never tied to the Guinness record.
+ *    stream on YouTube", 357,635, on 21 December 2025. The 20 million in 175 countries is Heartfulness's estimate.
+ *    Their own headline joins the two, so it only appears as a quotation, with its attribution.
+ *  - Guests "may feature": nobody is confirmed.
  *  - Our own record stays "more than 1.1 million pledges, recognised by Official World Record" (never Guinness).
  *  - Global coherence is HeartMath's hypothesis ("HeartMath's Global Coherence Initiative explores ..."), not proven.
  *  - IN TRUTH: "Garmin and other supported wearables"; never Fitbit, Apple Watch or Oura, never "measures coherence",
  *    never "clinical-grade". The app is rated 18+, so the words speak to adults.
- *  - No exclamation marks, no all caps, warm full sentences.
+ *  - No exclamation marks, no all caps, warm full sentences. British spelling, as on the rest of the site.
+ *
+ * Version 2 (Simone, 10 Dec 2026): D:/PKF/website-golive/meditation-v2-copy.md, used word for word, section by section.
  */
 type Copy = { en: string; es: string };
 const c = (en: string, es: string): Copy => ({ en, es });
@@ -30,25 +33,32 @@ export const meditationCopy = {
     "Únete a Heartfulness y Kindness Forward el lunes 21 de diciembre para una meditación guiada gratuita de 20 minutos con Daaji, en vivo por YouTube. Preinscríbete y te lo recordamos.",
   ),
 
+  // 1. Hero
   hero: {
-    dayName: c("World Meditation Day", "Día Mundial de la Meditación"),
-    date: c("Monday 21 December 2026", "Lunes 21 de diciembre de 2026"),
-    with: c("with", "con"),
-    h1a: c("On 21 December,", "El 21 de diciembre,"),
-    h1b: c("the world meditates", "el mundo medita"),
-    h1c: c("together", "unido"),
+    kicker: c("World Meditation Day · Monday 21 December", "Día Mundial de la Meditación · Lunes 21 de diciembre"),
+    unNote: c("Proclaimed by the United Nations General Assembly", "Proclamado por la Asamblea General de las Naciones Unidas"),
+    h1a: c("Join millions", "Únete a millones"),
+    h1b: c("around the world", "en todo el mundo"),
+    h1c: c("for a heart-centred moment", "en un momento centrado en el corazón"),
+    loves: [
+      c("Love for oneself", "Amor por uno mismo"),
+      c("Love for all living beings", "Amor por todos los seres vivos"),
+      c("Love for planet Earth", "Amor por el planeta Tierra"),
+    ],
     lede: c(
-      "Kindness Forward and Heartfulness invite you to a free 20-minute guided meditation with Daaji, live on YouTube. Last year Heartfulness brought together one of the largest meditations in history. This year, with your help, it can be bigger still.",
-      "Kindness Forward y Heartfulness te invitan a una meditación guiada gratuita de 20 minutos con Daaji, en vivo por YouTube. El año pasado Heartfulness reunió una de las meditaciones más grandes de la historia. Este año, con tu ayuda, puede ser aún más grande.",
+      "Join us for a guided heart-centred moment with Daaji and Heartfulness, live on YouTube. Come to meditate, to pray or simply to sit in silence. Whatever you believe, you're welcome.",
+      "Acompáñanos en un momento guiado centrado en el corazón con Daaji y Heartfulness, en vivo por YouTube. Ven a meditar, a orar o simplemente a estar en silencio. Creas en lo que creas, aquí hay un lugar para ti.",
     ),
+    timesLabel: c("When it starts", "Cuándo empieza"),
+    yourTime: c("Your time:", "Tu hora:"),
+    otherZones: c("See other time zones", "Ver otras zonas horarias"),
+    cta: c("Pre-register", "Preinscríbete"),
+    followLabel: c("Follow us for the latest", "Síguenos para enterarte primero"),
     timerLabel: c("Time left until World Meditation Day", "Tiempo que falta para el Día Mundial de la Meditación"),
     days: c("days", "días"),
     hours: c("hours", "horas"),
     minutes: c("minutes", "minutos"),
     seconds: c("seconds", "segundos"),
-    yourTime: c("Your time:", "Tu hora:"),
-    otherZones: c("See other time zones", "Ver otras zonas horarias"),
-    cta: c("Pre-register", "Preinscríbete"),
     ctaHeartfulness: c("Get the livestream link from Heartfulness", "Recibe el enlace de la transmisión con Heartfulness"),
     liveNow: c(
       "Happening now. Heartfulness sends the livestream link to everyone who registers on their page.",
@@ -66,97 +76,78 @@ export const meditationCopy = {
       "Four people sit cross-legged on a rock above the sea at dawn, eyes closed, each with a hand on their heart",
       "Cuatro personas sentadas sobre una roca frente al mar al amanecer, con los ojos cerrados y una mano sobre el corazón",
     ),
-    photoTag: c("A hand on the heart", "Una mano en el corazón"),
-    // the giant date in the opening (decorative: the h1 says it too)
-    dateDay: c("21", "21"),
-    dateMonth: c("December", "de diciembre"),
-    unNote: c(
-      "World Meditation Day was proclaimed by the United Nations General Assembly in December 2024, marking 21 December each year.",
-      "El Día Mundial de la Meditación fue proclamado por la Asamblea General de las Naciones Unidas en diciembre de 2024, para celebrarse cada 21 de diciembre.",
-    ),
     source: c("Source", "Fuente"),
   },
 
-  big: {
-    h2a: c("Last year, one of the", "El año pasado, una de las"),
-    h2b: c("largest meditations in history", "meditaciones más grandes de la historia"),
-    recordLabel: c(
-      "viewers of a guided meditation live stream on YouTube",
-      "espectadores de una meditación guiada transmitida en vivo por YouTube",
-    ),
-    recordNote: c(
-      "Heartfulness holds the Guinness World Records title for the most viewers of a guided meditation live stream on YouTube, set on 21 December 2025.",
-      "Heartfulness tiene el título de Guinness World Records por la mayor cantidad de espectadores de una meditación guiada transmitida en vivo por YouTube, logrado el 21 de diciembre de 2025.",
-    ),
-    estimate: c("20 million", "20 millones"),
-    estimateLabel: c("people in 175 countries took part", "de personas en 175 países participaron"),
-    estimateNote: c("That is Heartfulness's own estimate of everyone who joined in.", "Es el estimado de Heartfulness de todas las personas que se unieron."),
-    // Heartfulness's own press release, 28 Nov 2026 (D:/PKF/website-golive/press): checked wording only
-    partnerLabel: c("Heartfulness and Global Kindness Season", "Heartfulness y la Global Kindness Season"),
-    partnerMore: c("More than", "Más de"),
-    partnerNumber: c("144 million", "144 millones"),
-    partnerUnit: c("acts of kindness pledged by Heartfulness", "actos de bondad prometidos por Heartfulness"),
-    partnerBody: c(
-      "As a Global Strategic Partner of Global Kindness Season, Heartfulness has pledged more than 144 million acts of kindness toward the goal of one billion, and is bringing in its 5,000 meditation centres in 160 countries through 31 January 2027.",
-      "Como Global Strategic Partner de la Global Kindness Season, Heartfulness prometió más de 144 millones de actos de bondad rumbo a la meta de mil millones, y suma sus 5,000 centros de meditación en 160 países hasta el 31 de enero de 2027.",
-    ),
-    quote: c(
-      "True kindness is rarely forced; it flows naturally from a regulated, peaceful heart.",
-      "La verdadera bondad rara vez se fuerza; fluye de forma natural de un corazón regulado y en paz.",
-    ),
-    quoteBy: c("Daaji, Global Guide of Heartfulness", "Daaji, guía global de Heartfulness"),
-    // the Spanish is our own translation of Daaji's English words
-    quoteNote: c("", "Traducción nuestra."),
-    biggerA: c("This year,", "Este año,"),
-    biggerB: c("let's make it bigger, together", "hagámosla más grande, juntos"),
-    biggerBody: c(
-      "Every person who pre-registers, and every friend they bring, adds another heart to the moment. Sign up for a reminder, then pass the invitation on to the people you love.",
-      "Cada persona que se preinscribe, y cada amistad que trae, suma otro corazón al momento. Inscríbete para recibir un recordatorio y luego pasa la invitación a las personas que quieres.",
-    ),
-    count: c("people have pre-registered with us so far", "personas ya se preinscribieron con nosotros"),
-    photoCircle: c(
-      "A small group meditating together on a rock above the sea",
-      "Un grupo pequeño medita junto sobre una roca frente al mar",
-    ),
-    photoElders: c("An older couple meditating side by side in a park", "Una pareja mayor medita lado a lado en un parque"),
-  },
-
-  coherence: {
-    h2a: c("Why a shared pause matters", "Por qué importa una pausa compartida"),
-    h2b: c("Many hearts, one rhythm", "Muchos corazones, un mismo ritmo"),
+  // 2. The broadcast, with the counter
+  broadcast: {
+    kicker: c("A global broadcast", "Una transmisión global"),
+    h2: c("One of the largest heart-centred moments in history", "Uno de los momentos centrados en el corazón más grandes de la historia"),
     body1: c(
-      "HeartMath's Global Coherence Initiative explores a hopeful idea: when many people hold heart-focused states of care at the same time, it may help create a more coherent global field.",
-      "La Global Coherence Initiative de HeartMath explora una idea esperanzadora: cuando muchas personas sostienen al mismo tiempo estados de cuidado centrados en el corazón, eso podría ayudar a crear un campo global más coherente.",
+      "On 21 December, millions of people around the world will pause together. The global broadcast may feature world leaders and ministers of education, alongside heart-centred community leaders, business leaders, celebrities and scientists from every corner of the world.",
+      "El 21 de diciembre, millones de personas en todo el mundo harán una pausa juntas. La transmisión global podría contar con líderes mundiales y ministros de educación, junto a líderes comunitarios, líderes empresariales, celebridades y científicos de todos los rincones del mundo, que viven con el corazón al centro.",
     ),
     body2: c(
-      "It is a hypothesis their researchers are still studying, not settled science. What we can say for sure is that it's a beautiful reason to sit down together, all at the same moment.",
-      "Es una hipótesis que sus investigadores siguen estudiando, no una ciencia comprobada. Lo que sí podemos decir es que es una razón hermosa para sentarnos juntos, todos en el mismo momento.",
+      "This is going to be big, and there is more to come. Follow us and pre-register to hear it first.",
+      "Esto va a ser grande, y hay más por venir. Síguenos y preinscríbete para enterarte primero.",
     ),
-    linkGci: c("About the Global Coherence Initiative", "Sobre la Global Coherence Initiative"),
-    linkGlobal: c("What global coherence means", "Qué significa la coherencia global"),
-    linkApp: c("The Global Coherence app", "La app Global Coherence"),
-    linksNote: c("HeartMath's pages, in English", "Páginas de HeartMath, en inglés"),
-    mapLabel: c(
-      "Illustration: points of light around the world, pulsing out of step at first and then in one rhythm",
-      "Ilustración: puntos de luz en todo el mundo que laten a destiempo al principio y luego al mismo ritmo",
+    photoAlt: c(
+      "Five adults, women and men, meditate together on a sunlit rock above the sea",
+      "Cinco personas adultas, mujeres y hombres, meditan juntas sobre una roca soleada frente al mar",
     ),
-    mapNote: c(
-      "An illustration, not live data: hearts around the world falling into one rhythm as you scroll.",
-      "Una ilustración, no datos en vivo: corazones de todo el mundo que encuentran un mismo ritmo mientras bajas.",
-    ),
-    syncLabel: c("in rhythm", "al mismo ritmo"),
-    prTitle: c("What we saw in Puerto Rico last year", "Lo que vimos en Puerto Rico el año pasado"),
-    // TODO when the map arrives: confirm the caption and credit with HeartMath.
-    mapCaption: c("HeartMath's map from our Puerto Rico meditation, 2025.", "El mapa de HeartMath de nuestra meditación en Puerto Rico, 2025."),
-    mapAlt: c("HeartMath's coherence map from Puerto Rico, 2025", "Mapa de coherencia de HeartMath en Puerto Rico, 2025"),
+  },
+  counter: {
+    sofar: c("{n} hearts pre-registered so far", "{n} corazones preinscritos hasta ahora"),
+    next: c("Next milestone: {m} hearts", "Siguiente meta: {m} corazones"),
+    help: c("Help us get there: pre-register and bring a friend", "Ayúdanos a llegar: preinscríbete y trae a alguien"),
+    // ES: the gender-neutral alternative from the copy file
+    first: c("Be one of the first 1,000 hearts", "Súmate a los primeros 1,000 corazones"),
+    barLabel: c("Pre-registrations toward the next milestone", "Preinscripciones rumbo a la siguiente meta"),
   },
 
+  // 3. Everyone is welcome
+  welcome: {
+    kicker: c("Open to everyone", "Abierto a todo el mundo"),
+    h2: c("Meditate, pray or sit in silence", "Medita, ora o quédate en silencio"),
+    body: c(
+      "This moment belongs to everyone. However you find stillness, in meditation, in prayer or in quiet, you are welcome, whatever your faith or none.",
+      "Este momento es de todos. Encuentres la calma como la encuentres, meditando, orando o en silencio, aquí hay un lugar para ti, tengas la fe que tengas o ninguna.",
+    ),
+    cards: [
+      {
+        t: c("Meditate", "Medita"),
+        b: c(
+          "Follow Daaji's guided meditation, a simple practice that turns your attention to the heart.",
+          "Sigue la meditación guiada de Daaji, una práctica sencilla que lleva tu atención al corazón.",
+        ),
+        alt: c("A young woman meditating outdoors under a blue sky, eyes closed", "Una joven medita al aire libre bajo un cielo azul, con los ojos cerrados"),
+      },
+      {
+        t: c("Pray", "Ora"),
+        b: c(
+          "Pray in your own words and your own tradition, alongside millions of others.",
+          "Ora con tus propias palabras y en tu propia tradición, junto a millones de personas.",
+        ),
+        alt: c("A man with grey hair, eyes closed and palms together, in a sunny park", "Un hombre de pelo canoso, con los ojos cerrados y las palmas juntas, en un parque soleado"),
+      },
+      {
+        t: c("Sit in silence", "Quédate en silencio"),
+        b: c(
+          "Close your eyes, rest a hand on your heart and simply be still with the world.",
+          "Cierra los ojos, pon una mano sobre el corazón y quédate en calma con el mundo.",
+        ),
+        alt: c("An older man sits in warm evening sun with his eyes closed and a hand on his heart", "Un hombre mayor sentado bajo el sol de la tarde, con los ojos cerrados y una mano sobre el corazón"),
+      },
+    ],
+  },
+
+  // 4. Three ways to love (the five-minute pause, kept, with a shorter intro)
   pause: {
     h2a: c("A five-minute pause", "Una pausa de cinco minutos"),
     h2b: c("Three ways to love", "Tres formas de amar"),
     intro: c(
-      "Try it now, and come back to it on the 21st. Sit comfortably, let your shoulders drop and follow the sun: breathe in as it rises, breathe out as it settles.",
-      "Pruébala ahora y vuelve a ella el 21. Siéntate con comodidad, relaja los hombros y sigue al sol: inhala cuando sube, exhala cuando baja.",
+      "Try it now, then come back to it on the 21st. Follow the sun: breathe in as it rises, breathe out as it settles.",
+      "Pruébala ahora y vuelve a ella el 21. Sigue al sol: inhala cuando sube, exhala cuando baja.",
     ),
     stages: [
       {
@@ -204,6 +195,74 @@ export const meditationCopy = {
     jump: c("Go to part {n}", "Ir a la parte {n}"),
   },
 
+  // 5. Heartfulness
+  heartfulness: {
+    kicker: c("Our partner, Heartfulness", "Nuestro aliado, Heartfulness"),
+    h2: c("Last year, Heartfulness made history", "El año pasado, Heartfulness hizo historia"),
+    // their media's own words (ANI), shown only as a quotation with its attribution
+    quote: c(
+      "Heartfulness Sets Guinness World Record as 20 Million Participate in Global Meditation on World Meditation Day",
+      "Heartfulness establece un Récord Mundial Guinness con 20 millones de participantes en la meditación global del Día Mundial de la Meditación",
+    ),
+    quoteSource: c(
+      "Heartfulness, World Meditation Day 2025 announcement, 31 December 2025",
+      "Heartfulness, anuncio del Día Mundial de la Meditación 2025, 31 de diciembre de 2025",
+    ),
+    quoteNote: c("", "Traducción nuestra."),
+    recordLabel: c(
+      "viewers, the Guinness World Records title for the most viewers of a guided meditation live stream on YouTube, 21 December 2025",
+      "espectadores, el título de Guinness World Records por la mayor cantidad de espectadores de una meditación guiada transmitida en vivo por YouTube, 21 de diciembre de 2025",
+    ),
+    estimate: c("20 million", "20 millones"),
+    estimateLabel: c("people in 175 countries took part, by Heartfulness's estimate", "de personas en 175 países participaron, según el estimado de Heartfulness"),
+    about: c(
+      "Heartfulness is a global non-profit offering simple, secular meditation for inner calm and heart-centred living, always free of charge. Thousands of certified volunteer trainers serve more than 5,000 centres in 160 countries.",
+      "Heartfulness es una organización global sin fines de lucro que ofrece meditación sencilla y secular para la calma interior y una vida centrada en el corazón, siempre gratis. Miles de instructores voluntarios certificados atienden más de 5,000 centros en 160 países.",
+    ),
+    partner: c(
+      "As a Global Strategic Partner of Global Kindness Season, Heartfulness has pledged more than 144 million acts of kindness toward our goal of one billion.",
+      "Como Global Strategic Partner de la Global Kindness Season, Heartfulness prometió más de 144 millones de actos de bondad rumbo a nuestra meta de mil millones.",
+    ),
+    daaji: c(
+      "True kindness is rarely forced; it flows naturally from a regulated, peaceful heart.",
+      "La verdadera bondad rara vez se fuerza; fluye de forma natural de un corazón regulado y en paz.",
+    ),
+    daajiBy: c("Daaji, Global Guide of Heartfulness", "Daaji, guía global de Heartfulness"),
+    // the Spanish is our own translation of Daaji's English words
+    daajiNote: c("", "Traducción nuestra."),
+    srcGuinness: c("Guinness World Records", "Guinness World Records"),
+    srcAni: c("The ANI story", "La nota de ANI"),
+    srcEstimate: c("Report of the estimate", "Nota sobre el estimado"),
+    photoAlt: c("An older couple meditating side by side in a park", "Una pareja mayor medita lado a lado en un parque"),
+  },
+
+  // 6. Why a shared pause matters (coherence, shorter)
+  coherence: {
+    h2a: c("Why a shared pause matters", "Por qué importa una pausa compartida"),
+    h2b: c("Many hearts, one rhythm", "Muchos corazones, un mismo ritmo"),
+    body: c(
+      "HeartMath's Global Coherence Initiative explores a hopeful idea: when many people hold heart-focused care at the same moment, it may help create a more coherent global field. It is still being studied, and it is a beautiful reason to pause together.",
+      "La Global Coherence Initiative de HeartMath explora una idea esperanzadora: cuando muchas personas sostienen un cuidado centrado en el corazón en el mismo momento, eso podría ayudar a crear un campo global más coherente. Todavía se estudia, y es una razón hermosa para hacer una pausa juntos.",
+    ),
+    linkGci: c("About the Global Coherence Initiative", "Sobre la Global Coherence Initiative"),
+    linkGlobal: c("What global coherence means", "Qué significa la coherencia global"),
+    linkApp: c("The Global Coherence app", "La app Global Coherence"),
+    linksNote: c("HeartMath's pages, in English", "Páginas de HeartMath, en inglés"),
+    mapLabel: c(
+      "Illustration: points of light around the world, pulsing out of step at first and then in one rhythm",
+      "Ilustración: puntos de luz en todo el mundo que laten a destiempo al principio y luego al mismo ritmo",
+    ),
+    mapNote: c(
+      "An illustration, not live data: hearts around the world falling into one rhythm as you scroll.",
+      "Una ilustración, no datos en vivo: corazones de todo el mundo que encuentran un mismo ritmo mientras bajas.",
+    ),
+    syncLabel: c("in rhythm", "al mismo ritmo"),
+    prTitle: c("What we saw in Puerto Rico last year", "Lo que vimos en Puerto Rico el año pasado"),
+    // TODO when the map arrives: confirm the caption and credit with HeartMath.
+    mapCaption: c("HeartMath's map from our Puerto Rico meditation, 2025.", "El mapa de HeartMath de nuestra meditación en Puerto Rico, 2025."),
+    mapAlt: c("HeartMath's coherence map from Puerto Rico, 2025", "Mapa de coherencia de HeartMath en Puerto Rico, 2025"),
+  },
+
   intruth: {
     h2a: c("Notice how you feel", "Observa cómo te sientes"),
     h2b: c("with our partner InTruth", "con nuestro aliado InTruth"),
@@ -225,7 +284,6 @@ export const meditationCopy = {
     appStore: c("Download on the App Store", "Descárgala en App Store"),
     play: c("Get it on Google Play", "Consíguela en Google Play"),
     site: c("Learn about InTruth", "Conoce InTruth"),
-    photoAlt: c("A young woman meditating outdoors under a blue sky, eyes closed", "Una joven medita al aire libre bajo un cielo azul, con los ojos cerrados"),
   },
 
   when: {
@@ -341,23 +399,33 @@ export const meditationCopy = {
     again: c("Sign up someone else", "Inscribir a otra persona"),
   },
 
+  // 10. Finale
   finale: {
+    tagline: c("Millions of hearts. One moment.", "Millones de corazones. Un solo momento."),
+    h2: c("Let's make it even bigger, together", "Hagámoslo aún más grande, juntos"),
+    body: c(
+      "Pre-register, follow us, and invite every friend and organisation you can. Every heart that joins makes the moment bigger.",
+      "Preinscríbete, síguenos e invita a todas las amistades y organizaciones que puedas. Cada corazón que se suma hace el momento más grande.",
+    ),
+    follow: c("Follow {h}", "Sigue a {h}"),
+    share: c("Share the invitation", "Comparte la invitación"),
     l1: c("Meditate for peace.", "Medita por la paz."),
     l2: c("Act with kindness.", "Actúa con bondad."),
     l3: c("Pass it forward.", "Pásalo pa'lante."),
-    body: c(
+    season: c(
       "World Meditation Day falls in the middle of Global Kindness Season, from 1 November 2026 to 31 January 2027. It began in Puerto Rico with more than 1.1 million pledges, recognised by Official World Record. Now we're aiming for one billion acts of kindness.",
       "El Día Mundial de la Meditación cae en plena Global Kindness Season, del 1 de noviembre de 2026 al 31 de enero de 2027. Todo empezó en Puerto Rico con más de 1.1 millones de promesas, reconocidas por Official World Record. Ahora vamos por mil millones de actos de bondad.",
     ),
-    join: c("Join the movement", "Únete al movimiento"),
-    follow: c("Follow and share", "Sigue y comparte"),
     pledge: c("Register your pledge", "Registra tu promesa"),
-    amplify: c("Amplify it: the four ways to take part", "Amplifícalo: las cuatro formas de participar"),
-    partners: c("Together on 21 December", "Juntos el 21 de diciembre"),
+    partners: c("Together on 21 December", "De la mano el 21 de diciembre"),
     logoAlt: c("{name} logo", "Logo de {name}"),
     sources: c("Sources", "Fuentes"),
     srcUn: c("UN News: World Meditation Day (resolution 79/137, adopted by consensus on 6 December 2024)", "UN News: Día Mundial de la Meditación (resolución 79/137, adoptada por consenso el 6 de diciembre de 2024)"),
     srcGuinness: c("Guinness World Records: most viewers of a guided meditation live stream on YouTube", "Guinness World Records: mayor cantidad de espectadores de una meditación guiada en vivo por YouTube"),
+    srcAni: c(
+      "ANI: Heartfulness's World Meditation Day 2025 announcement (the headline quoted above)",
+      "ANI: el anuncio de Heartfulness del Día Mundial de la Meditación 2025 (el titular citado arriba)",
+    ),
     srcEstimate: c("Report of Heartfulness's estimate of 20 million people in 175 countries", "Nota sobre el estimado de Heartfulness de 20 millones de personas en 175 países"),
     srcRelease: c(
       "Heartfulness press release, 28 November 2026: Heartfulness's pledge of more than 144 million acts of kindness, the broadcast from Kanha Shanti Vanam, and Daaji's words",

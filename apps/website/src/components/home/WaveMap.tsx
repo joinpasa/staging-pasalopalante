@@ -13,6 +13,7 @@ import { normalizeCountry } from "@/lib/countryNames";
 import { useHomeCopy } from "./copy";
 import { useCountryCounts } from "./data";
 import { FadeUp, FieldWipe, Magnetic, RiseHeadline, useScrubEach } from "./motion";
+import { ThreadPiece } from "./thread";
 
 /**
  * "The wave is spreading" (#wave): a full gold field with the live 3D globe bleeding off the right edge. Every
@@ -82,6 +83,8 @@ export default function WaveMap() {
     <section ref={ref} id="wave" className="relative isolate overflow-hidden bg-white text-pkf-navy">
       {/* the gold field wipes in from the right after the white live numbers */}
       <FieldWipe tone="bg-pkf-gold" from="right" />
+      {/* the page's long ribbon (thread.tsx, piece 7) */}
+      <ThreadPiece k={7} />
       <div className="relative mx-auto grid max-w-[1440px] grid-cols-1 px-5 pt-20 md:px-10 lg:min-h-[min(100svh,980px)] lg:grid-cols-12 lg:items-center lg:px-14 lg:py-24">
         <div className="relative z-[2] lg:col-span-5">
           <FadeUp>

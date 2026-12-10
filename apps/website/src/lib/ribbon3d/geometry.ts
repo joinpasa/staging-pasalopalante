@@ -1,4 +1,4 @@
-import { centreline, openLoop, type Anchor, type LoopMark, type RibbonOptions } from "@/lib/ribbon";
+import { centreline, openLoop, swellAt, type Anchor, type LoopMark, type RibbonOptions } from "@/lib/ribbon";
 
 /**
  * A real 3D ribbon (9 Dec 2026, Simone: "make it look like actual ribbons ... 3D ribbon elements that wrap around
@@ -126,7 +126,7 @@ function blur(v: Float64Array, sigma: number): Float64Array {
 
 export function ribbonStrip(
   anchors: Anchor[],
-  opts: RibbonOptions & { reverse?: boolean } = {},
+  opts: RibbonOptions & { reverse?: boolean; gradAlong?: boolean; gradY?: readonly [number, number] } = {},
   shape: Ribbon3DShape = {},
 ): StripData | null {
   const { wmin = 66, wmax = 80, capStart = false, capEnd = false, reverse = false } = opts;
@@ -193,7 +193,7 @@ export function ribbonStrip(
   const tip = Math.min(opts.tip ?? 220, total * (opts.tipCap ?? 0.3));
   const hw = new Float64Array(n);
   for (let i = 0; i < n; i++) {
-    const w = wmin + (wmax - wmin) * Math.sin((Math.PI * arc[i]) / total) ** 2;
+    const w = wmin + (wmax - wmin) * swellAt(arc[i] / total, opts.swell);
     const fromStart = capStart ? 1 : arc[i] / tip;
     const fromEnd = capEnd ? 1 : (total - arc[i]) / tip;
     const t = Math.min(1, fromStart, fromEnd);
@@ -372,7 +372,8 @@ export function ribbonStrip(
   const tangent = new Float32Array(n * 3);
   const normal = new Float32Array(n * 3);
   const grad = new Float32Array(n);
-  const flipGrad = (px[n - 1] < px[0]) !== reverse;
+  // the colours run left to right (tones), or from the first anchor to the last (`gradAlong`: a ribbon's own colours)
+  const flipGrad = opts.gradAlong ? reverse : (px[n - 1] < px[0]) !== reverse;
   let bx0 = Infinity;
   let by0 = Infinity;
   let bx1 = -Infinity;
@@ -398,8 +399,10 @@ export function ribbonStrip(
     half.set([W[0] * h, W[1] * h, W[2] * h], i * 3);
     tangent.set(T, i * 3);
     normal.set(N, i * 3);
-    const g = arc[i] / total;
-    grad[i] = flipGrad ? 1 - g : g;
+    // `gradY`: the colours run down the page between these two heights instead (a ribbon's own colours pinned to the
+    // page, so pieces laid end to end match at every join)
+    const g = opts.gradY ? Math.min(1, Math.max(0, (py[i] - opts.gradY[0]) / (opts.gradY[1] - opts.gradY[0] || 1))) : arc[i] / total;
+    grad[i] = !opts.gradY && flipGrad ? 1 - g : g;
     const ex = Math.abs(W[0] * h);
     const ey = Math.abs(W[1] * h);
     bx0 = Math.min(bx0, px[i] - ex);

@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { RIBBON_GRADIENTS, RIBBON_MIDS, progressRange, ribbonDepthOn, ribbonOriginal, type RibbonProgress, ribbonGeometry, type Anchor, type RibbonOptions, type RibbonTone } from "@/lib/ribbon";
 import type { DepthOptions } from "@/lib/ribbonDepth";
 import { gsap, ScrollTrigger } from "@/lib/motion";
+import { ribbonMid } from "@/lib/ribbon3d/geometry";
 import RibbonDepthSvg from "./RibbonDepth";
 import { Ribbon3DLayer, useRibbon3D, type Ribbon3DOptions } from "./Ribbon3DLayer";
 
@@ -36,6 +37,18 @@ export interface RibbonProps extends RibbonOptions, Ribbon3DOptions {
   width: number;
   height: number;
   tone?: RibbonTone;
+  /**
+   * 10 Dec 2026 (additive): the ribbon's own two colours, `[start, end]`, instead of `tone`. The first colour sits
+   * exactly at the first anchor and the second exactly at the last, whichever way the ribbon runs (3D: along its
+   * length; flat: from its first point to its last), so ribbons laid end to end can match colour at every join. Use
+   * full brand colours (RIBBON_COLOURS); the middle is blended the engine's way (sky into magenta through violet).
+   */
+  colors?: readonly [string, string];
+  /**
+   * With `colors` (10 Dec 2026, additive): the two viewBox heights where the first and second colour sit; the colours
+   * then run straight down the box between them (clamped beyond), in 3D and flat alike, instead of along the ribbon.
+   */
+  colorsY?: readonly [number, number];
   /** gradient runs left to right by default; set to flip it */
   reverse?: boolean;
   /** draw on when in view (default true); false shows it complete */
@@ -75,6 +88,8 @@ export default function Ribbon({
   width,
   height,
   tone = "sun",
+  colors,
+  colorsY,
   reverse = false,
   draw = true,
   duration = 1.6,
@@ -152,7 +167,7 @@ export default function Ribbon({
     const ratio = given.wmin != null && given.wmax ? given.wmin / given.wmax : 0.82;
     return { ...given, wmax, wmin: wmax * ratio, tip: ((given.tip ?? 220) * wmax) / wmax0 };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orig, px, pxSmall, fit, given.wmin, given.wmax, given.tip, given.loopA, given.loopB, given.capStart, given.capEnd]);
+  }, [orig, px, pxSmall, fit, given.wmin, given.wmax, given.tip, given.loopA, given.loopB, given.capStart, given.capEnd, given.swell?.[0], given.swell?.[1]]);
   const hidden = orig ? !!px && !fit : !fit;
   const shownStyle = hidden ? { ...style, opacity: 0 } : style;
   const animate = draw && !reduce;
@@ -184,6 +199,8 @@ export default function Ribbon({
           width={width}
           height={height}
           tone={tone}
+          colors={colors}
+          colorsY={colorsY}
           reverse={reverse}
           animate={animate && progress == null}
           progress={progress}
@@ -206,6 +223,8 @@ export default function Ribbon({
             width={width}
             height={height}
             tone={tone}
+            colors={colors}
+            colorsY={colorsY}
             reverse={reverse}
             preserveAspectRatio={preserveAspectRatio}
             animate={animate}
@@ -268,6 +287,8 @@ export default function Ribbon({
       width={width}
       height={height}
       tone={tone}
+      colors={colors}
+      colorsY={colorsY}
       reverse={reverse}
       animate={animate && progress == null}
       progress={progress}
@@ -296,6 +317,8 @@ interface FlatRibbonSvgProps {
   width: number;
   height: number;
   tone: RibbonTone;
+  colors?: readonly [string, string];
+  colorsY?: readonly [number, number];
   reverse: boolean;
   animate: boolean;
   duration: number;
@@ -320,6 +343,8 @@ function FlatRibbonSvg({
   width,
   height,
   tone,
+  colors,
+  colorsY,
   reverse,
   animate,
   progress,
@@ -340,7 +365,7 @@ function FlatRibbonSvg({
   const { outline: fullOutline, centre, length, part } = useMemo(
     () => ribbonGeometry(anchors, geo),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [JSON.stringify(anchors), geo.wmin, geo.wmax, geo.tip, geo.loopA, geo.loopB, geo.capStart, geo.capEnd, geo.tipCap],
+    [JSON.stringify(anchors), geo.wmin, geo.wmax, geo.tip, geo.loopA, geo.loopB, geo.capStart, geo.capEnd, geo.tipCap, geo.swell?.[0], geo.swell?.[1]],
   );
   // controlled progress: the drawn part, each moving end tapered (same maths as the 3D ribbon)
   const range = progress == null ? null : progressRange(progress);
@@ -349,14 +374,20 @@ function FlatRibbonSvg({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [fullOutline, part, range?.[0], range?.[1]],
   );
-  const [c0, c1] = RIBBON_GRADIENTS[tone];
+  const [c0, c1] = colors ?? RIBBON_GRADIENTS[tone];
+  const cm = useMemo(() => (colors ? ribbonMid(colors[0], colors[1]) : RIBBON_MIDS[tone]), [colors?.[0], colors?.[1], tone]); // eslint-disable-line react-hooks/exhaustive-deps
   // The colours run left to right across the box, like the 3D ribbon's run along its length. A ribbon that mostly runs
   // up or down the page (steps in a column on a phone) would stay one colour that way, so its gradient runs from its
   // first point to its last instead.
   const a0 = anchors[0];
   const a1 = anchors[anchors.length - 1];
   const upright = !!a0 && !!a1 && Math.abs(a1.y - a0.y) > 1.5 * Math.abs(a1.x - a0.x);
-  const gv = upright
+  // own colours (`colors`): from the first point to the last, so each end has exactly its colour
+  const gv = colors && colorsY
+    ? { x1: 0, y1: colorsY[0], x2: 0, y2: colorsY[1] }
+    : colors && a0 && a1
+    ? { x1: a0.x, y1: a0.y, x2: a1.x + (a1.x === a0.x && a1.y === a0.y ? 1 : 0), y2: a1.y }
+    : upright
     ? { x1: 0, y1: reverse ? a1.y : a0.y, x2: 0, y2: reverse ? a0.y : a1.y }
     : { x1: reverse ? width : 0, y1: 0, x2: reverse ? 0 : width, y2: 0 };
   const scrubbing = animate && scrub;
@@ -410,7 +441,7 @@ function FlatRibbonSvg({
       <defs>
         <linearGradient id={`g${uid}`} gradientUnits="userSpaceOnUse" {...gv}>
           <stop offset="0" stopColor={c0} />
-          <stop offset="0.5" stopColor={RIBBON_MIDS[tone]} />
+          <stop offset="0.5" stopColor={cm} />
           <stop offset="1" stopColor={c1} />
         </linearGradient>
         <mask id={`m${uid}`} maskUnits="userSpaceOnUse" x={-width} y={-height} width={width * 3} height={height * 3}>

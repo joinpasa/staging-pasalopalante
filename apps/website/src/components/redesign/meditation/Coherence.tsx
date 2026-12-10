@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import { motion, useReducedMotion, useScroll } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { EASE } from "@/lib/motion";
 import { RiseHeadline } from "@/components/home/motion";
@@ -7,10 +7,13 @@ import { Wipe } from "@/components/redesign/story/ui";
 import { trackEvent } from "@/lib/analytics";
 import { HEARTMATH, PR_COHERENCE_MAP } from "./config";
 import { useMeditationCopy } from "./copy";
+import { useScrollPaint } from "./scroll";
+import Thread from "./Thread";
+import { WRAP } from "./layout";
 
 /*
- * Why it matters: global coherence, in HeartMath's own framing (a hypothesis they study, not proven science), with
- * links to their pages. The section's motion moment is an illustration, clearly labelled as one: points of light
+ * 6. Why a shared pause matters: global coherence, in HeartMath's own framing (an idea still being studied), in one
+ * paragraph (v2, shorter), with links to their pages. The section's motion moment is an illustration, clearly labelled as one: points of light
  * across the world map pulse out of step, and fall into one shared rhythm as the visitor scrolls through.
  *
  * Below it, a panel for "the HeartMath map of what we did in Puerto Rico last year" (Chin). We don't have it yet, so
@@ -73,9 +76,23 @@ function PulseMap() {
   const reduce = useReducedMotion();
   const wrap = useRef<HTMLDivElement>(null);
   const rings = useRef<Array<SVGCircleElement | null>>([]);
-  // 0 = every heart on its own beat, 1 = all in one rhythm; follows the scroll through the section
-  const { scrollYProgress } = useScroll({ target: wrap, offset: ["start 90%", "center 45%"] });
+  // 0 = every heart on its own beat, 1 = all in one rhythm. Read from the map's own box on every scroll and every frame
+  // (10 Dec: it only reached about 0.85 when centred, and could lag after a fast fling): it starts when a quarter of
+  // the map is on screen and is complete when the map is centred (or near the top, on a short screen).
   const meter = useRef<HTMLSpanElement>(null);
+  const svgBox = useRef<HTMLDivElement>(null);
+  const syncNow = () => {
+    const el = svgBox.current;
+    if (!el) return 0;
+    const r = el.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const from = vh - r.height * 0.25;
+    const to = Math.max(vh * 0.08, (vh - r.height) / 2);
+    return Math.min(1, Math.max(0, (from - r.top) / Math.max(1, from - to)));
+  };
+  useScrollPaint(() => {
+    if (meter.current && !reduce) meter.current.style.transform = `scaleX(${syncNow().toFixed(3)})`;
+  });
 
   useEffect(() => {
     if (reduce) return;
@@ -85,7 +102,7 @@ function PulseMap() {
     let visible = false;
     const t0 = performance.now();
     const tick = (now: number) => {
-      const sync = Math.min(1, Math.max(0, scrollYProgress.get()));
+      const sync = syncNow();
       const t = (now - t0) / 1000 / PERIOD;
       for (let i = 0; i < POINTS.length; i++) {
         const ring = rings.current[i];
@@ -110,11 +127,11 @@ function PulseMap() {
       io.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [reduce, scrollYProgress]);
+  }, [reduce]);
 
   return (
     <figure ref={wrap} className="relative">
-      <div className="relative w-full" style={{ aspectRatio: `${VB.w} / ${VB.h}` }}>
+      <div ref={svgBox} className="relative w-full" style={{ aspectRatio: `${VB.w} / ${VB.h}` }}>
         <div className="md-map absolute inset-0" aria-hidden="true" />
         <svg
           viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
@@ -155,6 +172,7 @@ function PulseMap() {
 export default function Coherence() {
   const m = useMeditationCopy();
   const reduce = useReducedMotion();
+  const band = useRef<HTMLDivElement>(null);
   const fade = (delay = 0) => ({
     initial: reduce ? false : { opacity: 0, y: 26 },
     whileInView: { opacity: 1, y: 0 },
@@ -168,8 +186,8 @@ export default function Coherence() {
   ];
 
   return (
-    <section id="coherence" className="relative scroll-mt-24 bg-white pb-20 pt-6 md:pb-28">
-      <div className="mx-auto max-w-[1320px] px-5 md:px-10 lg:px-14">
+    <section id="coherence" className="relative scroll-mt-24 md-sec bg-white">
+      <div className={`${WRAP} pt-10 md:pt-14`}>
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-5">
             <RiseHeadline
@@ -180,10 +198,7 @@ export default function Coherence() {
               ]}
             />
             <motion.p {...fade(0.08)} className="lede mt-6 font-medium">
-              {m.coherence.body1}
-            </motion.p>
-            <motion.p {...fade(0.14)} className="mt-4 text-base font-medium leading-relaxed text-pkf-navy md:text-lg">
-              {m.coherence.body2}
+              {m.coherence.body}
             </motion.p>
             <motion.ul {...fade(0.2)} className="mt-6 flex flex-col gap-0.5" aria-label={m.coherence.linksNote}>
               {links.map((l) => (
@@ -210,7 +225,7 @@ export default function Coherence() {
         </div>
 
         {PR_COHERENCE_MAP && (
-          <div className="mt-16 grid grid-cols-1 items-center gap-8 rounded-[6px] bg-[#fff6e0] p-5 md:p-8 lg:grid-cols-12 lg:gap-10">
+          <div className="mt-16 grid grid-cols-1 items-center gap-8 rounded-[6px] bg-white p-5 shadow-[0_0_0_2px_#fdb813] md:p-8 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-4">
               <h3 className="text-2xl font-extrabold leading-tight tracking-[-0.02em] text-pkf-navy md:text-3xl">{m.coherence.prTitle}</h3>
               <p className="mt-3 text-sm font-semibold leading-relaxed text-pkf-navy/80">{m.coherence.mapCaption}</p>
@@ -221,6 +236,8 @@ export default function Coherence() {
           </div>
         )}
       </div>
+      <div ref={band} className="md-band" />
+      <Thread order={5} band={band} loopAt={0.66} />
     </section>
   );
 }

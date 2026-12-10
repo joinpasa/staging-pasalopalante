@@ -1,7 +1,7 @@
-import { useMemo, useRef, useState, type CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Instagram } from "lucide-react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { smoothScrollTo } from "@shared/lib/smoothScrollTo";
 import { usePartnerDirectory } from "@/hooks/usePartnerDirectory";
@@ -13,27 +13,29 @@ import { Magnetic } from "./motion";
 import { HANDLES } from "./socials";
 import Marquee from "@/components/brand/Marquee";
 import RollingNumber from "@/components/brand/RollingNumber";
+import { ThreadPiece } from "./thread";
 
 /*
- * The hero, 4 Dec 2026 (fourth version). Simone: "we want the hero to be white-ish coloured or bright and glossy ...
- * find ... a good transition between white and the image", then "I want like showing kindness", "something glossy
- * image and really bright", and "we want a group of ppl" (the two-person shots looked romantic, not wholesome).
+ * The hero, 10 Dec 2026 (fifth version). Simone: "Change hero to no bleed and change photo to maybe something that is
+ * about kindness with children the world or any light photos."
  *
- * So the photo is a bright, glossy group being kind together (Pexels stock, models, not PKF participants: the words
- * never say who they are), shot against a white wall, and a soft mask melts it into the white page instead of
- * putting it in a box. On a phone the photo comes first, full width under the navbar, and the words rise over its
- * faded foot, so the moment is the first thing you see. On a computer the words sit on the white at the left and
- * the photo comes in from the right. The live pledge count sits in a small chip above the headline, and the
- * partner logos follow in a slow strip.
+ * So the photo no longer runs off the right edge and melts into the white: it is a framed photo inside the content
+ * width (square-ish 6 px corners, never touching the screen's edge), the bright, sunny stock photo of children
+ * laughing together that the project already holds (public/home/hero-kids-*, cleared for use; not PKF participants, so
+ * the words never say who they are). On a computer the words sit on the white at the left and the photo stands at the
+ * right; on a phone or tablet the photo comes first and the words follow.
  *
- * Simone chose this photo over a group hug the same day ("Keep volunteers").
+ * The homepage's background ribbon starts here (thread.tsx, piece 0): it comes in from beyond the screen's edge and
+ * sweeps across behind everything, the framed photo included (10 Dec 2026, Simone: a ribbon never covers a picture),
+ * so it shows only in the space around the photo and the words. The headline, the pledge button and the follow links
+ * are as they were.
  */
 
-// the photo, cropped tall for phones and tablets and wide for a computer, with its framing at each size
-const PHOTO = { file: "volunteers", pos: { phone: "50% 30%", tablet: "50% 24%", desktop: "100% 40%" } };
+// the photo's framing
+const KIDS_POS = "object-[50%_42%] sm:object-[50%_46%] lg:object-[57%_50%]";
+
 export default function HomeHero() {
   const { lang } = useLanguage();
-  const shot = PHOTO;
   const c = useHomeCopy().hero;
   const reduce = useReducedMotion();
   const { data: pledged } = usePledgeTotal();
@@ -42,55 +44,47 @@ export default function HomeHero() {
   const logos = useMemo(() => orderedPartnerLogos(partners), [partners]);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
 
-  // the photo drifts down and in a touch as the hero scrolls away
-  const sectionRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
-  const drift = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, 90]);
-  const zoom = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [1, 1.07]);
-
   const rise = (delay: number) =>
     reduce ? {} : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.85, ease: EASE, delay } };
+  // the photo fades in (never scaled or moved, so its framing stays put)
+  const fade = reduce ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 1.1, ease: EASE, delay: 0.1 } };
 
   return (
-    <section ref={sectionRef} id="top" aria-labelledby="hero-title" className="hero-blend relative isolate overflow-hidden bg-white">
-      <div className="hero-blend__stage relative">
-        {/* the photo, with no edges: it melts into the white */}
-        <motion.div
-          className="hero-blend__photo relative z-[1]"
-          style={{ "--pos-phone": shot.pos.phone, "--pos-tablet": shot.pos.tablet, "--pos-desktop": shot.pos.desktop } as CSSProperties}
-          {...(reduce
-            ? {}
-            : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 1.4, ease: EASE, delay: 0.15 } })}
-        >
-          <motion.div className="h-full w-full" style={{ y: drift }}>
-            <motion.picture
-              className="block h-full w-full"
-              style={{ scale: zoom }}
-              {...(reduce ? {} : { initial: { scale: 1.12 }, animate: { scale: 1 }, transition: { duration: 2.6, ease: EASE, delay: 0.1 } })}
-            >
-              <source
-                media="(min-width: 1024px)"
-                srcSet={`/home/hero/${shot.file}-wide-960.webp 960w, /home/hero/${shot.file}-wide-1280.webp 1280w, /home/hero/${shot.file}-wide-1920.webp 1920w`}
-                sizes="72vw"
-              />
+    <section id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-white">
+      {/* the background ribbon: behind the photo and the words */}
+      <ThreadPiece k={0} />
+
+      <div className="relative mx-auto max-w-[1240px] px-5 pt-4 md:px-10 md:pt-8 lg:grid lg:min-h-[clamp(600px,calc(100svh-212px),800px)] lg:grid-cols-[minmax(0,1.16fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:gap-10 lg:pb-[120px] lg:pt-10">
+        {/* the framed photo: inside the content width, never touching the screen's edge */}
+        <div className="relative lg:order-2">
+          <motion.figure
+            data-hero-frame=""
+            data-hero-photo=""
+            className="relative z-0 m-0 aspect-[6/5] overflow-hidden rounded-[6px] sm:aspect-[16/10] lg:aspect-auto lg:h-[clamp(420px,calc(100svh-250px),640px)]"
+            {...fade}
+          >
+            <picture className="block h-full w-full">
+              <source media="(min-width: 640px)" srcSet="/home/hero-kids-900.webp 900w, /home/hero-kids-1400.webp 1400w, /home/hero-kids-2000.webp 2000w" sizes="(min-width: 1024px) 48vw, 92vw" />
               <img
-                src={`/home/hero/${shot.file}-tall-900.webp`}
-                srcSet={`/home/hero/${shot.file}-tall-640.webp 640w, /home/hero/${shot.file}-tall-900.webp 900w, /home/hero/${shot.file}-tall-1400.webp 1400w`}
-                sizes="100vw"
-                width={900}
-                height={791}
+                src="/home/hero-kids-m-720.webp"
+                srcSet="/home/hero-kids-m-720.webp 720w, /home/hero-kids-m-1080.webp 1080w"
+                sizes="92vw"
+                width={720}
+                height={960}
                 alt={c.photo}
                 decoding="async"
                 {...{ fetchpriority: "high" }}
-                className="hero-blend__img h-full w-full object-cover"
+                className={`block h-full w-full object-cover ${KIDS_POS}`}
               />
-            </motion.picture>
-          </motion.div>
-        </motion.div>
+            </picture>
+          </motion.figure>
+        </div>
 
-        {/* the words: centred on a phone (over the foot of the photo), on the white at the left on a computer */}
-        <div className="hero-blend__words relative z-[2] mx-auto max-w-[1240px] px-5 md:px-10 lg:flex lg:min-h-[inherit] lg:items-center lg:pb-16 lg:pt-10">
-          <div className="flex flex-col items-center text-center lg:max-w-[min(680px,50%)] xl:max-w-[min(700px,56%)] lg:items-start lg:text-left">
+        {/* the words: centred under the photo on a phone, on the white at the left on a computer */}
+        {/* (10 Dec 2026: a little more room under the photo on phones and tablets, and below the photo and the follow row
+            on a computer, for the ribbon that comes out from behind the photo) */}
+        <div className="relative z-[3] pt-16 md:pt-[88px] lg:order-1 lg:pt-0">
+          <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
             <motion.p
               className="inline-flex items-center gap-2 rounded-md bg-[#e8f6fd] px-3 py-1.5 text-[0.8rem] font-semibold min-[380px]:text-[0.9rem] text-pkf-navy md:px-4 md:py-2 md:text-base"
               {...rise(0)}
@@ -114,7 +108,7 @@ export default function HomeHero() {
             </h1>
 
             <motion.p
-              className="mt-4 max-w-[34rem] text-base font-medium leading-relaxed text-pkf-navy/85 md:mt-6 md:text-xl md:leading-relaxed lg:max-w-[26rem] xl:max-w-[30rem]"
+              className="mt-4 max-w-[34rem] text-base font-medium leading-relaxed text-pkf-navy/85 md:mt-6 md:text-xl md:leading-relaxed lg:max-w-[28rem] xl:max-w-[30rem]"
               {...rise(0.3)}
             >
               {c.body}
@@ -157,7 +151,6 @@ export default function HomeHero() {
             </motion.nav>
           </div>
         </div>
-
       </div>
 
       {/* the partners: official logos straight on the white, slowly moving */}
@@ -166,7 +159,9 @@ export default function HomeHero() {
         {...(reduce ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.9, delay: 0.9 } })}
       >
         <p className="px-5 text-center text-sm font-extrabold text-pkf-navy md:text-base">{c.partnersLabel}</p>
-        <div className="mt-3 min-h-[60px] md:min-h-[72px]">
+        {/* the logos load lazily and slide, so the background ribbon keeps clear of the whole row rather than
+            showing behind it as a stripe */}
+        <div data-thread-avoid className="mt-3 min-h-[60px] md:min-h-[72px]">
           {logos.length > 0 && (
             <Marquee
               duration={Math.max(60, logos.length * 3)}

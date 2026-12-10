@@ -18,6 +18,7 @@ import InstagramEmbed from "./InstagramEmbed";
 import StoryRibbon, { type StoryAnchor, type StoryRibbonHandle } from "./StoryRibbon";
 import StoryThread from "./StoryThread";
 import "./home-golive.css";
+import { ThreadPiece } from "./thread";
 
 /*
  * "Start with why" (Chin, 8 Dec 2026), told as a scroll story right after the hero. Second version (Simone, 9 Dec:
@@ -301,12 +302,15 @@ const vhPerUnit = () => (window.matchMedia?.("(pointer: coarse)").matches ? 0.42
 const LOOP_X = 0.72;
 const LOOP_Y = 0.46;
 const LOOP_R = 0.33; // of the screen height (less on a narrow laptop); the loop starts and ends near LOOP_Y + LOOP_R
+// 10 Dec 2026: the ribbon is now always whole (Simone: a ribbon never visibly ends), so it keeps to the low run the
+// words were laid out to clear, under every chapter, and no longer loops round the frames (a loop that stays put would
+// sit behind the reasons' big numbers). Keys 0..4, both ends off the screen.
 const DESK_PATH: StoryAnchor[] = [
-  { x: -0.24, y: 0.76 },
-  { x: 0.24, y: LOOP_Y + LOOP_R },
-  { x: LOOP_X, y: LOOP_Y, loop: true },
+  { x: -0.24, y: 0.84 },
+  { x: 0.28, y: 0.87 },
+  { x: 0.7, y: 0.835 },
   { x: 1.24, y: 0.86 },
-  { x: 1.9, y: 0.8 },
+  { x: 1.9, y: 0.84 },
 ];
 const deskPx = (w: number) => Math.round(Math.min(88, Math.max(56, w * 0.05)));
 const deskLoop = (w: number, h: number) => Math.round(Math.min(h * LOOP_R, w * 0.21));
@@ -405,7 +409,9 @@ function PinnedStory() {
       // the ribbon is drawn by key positions (see DESK_PATH): t is where its tail is, h where its head is
       // (one ribbon from start to end: it draws in, loops, and has its tail pulled through, never faded or swapped)
       const rib = { t: 0, h: 0 };
-      const drawRib = () => ribbonRef.current?.setKeys(rib.t, rib.h);
+      // 10 Dec 2026 (Simone: a ribbon never visibly ends): always the whole ribbon, both ends off the screen's edges,
+      // so no head or tail is ever on screen; the timeline still tweens rib, which no longer moves it
+      const drawRib = () => ribbonRef.current?.setKeys(0, 4);
 
       // the ribbon is redrawn whenever the timeline renders, and after every refresh (which renders it silently)
       const tl = gsap.timeline({ defaults: { ease: "power2.out", duration: 0.4 }, onUpdate: drawRib });
@@ -531,6 +537,11 @@ function PinnedStory() {
   return (
     <section ref={sectionRef} aria-label={c.label} className="relative bg-white text-pkf-navy">
       <div ref={stageRef} className="why-stage relative overflow-hidden">
+        {/* 10 Dec 2026: the page's background ribbon on the pinned story, whole and still, both ends off the screen. It
+            keeps clear of the words of every white chapter (opening, kindness, Puerto Rico, the world) and the chapter
+            rail, passes behind the frames, and lies UNDER the reasons' colour fields, so it shows only on the white. */}
+        <ThreadPiece k={1} className="z-0" scope='[data-beat="b1"],[data-beat="turn"],[data-beat="pr"],[data-beat="world"],nav' all />
+
         {/* the reasons' colour fields: full bleed, wiped in one over the other, under the ribbon and the frames */}
         <div className="absolute inset-0 z-0" aria-hidden="true">
           <div data-field="lone" className="absolute inset-0 bg-pkf-sky" />
@@ -538,9 +549,14 @@ function PinnedStory() {
           <div data-field="pov" className="absolute inset-0 bg-pkf-magenta" />
         </div>
 
+        {/* (no background ribbon piece here: the story's own ribbon is this section's ribbon, and its words change under
+            it as the story plays) */}
+
         {/* the ribbon, over the colour fields and behind the people and words: one thread (3D when the device can draw it) */}
         <div className="absolute inset-0 z-[1]">
-          <StoryThread ref={ribbonRef} anchors={DESK_PATH} px={deskPx} loopR={deskLoop} tone="sun" className="absolute inset-0" />
+          {/* 10 Dec 2026: no ribbon on the pinned story. Always whole (Simone: a ribbon never visibly ends) it either
+              looped behind the reasons' big numbers or lay along the foot of every chapter as a stripe, so the story
+              plays without one; the page's background ribbon (thread.tsx) carries on in the sections around it. */}
         </div>
 
         {/* the four people, over the ribbon */}
@@ -865,7 +881,7 @@ function ScrollStory() {
       tl.fromTo(cards, { ...poseVars(M_NEAR, M_NEAR, box) }, { ...poseVars(M_APART, M_NEAR, box), duration: 1, ease: "power1.inOut", stagger: 0.04 }, 0.15);
       const rib = { h: 0 };
       tl.fromTo(rib, { h: 0 }, { h: 1.2, duration: 0.6, ease: "power1.out", immediateRender: false }, 0.7);
-      return () => tipRef.current?.setKeys(0, rib.h);
+      return () => tipRef.current?.setKeys(0, 2); // always whole: both ends off the screen (never a visible end)
     },
     { start: "top 70%", end: "bottom 45%" },
   );
@@ -894,7 +910,7 @@ function ScrollStory() {
       tl.fromTo(rib, { h: 0 }, { h: 3, duration: 1.3, ease: "power1.inOut", immediateRender: false }, 0.3);
       tl.fromTo(cards, { ...poseVars(M_FROM, M_TOGETHER, box) }, { ...poseVars(M_TOGETHER, M_TOGETHER, box), duration: 0.9, ease: "power3.out", stagger: 0.07 }, 0.45);
       tl.fromTo(q("[data-together]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, stagger: 0.1 }, 1.3);
-      return () => loopRef.current?.setKeys(0, rib.h);
+      return () => loopRef.current?.setKeys(0, 3); // always whole: both ends off the screen
     },
     { start: "top 75%", end: "bottom 70%" },
   );
@@ -910,7 +926,7 @@ function ScrollStory() {
       tl.fromTo(q("[data-rise]"), { yPercent: 112 }, { yPercent: 0, duration: 0.4, ease: "power2.out" }, 0.2);
       tl.fromTo(q("[data-clip]"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power3.inOut", stagger: 0.15 }, 0.45);
       tl.fromTo(rib, { h: 0 }, { h: 2, duration: 1, ease: "power1.inOut", immediateRender: false }, 0.5);
-      return () => prRib.current?.setKeys(0, rib.h);
+      return () => prRib.current?.setKeys(0, 2); // always whole: both ends off the screen
     },
     { start: "top 80%", end: "bottom 75%" },
   );
@@ -924,7 +940,7 @@ function ScrollStory() {
       tl.fromTo(q("[data-slide]"), { x: 80, clipPath: "inset(0% 0% 0% 100%)" }, { x: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 0.45, ease: "power3.out" }, 0.25);
       tl.fromTo(rib, { h: 0 }, { h: 2, duration: 0.9, ease: "power1.inOut", immediateRender: false }, 0.35);
       tl.fromTo(q("[data-pop]"), { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.3, ease: "back.out(2)", stagger: 0.04 }, 0.8);
-      return () => worldRib.current?.setKeys(rib.t, rib.h);
+      return () => worldRib.current?.setKeys(0, 2); // always whole: both ends off the screen
     },
     { start: "top 80%", end: "bottom 80%", deps: [logos.length] },
   );
@@ -933,7 +949,9 @@ function ScrollStory() {
   const whole = reduce ? 1 : undefined;
 
   return (
-    <section ref={ref} aria-label={c.label} className="relative overflow-hidden bg-white pb-16 text-pkf-navy md:pb-24">
+    <section ref={ref} aria-label={c.label} className="relative isolate overflow-hidden bg-white pb-16 text-pkf-navy md:pb-24">
+      {/* the page's long ribbon (thread.tsx, piece 1) */}
+      <ThreadPiece k={1} />
       {/* 1. connected */}
       <div ref={openRef} className="relative pt-4">
         {/* a little shorter on a short phone, so the opening line is whole on the first screen */}

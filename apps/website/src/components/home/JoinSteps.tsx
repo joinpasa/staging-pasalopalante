@@ -4,7 +4,6 @@ import { useLanguage } from "@shared/contexts/LanguageContext";
 import { smoothScrollTo } from "@shared/lib/smoothScrollTo";
 import { openAppInBrowser } from "@shared/lib/installTrigger";
 import { gsap } from "@/lib/motion";
-import { pt } from "@/lib/ribbon";
 import LoopVideo from "@/components/brand/LoopVideo";
 import PhotoStack from "@/components/brand/PhotoStack";
 import QuickPledgeForm from "@/components/commit/QuickPledgeForm";
@@ -15,6 +14,7 @@ import handsCut from "@/assets/home/hands-card-cut.webp";
 import { useHomeCopy } from "./copy";
 import { FadeUp, FieldWipe, RiseHeadline, useScrubEach } from "./motion";
 import { HANDLES } from "./socials";
+import { ThreadPiece } from "./thread";
 
 // Chin's order (2 Dec 2026): follow and share, register your pledge, then amplify through the four pillars.
 
@@ -27,8 +27,8 @@ const STEP_GAP = 22; // each later card sticks this much lower, so the edges of 
  * and behind the man's foot, then crosses over the giving arm (the in-front copy) and leaves on the right. Fractions
  * of the photo box (3:4). The card itself (x 0.42-0.63, y 0.57-0.71) is kept clear.
  */
-const HANDOFF = [pt(-0.32, 0.66), pt(0.58, 0.82), pt(1.22, 0.6)];
-const HANDOFF_FRONT = [{ x: 0.7, y: 0.6, w: 0.7, h: 0.4 }];
+// (10 Dec 2026: the hand-off photo's own ribbon, which crossed in front of the photo, is gone; the page's background
+// ribbon, thread.tsx, passes behind it instead. Simone: a ribbon never covers a picture.)
 
 type Tone = { card: string; text: string; num: string };
 const TONES: Tone[] = [
@@ -142,6 +142,8 @@ export default function JoinSteps() {
       <section id="how-it-works" className="relative isolate scroll-mt-[72px] bg-white pb-16 pt-16 md:pb-24 md:pt-24">
         {/* an orange field wipes in from the right after the sky Meditation Day part; the steps' own cards stay gold, sky and magenta */}
         <FieldWipe tone="bg-pkf-orange" from="right" />
+        {/* the page's long ribbon (thread.tsx, piece 3) */}
+        <ThreadPiece k={3} />
         <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
           {/* the last chapter of the "why" story (Chin's order): your turn, then join, follow and share, pledge, amplify */}
           <FadeUp>
@@ -189,10 +191,14 @@ export default function JoinSteps() {
       {/* Step 2, right here: the hand-off photo, on white with a sky block behind it, and the pledge form.
           The photo stays in view (sticky) while the long form scrolls past, so no empty colour field opens up.
           overflow-clip, not overflow-hidden: a hidden overflow would switch the sticky photo off. */}
-      <section aria-labelledby="pledge-heading" className="relative overflow-clip bg-white">
+      <section aria-labelledby="pledge-heading" className="relative isolate overflow-clip bg-white">
+        {/* the page's long ribbon (thread.tsx, piece 4) */}
+        <ThreadPiece k={4} />
         <div className="grid lg:min-h-[100svh] lg:grid-cols-2">
           <div className="relative flex items-start justify-center px-5 pb-6 pt-14 md:px-10 lg:pb-24 lg:pt-24">
-            <div className="relative lg:sticky lg:top-[110px]">
+            {/* (data-thread-avoid-sticky: on a computer the photo slides with the page, so the background ribbon can't
+                hide behind it and keeps clear instead) */}
+            <div data-thread-avoid-sticky className="relative lg:sticky lg:top-[110px]">
               <span aria-hidden="true" className="absolute -bottom-5 -start-5 h-[62%] w-[78%] bg-pkf-sky md:-bottom-7 md:-start-7" />
               <PhotoStack
                 src={hands}
@@ -200,21 +206,6 @@ export default function JoinSteps() {
                 alt={c.photoAlt}
                 aspect={3 / 4}
                 className="w-[min(78vw,470px,36svh)] shadow-[0_40px_70px_-40px_rgba(14,35,75,0.7)] lg:w-[min(36vw,calc((100svh-190px)*0.75),560px)]"
-                ribbon={{
-                  anchors: HANDOFF,
-                  front: HANDOFF_FRONT,
-                  tone: "ember",
-                  wmin: 62,
-                  wmax: 80,
-                  tip: 200,
-                  px: 62,
-                  pxSmall: 40,
-                  base: 640,
-                  minScale: 0.62,
-                  scrub: true,
-                  scrubStart: "top 85%",
-                  scrubEnd: "center 45%",
-                }}
               >
                 <span className="tag-bar tag-bar--gold tag-tilt-l absolute start-[6%] top-[5%] text-xl font-extrabold md:text-2xl">{c.photoTag}</span>
               </PhotoStack>

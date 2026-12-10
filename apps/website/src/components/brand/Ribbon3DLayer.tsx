@@ -147,6 +147,10 @@ export interface Ribbon3DLayerProps extends Ribbon3DOptions {
   width: number;
   height: number;
   tone: RibbonTone;
+  /** own colours [start, end] (see Ribbon's `colors`): start at the first anchor, end at the last */
+  colors?: readonly [string, string];
+  /** with colors: the viewBox heights of the two colours (they run straight down between them) */
+  colorsY?: readonly [number, number];
   reverse: boolean;
   preserveAspectRatio: string;
   animate: boolean;
@@ -354,7 +358,7 @@ export function Ribbon3DLayer(props: Ribbon3DLayerProps) {
       // look B: the ribbon's own twist places, else one where it shows best (an explicit "none" or twist list on the
       // ribbon still wins); only a "free" twist depends on what can be seen
       const twists = satin ? (satin.twists ?? (p.twists === "none" || Array.isArray(p.twists) ? p.twists : "free")) : p.twists;
-      const key = JSON.stringify([p.anchors, p.geo, p.tone, p.reverse, p.twists, p.bank, p.sheen, satin, satin && p.ring, twists === "free" && view, m.wraps.map((w) => [w.shape.kind, "rect" in w.shape ? w.shape.rect : w.shape, w.over, w.front])]);
+      const key = JSON.stringify([p.anchors, p.geo, p.tone, p.colors, p.colorsY, p.reverse, p.twists, p.bank, p.sheen, satin, satin && p.ring, twists === "free" && view, m.wraps.map((w) => [w.shape.kind, "rect" in w.shape ? w.shape.rect : w.shape, w.over, w.front])]);
       if (key !== lastKey) {
         lastKey = key;
         strip =
@@ -362,7 +366,7 @@ export function Ribbon3DLayer(props: Ribbon3DLayerProps) {
             ? ringStrip(p.ring, { ...p.geo, reverse: p.reverse }, { twists: satin.twists, twistLength: satin.twistLength })
             : ribbonStrip(
                 p.anchors,
-                { ...p.geo, reverse: p.reverse },
+                { ...p.geo, reverse: p.reverse, gradAlong: !!p.colors, gradY: p.colors ? p.colorsY : undefined },
                 {
                   twists,
                   twistLength: satin?.twistLength,
@@ -377,7 +381,7 @@ export function Ribbon3DLayer(props: Ribbon3DLayerProps) {
         // for checking by eye or by script: which side each pass over a wrap took, and the look
         canvas.dataset.passes = strip.passes.map(([w, , , side]) => `${w}:${side}`).join(" ");
         canvas.dataset.look = satin ? (p.ring ? "B ring" : "B") : "A";
-        const [c0, c1] = RIBBON_GRADIENTS[p.tone];
+        const [c0, c1] = p.colors ?? RIBBON_GRADIENTS[p.tone];
         scene.setStrip(strip, { c0, c1 }, p.sheen ?? 0.12, !!satin);
         scene.setOccluders(m.occ);
         // the contact shadow falls on the photos the ribbon passes in front of
@@ -618,7 +622,7 @@ export function Ribbon3DLayer(props: Ribbon3DLayerProps) {
   }, [props.animate, props.scrub, props.scrubStart, props.scrubEnd]);
 
   // new shape, colours or wraps: rebuild (cheap; the scene is reused)
-  const key = JSON.stringify([props.anchors, props.geo, props.tone, props.reverse, props.twists, props.bank, props.sheen, props.satin, props.ring, props.width, props.height]);
+  const key = JSON.stringify([props.anchors, props.geo, props.tone, props.colors, props.colorsY, props.reverse, props.twists, props.bank, props.sheen, props.satin, props.ring, props.width, props.height]);
   useEffect(() => {
     api.current?.rebuild();
   }, [key]);
