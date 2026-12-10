@@ -462,3 +462,13 @@ export const RIBBON_MIDS: Record<RibbonTone, string> = {
   sunset: "#fe6a08",
   pasalo: "#ff8800",
 };
+
+/**
+ * THICKNESS: the widest part of a ribbon on screen, in CSS px, by viewport width (Simone, 24 Nov and 9 Dec 2026:
+ * thick, never thin; "make sure mobile friendly"). Phones 22 to 32, tablets 30 to 60, desktops 50 to 92.
+ */
+export function thickness(vw: number): [number, number] {
+  if (vw < 640) return [22, 32];
+  if (vw < 1100) return [30, 60];
+  return [50, 92];
+}

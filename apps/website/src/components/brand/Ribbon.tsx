@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { RIBBON_GRADIENTS, RIBBON_MIDS, progressRange, ribbonDepthOn, ribbonOriginal, type RibbonProgress, ribbonGeometry, type Anchor, type RibbonOptions, type RibbonTone } from "@/lib/ribbon";
+import { RIBBON_GRADIENTS, RIBBON_MIDS, progressRange, ribbonDepthOn, ribbonOriginal, type RibbonProgress, ribbonGeometry, thickness, type Anchor, type RibbonOptions, type RibbonTone } from "@/lib/ribbon";
 import type { DepthOptions } from "@/lib/ribbonDepth";
 import { gsap, ScrollTrigger } from "@/lib/motion";
 import { ribbonMid } from "@/lib/ribbon3d/geometry";
@@ -521,12 +521,5 @@ function GlintStops() {
   );
 }
 
-/**
- * THICKNESS: the widest part of a ribbon on screen, in CSS px, by viewport width (Simone, 24 Nov and 9 Dec 2026:
- * thick, never thin; "make sure mobile friendly"). Phones 22 to 32, tablets 30 to 60, desktops 50 to 92.
- */
-export function thickness(vw: number): [number, number] {
-  if (vw < 640) return [22, 32];
-  if (vw < 1100) return [30, 60];
-  return [50, 92];
-}
+// THICKNESS lives in lib/ribbon.ts (so the homepage ribbon planner can use it in a worker); kept exported from here
+export { thickness };
