@@ -17,6 +17,7 @@ import { EASE } from "@/lib/motion";
 import Thread from "@/components/redesign/meditation/Thread";
 import CareLabel from "./CareLabel";
 import ShareButtons from "./ShareButtons";
+import { useCloset } from "./closet";
 import Tape from "./Tape";
 import { CAMPAIGN, MOST, ROLES, START, STOPS, type Role } from "./config";
 import { useFashionCopy } from "./copy";
@@ -41,6 +42,7 @@ export default function Pledge() {
   const queryClient = useQueryClient();
   const band = useRef<HTMLDivElement>(null);
   const formTop = useRef<HTMLDivElement>(null);
+  const closet = useCloset();
 
   const [mode, setMode] = useState<Mode>("organization");
   const [count, setCount] = useState<number>(START.organization);
@@ -140,7 +142,7 @@ export default function Pledge() {
 
   async function keepLabel(d: Done) {
     try {
-      await saveLabel(await drawLabel({ name: d.name, count: d.count, m }), m.share.text);
+      await saveLabel(await drawLabel({ name: d.name, count: d.count, closet, m }), m.share.text);
       trackEvent("fashion_label_saved");
     } catch {
       toast.error(m.pledge.error);

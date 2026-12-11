@@ -55,30 +55,36 @@ export default function Numbers() {
 
   return (
     <section className="md-sec relative bg-white" aria-label={m.numbers.world}>
-      <div className="fk-wrap pb-6 pt-20 md:pt-28 lg:pt-36">
+      <div className="fk-wrap pb-16 pt-20 md:pb-24 md:pt-28 lg:pt-36">
         <Statement />
-        <div className="mt-16 flex flex-wrap justify-between gap-x-12 gap-y-12 md:mt-24">
+      </div>
+      <div className="fk-split fk-split--totals">
+        <div className="fk-split__la">
           <FadeUp>
-            <p className="fk-label text-pkf-magenta">{m.numbers.fashion}</p>
+            <p className="fk-label">{m.numbers.fashion}</p>
             {acts > 0 ? (
               <>
-                <p className="fk-figure text-pkf-magenta"><RollingNumber value={acts} locale={m.locale} /></p>
+                <p className="fk-figure fk-gold"><RollingNumber value={acts} locale={m.locale} /></p>
                 <p className="fk-note">{fashionNote(m, fashion!)}</p>
               </>
             ) : (
               <>
-                <p className="fk-figure fk-serif text-pkf-magenta">{m.numbers.fashionNone}</p>
+                <p className="fk-figure fk-serif fk-gold">{m.numbers.fashionNone}</p>
                 <p className="fk-note">{m.numbers.fashionNoneNote}</p>
               </>
             )}
           </FadeUp>
+        </div>
+        <div className="fk-split__kf">
           <FadeUp delay={0.1}>
-            <p className="fk-label text-pkf-navy">{m.numbers.world}</p>
-            <p className="fk-figure text-pkf-navy"><RollingNumber value={world} locale={m.locale} placeholder="…" /></p>
+            <p className="fk-label">{m.numbers.world}</p>
+            <p className="fk-figure"><RollingNumber value={world} locale={m.locale} placeholder="…" /></p>
             <p className="fk-note">{m.numbers.worldNote}</p>
           </FadeUp>
         </div>
-        <div ref={tapeRef} className="mt-14 md:mt-20">
+      </div>
+      <div className="fk-wrap pb-6">
+        <div ref={tapeRef} className="pt-16 md:pt-20">
           <Tape
             at={at}
             className="fk-tape--slow"

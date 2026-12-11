@@ -30,12 +30,15 @@ export const MOST = { organization: 1_000_000_000, individual: 10_000 } as const
 const P = "/fashion/";
 export const PHOTOS = {
   wings: { avif: `${P}wings-1920.avif`, avifSmall: `${P}wings-1200.avif`, webp: `${P}wings-1920.webp`, webpSmall: `${P}wings-1200.webp` },
-  pink: `${P}look-pink.webp`,
-  gold: `${P}look-gold.webp`,
-  blue: `${P}look-blue.webp`,
-  orange: `${P}look-orange.webp`,
   hands: `${P}hand-in-hand.webp`,
 };
+/** The gowns on each pillar's rail, in the order of copy.ts's pillars (their words are there too). */
+export const RACKS = [
+  [`${P}look-pink.webp`, `${P}rack-pink-2.webp`, `${P}rack-pink-3.webp`],
+  [`${P}look-blue.webp`, `${P}rack-blue-2.webp`, `${P}rack-blue-3.webp`],
+  [`${P}look-gold.webp`, `${P}rack-gold-2.webp`, `${P}rack-gold-3.webp`],
+  [`${P}look-orange.webp`, `${P}rack-orange-2.webp`, `${P}rack-orange-3.webp`],
+];
 export const LAFC_LOGO = `${P}la-fashion-closet.webp`;
 export const LAFC_LOGO_SIZE = { width: 1108, height: 332 };
 export const KF_LOGO_WHITE = "/logo-PKF-white-horizontal@2x.png";

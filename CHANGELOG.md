@@ -10,6 +10,7 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ## 2026-12-11 — sim1
 
+- **The fashion page has a new look and the four pillars of kindness.** (Simone, 11 Dec.) At passkindnessforward.com/fashion the four "looks" are now Recognition, Belonging, Opportunity and Elevation, each with something kind to do. The page is half LA Fashion Closet's colours and half ours, and there is more to tap and swipe on a phone: a zip to pull, rails of gowns, tags that turn over, and a front-row chair to pick. Still not in the menu.
 - **A pledge page for the fashion world, with LA Fashion Closet.** (Simone, 11 Dec.) It's at passkindnessforward.com/fashion, in English and Spanish. Pledges made there count in our total, and the page keeps its own count too. LA Fashion Closet gets a private page to follow them. It isn't in the menu yet and search engines are asked to leave it out.
 - **Learning Planet Institute joins the partners shown first.** (Simone, 11 Dec.) It takes a place in the partner logos in the homepage story and at the top of the Partners page, and its logo file lost the empty margin that made it look small.
 - **The pledge form shows one total.** (Simone, 11 Dec.) The "Big pledges" row under the count on the homepage is gone, and the pages that quoted one partner's pledge no longer give the figure. The count of all pledges and the 1 billion goal stay.

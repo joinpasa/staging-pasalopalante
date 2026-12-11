@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
-import { KF_LOGO_COLOUR } from "./config";
+import { useCloset } from "./closet";
+import { KF_LOGO_COLOUR, LAFC_LOGO, LAFC_LOGO_SIZE } from "./config";
 import { useFashionCopy } from "./copy";
-import { CARE_PATHS } from "./label";
+import { careLines } from "./label";
 
 const BIG = 54;
 
@@ -12,6 +13,7 @@ const BIG = 54;
  */
 export default function CareLabel({ name, count, sewn }: { name: string; count: number; sewn: boolean }) {
   const m = useFashionCopy();
+  const lines = careLines(m, useCloset());
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
   const speed = useVelocity(scrollY);
@@ -47,17 +49,20 @@ export default function CareLabel({ name, count, sewn }: { name: string; count: 
         <p className="fk-care__n tabular">{count.toLocaleString(m.locale)}</p>
         <p className="fk-care__acts">{count === 1 ? m.label.act : m.label.acts}</p>
         <ul className="fk-care__list">
-          {m.label.care.map((line, i) => (
-            <li key={line}>
+          {lines.map((line) => (
+            <li key={line.text}>
               <svg viewBox="0 0 32 32" aria-hidden="true">
-                <path d={CARE_PATHS[i]} />
+                <path d={line.path} />
               </svg>
-              {line}
+              {line.text}
             </li>
           ))}
         </ul>
         <p className="fk-care__foot fk-serif">{m.label.foot}</p>
-        <p className="fk-care__with">{m.label.with} LA Fashion Closet</p>
+        <div className="fk-care__la">
+          <p className="fk-care__with">{m.label.with}</p>
+          <img src={LAFC_LOGO} alt="LA Fashion Closet" {...LAFC_LOGO_SIZE} loading="lazy" />
+        </div>
       </motion.div>
     </div>
   );

@@ -1,52 +1,41 @@
 import { useRef } from "react";
 import { ArrowUpRight, Instagram } from "lucide-react";
 import { Link } from "react-router-dom";
-import { FadeUp, PhotoReveal } from "@/components/home/motion";
+import { FadeUp } from "@/components/home/motion";
 import { HANDLES } from "@/components/redesign/act/FollowShare";
 import Thread from "@/components/redesign/meditation/Thread";
-import { KF_LOGO_WHITE, LAFC_INSTAGRAM, LAFC_LOGO, LAFC_LOGO_SIZE, LAFC_URL, PHOTOS, PRESS_URL } from "./config";
+import { LAFC_INSTAGRAM, LAFC_URL, PRESS_URL } from "./config";
 import { useFashionCopy } from "./copy";
 import ShareButtons from "./ShareButtons";
 
-/** Who is behind it: both logos and what each organisation brings, on the evening navy LA Fashion Closet's logo needs. */
+/** Who is behind it: what each organisation brings, half and half. */
 export function Together() {
   const m = useFashionCopy();
   return (
     <section aria-labelledby="fk-together" className="fk-together">
-      <div className="fk-wrap grid items-center gap-12 py-20 md:py-28 lg:grid-cols-[6fr_5fr] lg:gap-20 lg:py-36">
-        <div>
+      <h2 id="fk-together" className="sr-only">
+        {m.together.title}
+      </h2>
+      <div className="fk-split">
+        <div className="fk-split__kf fk-split__kf--white">
           <FadeUp>
-            <h2 id="fk-together" className="fk-h2 text-white">
-              {m.together.title1} <span className="fk-serif fk-gold">{m.together.title2}</span>
-            </h2>
-          </FadeUp>
-          <div className="mt-12 grid gap-11">
-            <FadeUp>
-              <img src={LAFC_LOGO} alt="LA Fashion Closet" {...LAFC_LOGO_SIZE} loading="lazy" className="h-auto w-[230px] max-w-[70%]" />
-              <p className="fk-body mt-5 text-white">{m.together.lafc}</p>
-            </FadeUp>
-            <FadeUp>
-              <img src={KF_LOGO_WHITE} alt="Kindness Forward" width={1098} height={320} loading="lazy" className="h-auto w-[210px] max-w-[65%]" />
-              <p className="fk-body mt-5 text-white">{m.together.kf}</p>
-            </FadeUp>
-          </div>
-          <FadeUp className="mt-11 flex flex-wrap gap-x-9 gap-y-3 text-[1.05rem]">
-            <a href={LAFC_URL} target="_blank" rel="noopener noreferrer" className="fk-linkline">
-              {m.together.visit}
-              <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
-            <Link to={PRESS_URL} className="fk-linkline">
+            <p className="fk-body">{m.together.kf}</p>
+            <Link to={PRESS_URL} className="fk-linkline fk-linkline--navy mt-6">
               {m.together.press}
               <ArrowUpRight size={18} aria-hidden="true" />
             </Link>
           </FadeUp>
         </div>
-        <div>
-          <PhotoReveal src={PHOTOS.hands} alt={m.together.photoAlt} className="aspect-[6/7] w-full rounded-[6px]" from="bottom" objectPosition="50% 0" />
+        <div className="fk-split__la">
           <FadeUp>
-            <blockquote className="mt-7">
-              <p className="fk-serif fk-gold text-[1.9rem] leading-[1.15] md:text-[2.3rem]">{m.together.quote}</p>
-              <footer className="mt-3 text-[1rem] font-semibold text-white">{m.together.quoteBy}</footer>
+            <p className="fk-body">{m.together.lafc}</p>
+            <a href={LAFC_URL} target="_blank" rel="noopener noreferrer" className="fk-linkline mt-6">
+              {m.together.visit}
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </a>
+            <blockquote className="mt-10">
+              <p className="fk-serif fk-gold text-[1.9rem] leading-[1.15] md:text-[2.4rem]">{m.together.quote}</p>
+              <footer className="mt-3 text-[1rem] font-semibold">{m.together.quoteBy}</footer>
             </blockquote>
           </FadeUp>
         </div>

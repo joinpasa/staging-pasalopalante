@@ -5,7 +5,7 @@ body:has(.ft-root) #scalesmart-widget-host { display: none !important; }
 .ft-wrap { margin: 0 auto; width: 100%; max-width: 1240px; padding: 0 20px; }
 @media (min-width: 768px) { .ft-wrap { padding: 0 40px; } }
 
-.ft-top { background: #0e234b; }
+.ft-top { background: var(--la-noir); }
 .ft-top .ft-wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 84px; padding-top: 12px; padding-bottom: 12px; }
 .ft-top .fk-lockup { margin: 0; }
 .ft-top .fk-lockup__kf { width: clamp(104px, 12vw, 138px); }

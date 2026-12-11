@@ -3,8 +3,9 @@ import type { MotionValue } from "framer-motion";
 import { prefersReducedMotion } from "@/lib/motion";
 
 /*
- * The navy satin curtain at the top of /fashion, drawn by one small fragment shader on a transparent canvas laid over
- * the photo. Two drapes on a wide screen, one drape from the top on a phone. Folds are counted per drape, so as a
+ * The satin curtain at the top of /fashion, drawn by one small fragment shader on a transparent canvas laid over the
+ * photo: LA Fashion Closet's black on one side, Kindness Forward's magenta on the other. Two drapes on a wide screen; on
+ * a phone one black drape from the top with a magenta one just below its hem. Folds are counted per drape, so as a
  * drape is pulled aside the same folds squeeze into less room and deepen, the way real cloth gathers. It costs one
  * screen-sized quad, runs only while the opening is on screen, and is drawn below the screen's full resolution
  * because cloth is soft. Reduced motion: no sway, but it still opens with the scroll. No WebGL: the CSS drapes in
@@ -32,7 +33,7 @@ float fold(float u, float y, float s){
 float weave(vec2 q){ return fract(sin(dot(floor(q),vec2(12.9898,78.233)))*43758.5453); }
 
 // one drape: x px in from its outer side, its width w px, how far down y 0..1, how many folds, a seed
-vec3 cloth(float x, float w, float y, float n, float s, vec2 q, float lit){
+vec3 cloth(float x, float w, float y, float n, float s, vec2 q, float lit, float hot){
   float rip = 0.;
   vec2 d = q-P.xy;
   float r = length(d)/D;
@@ -47,12 +48,13 @@ vec3 cloth(float x, float w, float y, float n, float s, vec2 q, float lit){
   float diff = clamp(dot(N,L),0.,1.);
   float spec = pow(clamp(dot(N,normalize(L+vec3(0.,0.,1.))),0.,1.),22.);
   float glint = pow(clamp(dot(N,normalize(vec3(.62,.3,.8)+vec3(0.,0.,1.))),0.,1.),30.);
-  vec3 deep=vec3(.016,.047,.118), navy=vec3(.055,.137,.294), mid=vec3(.094,.247,.486), sheen=vec3(.36,.66,.93);
+  vec3 deep=mix(vec3(.012,.011,.013),vec3(.36,.02,.15),hot), base=mix(vec3(.052,.049,.052),vec3(.847,.106,.376),hot);
+  vec3 mid=mix(vec3(.190,.165,.145),vec3(.955,.300,.540),hot), sheen=mix(vec3(.83,.65,.46),vec3(1.,.62,.76),hot);
   float ao = smoothstep(-1.05,.35,h);
-  vec3 c = mix(deep,navy,smoothstep(.12,.72,diff));
+  vec3 c = mix(deep,base,smoothstep(.12,.72,diff));
   c = mix(c,mid,smoothstep(.62,1.,diff)*mix(.95,.55,lit));
   c += sheen*spec*mix(.46,.13,lit);
-  c += vec3(.95,.55,.75)*glint*mix(.10,.03,lit);
+  c += mix(vec3(.90,.30,.50),vec3(1.,.8,.5),hot)*glint*mix(.12,.03,lit);
   c *= mix(.62,1.,ao);
   c *= 1.+(weave(q*vec2(1.,.5)/max(1.,D*.75))-.5)*.035;
   return c;
@@ -77,19 +79,25 @@ void main(){
     float k=q.x/R.x;
     float hem=H*R.y+D*(7.*sin(k*6.28318*2.5+T*.6)+4.*sin(k*6.28318*5.+1.)+V*60.*sin(k*3.14159));
     float d=hem-q.y;
-    vec3 c=cloth(q.x+R.x*.1,R.x*1.2,y*R.y/max(hem,1.)*.8,5.,.6,q,C);
+    // the magenta drape under it, showing below the black one's hem
+    float low=hem+D*(30.+6.*sin(k*6.28318*3.+T*.5))*smoothstep(.05,.3,H);
+    float e=low-q.y, under=smoothstep(-.75,.75,e);
+    vec3 m=cloth(q.x+R.x*.1,R.x*1.2,y,6.5,2.1,q,0.,1.)*mix(.6,1.,smoothstep(0.,16.*D,e));
+    float ms=(1.-under)*.5*exp(min(e,0.)/(22.*D));
+    vec4 b=vec4(m*under,under+ms*(1.-under));
+    vec3 c=cloth(q.x+R.x*.1,R.x*1.2,y*R.y/max(hem,1.)*.8,5.,.6,q,C,0.);
     c*=mix(.55,1.,smoothstep(0.,26.*D,d));
     vec4 g=braid(d,q.x,.6+.4*sin(k*6.28318*5.));
     c=mix(c,g.rgb,g.a);
     float in_=smoothstep(-.75,.75,d);
-    float sh=(1.-in_)*.5*exp(d/(26.*D));
-    o=vec4(c*in_,in_+sh*(1.-in_));
+    float sh=.5*exp(min(d,0.)/(14.*D));
+    o=vec4(c*in_,in_)+(1.-in_)*(vec4(0.,0.,0.,sh)+(1.-sh)*b);
   } else {
     float sway=V*y*y*.05+.0035*sin(y*6.+T*.7)*y;
     float l=(tie(y,E.x,E.y)+sway)*R.x, r=(tie(y,E.z,E.w)+sway)*R.x;
     float dl=l-q.x, dr=q.x-r;
     if(dl>-90.*D && dl>dr){
-      vec3 c=cloth(q.x,max(l,1.),y,9.,0.,q,C);
+      vec3 c=cloth(q.x,max(l,1.),y,9.,0.,q,C,0.);
       c*=mix(.5,1.,smoothstep(0.,34.*D,dl));
       vec4 g=braid(dl,q.y,.8);
       c=mix(c,g.rgb,g.a);
@@ -97,7 +105,7 @@ void main(){
       float sh=(1.-in_)*.55*exp(dl/(22.*D));
       o=vec4(c*in_,in_+sh*(1.-in_));
     } else if(dr>-90.*D){
-      vec3 c=cloth(R.x-q.x,max(R.x-r,1.),y,4.5,2.4,q,0.);
+      vec3 c=cloth(R.x-q.x,max(R.x-r,1.),y,4.5,2.4,q,0.,1.);
       c*=mix(.5,1.,smoothstep(0.,34.*D,dr));
       vec4 g=braid(dr,q.y+9.,.8);
       c=mix(c,g.rgb,g.a);

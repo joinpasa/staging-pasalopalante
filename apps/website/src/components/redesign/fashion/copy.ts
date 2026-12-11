@@ -42,51 +42,116 @@ const copy = {
     tapeLabel: c("How far the world has come towards one billion acts of kindness", "Cuánto ha avanzado el mundo hacia los mil millones de actos de bondad"),
   },
 
-  looks: {
-    title: c("This season's looks", "Los looks de esta temporada"),
-    look: c("Look", "Look"),
+  // the campaign's message, which opens the four pillars
+  fabric: {
+    fashion1: c("Fashion", "Moda"),
+    fashion2: c("beyond borders", "más allá de las fronteras"),
+    kindness1: c("Kindness", "Bondad"),
+    kindness2: c("without borders", "sin fronteras"),
+    pull: c("Pull the zip", "Baja el zíper"),
+    close: c("Zip it back up", "Sube el zíper"),
+    photoAlt: c("Two models in bright floral dresses walking the Cannes runway hand in hand and smiling", "Dos modelos con vestidos de flores de colores caminan de la mano y sonríen en la pasarela de Cannes"),
+    power: c(
+      "Beyond the garments, the glamour and the global stages, fashion has the extraordinary power to influence humanity. Let's use that influence to change more than what people wear. Let's change what is possible for one another.",
+      "Más allá de las prendas, el glamour y los grandes escenarios, la moda tiene el extraordinario poder de influir en la humanidad. Usemos esa influencia para cambiar algo más que la ropa que llevamos. Cambiemos lo que es posible para los demás.",
+    ),
+    standards: c(
+      "Fashion already has the power to set global trends. This kindness season, let's set global standards for how people treat one another.",
+      "La moda ya tiene el poder de marcar tendencias en todo el mundo. En esta temporada de la bondad, marquemos también la pauta de cómo nos tratamos.",
+    ),
+    not: c(
+      "Not kindness for the cameras. Not kindness for the runway. Kindness as the very fabric of the fashion industry.",
+      "No una bondad para las cámaras. No una bondad para la pasarela. La bondad como el tejido mismo de la industria de la moda.",
+    ),
+    title1: c("The fabric", "El tejido"),
+    title2: c("of kindness", "de la bondad"),
+    sub: c("Four ways we can change fashion from within.", "Cuatro maneras de cambiar la moda desde adentro."),
+  },
+
+  // the four pillars of kindness, in this order on purpose: each one's `feel` is what the person on the other side can say
+  pillars: {
+    title: c("The four pillars of kindness", "Los cuatro pilares de la bondad"),
+    inAction: c("Kindness in action", "La bondad en acción"),
+    add: c("Add to my closet", "Guardar en mi clóset"),
+    added: c("In my closet", "En mi clóset"),
+    seeLabel: c("See my label", "Ver mi etiqueta"),
+    // {n} is how many of the four
+    count: c("{n} of the 4 pillars in your closet", "{n} de los 4 pilares en tu clóset"),
+    rack: c("Looks from LA Fashion Closet's runways", "Looks de las pasarelas de LA Fashion Closet"),
+    prev: c("Previous look", "Look anterior"),
+    next: c("Next look", "Look siguiente"),
     list: [
       {
-        where: c("Backstage", "Detrás del telón"),
-        title: c("Thank the people nobody sees", "Da las gracias a quienes nadie ve"),
+        title1: c("See the", "Mira a quien"),
+        title2: c("unseen", "nadie ve"),
+        need: c("Recognition", "Reconocimiento"),
         body: c(
-          "Dressers, seamstresses, runners and drivers make every show happen. Learn someone's name today and thank them in front of everyone.",
-          "Quienes visten, cosen, corren y conducen hacen posible cada desfile. Apréndete hoy el nombre de alguien y dale las gracias delante de todos.",
+          "Recognise the talent, humanity and contributions of those who rarely receive the applause. From the seamstress to the emerging designer, everyone deserves to be seen.",
+          "Reconoce el talento, la humanidad y el aporte de quienes casi nunca reciben los aplausos. Desde quien cose hasta quien empieza a diseñar, toda persona merece que la vean.",
         ),
-        alt: c("A model in a bright pink ball gown in front of a grand staircase in Los Angeles", "Una modelo con un vestido de gala rosa intenso ante una gran escalera en Los Ángeles"),
-        place: c("Los Angeles, 2026", "Los Ángeles, 2026"),
+        action: c("Acknowledge someone whose contribution often goes unnoticed.", "Reconoce a alguien cuyo aporte suele pasar desapercibido."),
+        feel: c("I matter", "Yo importo"),
+        photos: [
+          { alt: c("A model in a bright pink ball gown in front of a grand staircase in Los Angeles", "Una modelo con un vestido de gala rosa intenso ante una gran escalera en Los Ángeles"), place: c("Los Angeles, 2026", "Los Ángeles, 2026") },
+          { alt: c("A model in a loose pink satin suit walking the Los Angeles runway", "Modelo con un conjunto suelto de satén rosa en la pasarela de Los Ángeles"), place: c("Los Angeles, 2026", "Los Ángeles, 2026") },
+          { alt: c("A model on the Cannes runway spreading the great pink wings of a beaded gown", "Modelo en la pasarela de Cannes abriendo las grandes alas rosas de un vestido bordado"), place: c("Cannes, 2026", "Cannes, 2026") },
+        ],
       },
       {
-        where: c("In the studio", "En el taller"),
-        title: c("Open the door for someone new", "Abre la puerta a alguien nuevo"),
+        title1: c("Make", "Haz"),
+        title2: c("room", "espacio"),
+        need: c("Belonging", "Pertenencia"),
         body: c(
-          "Give a student or a young designer an hour of your time, the roll of fabric you won't use, or an introduction they could never get alone.",
-          "Regálale a un estudiante o a un diseñador joven una hora de tu tiempo, el rollo de tela que no usarás o un contacto que no conseguiría por su cuenta.",
+          "Expand the industry's definition of beauty, talent and belonging beyond age, size, culture, ability, economic status and geographical borders.",
+          "Amplía lo que la industria entiende por belleza, talento y pertenencia, más allá de la edad, la talla, la cultura, la capacidad, la situación económica y las fronteras.",
         ),
-        alt: c("A model on the Cannes runway holding out the skirt of a golden satin gown", "Una modelo en la pasarela de Cannes abriendo la falda de un vestido de satén dorado"),
-        place: c("Cannes, 2026", "Cannes, 2026"),
+        action: c("Include someone who might otherwise be excluded.", "Incluye a alguien que podría quedarse fuera."),
+        feel: c("I belong", "Yo pertenezco"),
+        photos: [
+          { alt: c("A model on the Cannes runway in a beaded sky blue gown with a flowing cape", "Una modelo en la pasarela de Cannes con un vestido celeste bordado y una capa vaporosa"), place: c("Cannes, 2026", "Cannes, 2026") },
+          { alt: c("A smiling model in a royal blue sequinned gown with a veil and a jewelled headpiece in Los Angeles", "Modelo sonriente con un vestido azul rey de lentejuelas, velo y tocado de joyas en Los Ángeles"), place: c("Los Angeles, 2026", "Los Ángeles, 2026") },
+          { alt: c("A model on the Cannes runway in a long blue satin coat", "Modelo en la pasarela de Cannes con un abrigo largo de satén azul"), place: c("Cannes, 2026", "Cannes, 2026") },
+        ],
       },
       {
-        where: c("On the runway", "En la pasarela"),
-        title: c("Let everyone see themselves", "Que todos puedan verse"),
+        title1: c("Open", "Abre"),
+        title2: c("a door", "una puerta"),
+        need: c("Opportunity", "Oportunidad"),
         body: c(
-          "Cast every age, size, shade and ability, so that someone watching at home feels beautiful for the first time.",
-          "Elige todas las edades, tallas, tonos de piel y capacidades, para que alguien que mira desde casa se sienta bien consigo por primera vez.",
+          "Give someone access to an opportunity, connection, resource or platform that could change the trajectory of their life.",
+          "Dale a alguien acceso a una oportunidad, un contacto, un recurso o una plataforma que pueda cambiar el rumbo de su vida.",
         ),
-        alt: c("A model on the Cannes runway in a beaded sky blue gown with a flowing cape", "Una modelo en la pasarela de Cannes con un vestido celeste bordado y una capa vaporosa"),
-        place: c("Cannes, 2026", "Cannes, 2026"),
+        action: c("Create an opportunity you once wished someone had given you.", "Crea la oportunidad que un día quisiste que alguien te diera."),
+        feel: c("I have possibilities", "Tengo posibilidades"),
+        photos: [
+          { alt: c("A model on the Cannes runway holding out the skirt of a golden satin gown", "Una modelo en la pasarela de Cannes abriendo la falda de un vestido de satén dorado"), place: c("Cannes, 2026", "Cannes, 2026") },
+          { alt: c("A model in a pale yellow dinner jacket and black bow tie in Los Angeles", "Modelo con chaqueta de gala amarillo pálido y pajarita negra en Los Ángeles"), place: c("Los Angeles, 2026", "Los Ángeles, 2026") },
+          { alt: c("A model on the Cannes runway in an embroidered ivory gown with a wide flowing cape", "Modelo en la pasarela de Cannes con un vestido marfil bordado y una capa amplia"), place: c("Cannes, 2026", "Cannes, 2026") },
+        ],
       },
       {
-        where: c("After the show", "Después del desfile"),
-        title: c("Let the clothes keep giving", "Que la ropa siga dando"),
+        title1: c("Lift", "Sube"),
+        title2: c("as you rise", "y ayuda a subir"),
+        need: c("Elevation", "Elevación"),
         body: c(
-          "The samples you no longer need could be what someone wears to a job interview, a graduation or a wedding.",
-          "Las muestras que ya no necesitas pueden ser lo que alguien se ponga para una entrevista de trabajo, una graduación o una boda.",
+          "Make the advancement of others part of your own definition of success. Let every door opened become the beginning of another person's opportunity.",
+          "Haz que el avance de los demás sea parte de tu propia idea del éxito. Que cada puerta que se abre sea el comienzo de la oportunidad de otra persona.",
         ),
-        alt: c("A model on the Cannes runway in an orange and red embroidered outfit", "Una modelo en la pasarela de Cannes con un conjunto bordado naranja y rojo"),
-        place: c("Cannes, 2026", "Cannes, 2026"),
+        action: c("Pass forward a kindness that helped you become who you are today.", "Pasa pa'lante una bondad que te ayudó a ser quien eres hoy."),
+        feel: c("I can become someone else's possibility", "Puedo ser la posibilidad de alguien más"),
+        photos: [
+          { alt: c("A model on the Cannes runway in an orange and red embroidered outfit", "Una modelo en la pasarela de Cannes con un conjunto bordado naranja y rojo"), place: c("Cannes, 2026", "Cannes, 2026") },
+          { alt: c("A model on the Cannes runway in a red gown of ruffles and roses", "Modelo en la pasarela de Cannes con un vestido rojo de volantes y rosas"), place: c("Cannes, 2026", "Cannes, 2026") },
+          { alt: c("A model on the Cannes runway in a red jacket with jewelled lapels and shoulders", "Modelo en la pasarela de Cannes con una chaqueta roja de solapas y hombros de pedrería"), place: c("Cannes, 2026", "Cannes, 2026") },
+        ],
       },
     ],
+  },
+
+  ripple: {
+    title1: c("The recipient of kindness", "Quien recibe bondad"),
+    title2: c("becomes a source of kindness", "se convierte en fuente de bondad"),
+    body: c("The impact continues beyond the original act.", "El impacto va más allá del primer gesto."),
   },
 
   pledge: {
@@ -154,12 +219,6 @@ const copy = {
     yours: c("Your name here", "Tu nombre aquí"),
     acts: c("acts of kindness", "actos de bondad"),
     act: c("act of kindness", "acto de bondad"),
-    care: [
-      c("Wash away harsh words", "Lava las palabras duras"),
-      c("Never bleach out our differences", "Nunca destiñas nuestras diferencias"),
-      c("Smooth things over gently", "Plancha las cosas con cariño"),
-      c("Goes around, comes around", "Todo lo que das, da la vuelta"),
-    ],
     foot: c("Kindness is fashionable", "La bondad está de moda"),
     with: c("in collaboration with", "en colaboración con"),
     alt: c("Your care label", "Tu etiqueta"),
@@ -172,11 +231,12 @@ const copy = {
     reserved: c("Reserved", "Reservado"),
     forYou: c("for you", "para ti"),
     cta: c("Take your seat", "Toma tu asiento"),
+    mine: c("Yours", "Tuya"),
+    keep: c("Pledge to keep it", "Promete y es tuya"),
   },
 
   together: {
-    title1: c("Why we're doing", "Por qué hacemos"),
-    title2: c("this together", "esto juntos"),
+    title: c("Who we are", "Quiénes somos"),
     lafc: c(
       "LA Fashion Closet was founded in 2018 by Shagun Gupta and brings designers from around the world to runways in Los Angeles, Cannes, Paris, Milan, Zurich and New Delhi.",
       "LA Fashion Closet nació en 2018 de la mano de Shagun Gupta y lleva a diseñadores de todo el mundo a pasarelas en Los Ángeles, Cannes, París, Milán, Zúrich y Nueva Delhi.",
@@ -189,7 +249,6 @@ const copy = {
     quoteBy: c("LA Fashion Closet's motto", "El lema de LA Fashion Closet"),
     press: c("Read the press release", "Lee el comunicado"),
     visit: c("Visit LA Fashion Closet", "Visita LA Fashion Closet"),
-    photoAlt: c("Two models in bright floral dresses walking the Cannes runway hand in hand and smiling", "Dos modelos con vestidos de flores de colores caminan de la mano y sonríen en la pasarela de Cannes"),
     photoCredit: c("Photos courtesy of LA Fashion Closet", "Fotos cortesía de LA Fashion Closet"),
   },
 

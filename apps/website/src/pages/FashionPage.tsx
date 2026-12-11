@@ -8,7 +8,9 @@ import { useScrollTriggerRefresh } from "@/components/home/motion";
 import { useFashionCopy } from "@/components/redesign/fashion/copy";
 import Curtain from "@/components/redesign/fashion/Curtain";
 import Numbers from "@/components/redesign/fashion/Numbers";
-import Looks from "@/components/redesign/fashion/Looks";
+import Fabric from "@/components/redesign/fashion/Fabric";
+import Pillars from "@/components/redesign/fashion/Pillars";
+import Ripple from "@/components/redesign/fashion/Ripple";
 import Pledge from "@/components/redesign/fashion/Pledge";
 import FrontRow from "@/components/redesign/fashion/FrontRow";
 import { PassItOn, Together } from "@/components/redesign/fashion/Together";
@@ -33,7 +35,9 @@ export default function FashionPage() {
         <main>
           <Curtain />
           <Numbers />
-          <Looks />
+          <Fabric />
+          <Pillars />
+          <Ripple />
           <Pledge />
           <FrontRow />
           <Together />

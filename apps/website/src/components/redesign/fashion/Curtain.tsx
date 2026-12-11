@@ -9,7 +9,7 @@ import { useFashionCopy } from "./copy";
 import { opened, useSatin } from "./satin";
 
 /*
- * The opening: a navy satin curtain, a little open, with the words on it and a gown waiting behind. Scrolling draws it
+ * The opening: a satin curtain, half LA Fashion Closet's black and half Kindness Forward's magenta, a little open, with the words on it and a gown waiting behind. Scrolling draws it
  * the rest of the way and the words go with the cloth, so nothing ever lies over the model's face. On a phone the
  * drape hangs from the top and lifts. The section is taller than the screen and its inside is position: sticky.
  */
