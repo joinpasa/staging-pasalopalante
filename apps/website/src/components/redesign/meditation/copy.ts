@@ -27,8 +27,8 @@ const c = (en: string, es: string): Copy => ({ en, es });
 
 export const meditationCopy = {
   seoTitle: c(
-    "World Meditation Day, 21 December: meditate with the world | Kindness Forward",
-    "Día Mundial de la Meditación, 21 de diciembre: medita con el mundo | Kindness Forward",
+    "United Nations World Meditation Day, 21 December: meditate with the world | Kindness Forward",
+    "Día Mundial de la Meditación de las Naciones Unidas, 21 de diciembre: medita con el mundo | Kindness Forward",
   ),
   seoDesc: c(
     "Join Heartfulness and Kindness Forward on Monday 21 December for a free 20-minute guided meditation with Daaji, live on YouTube. Pre-register and we'll remind you.",
@@ -37,8 +37,8 @@ export const meditationCopy = {
 
   // 1. Hero
   hero: {
-    kicker: c("World Meditation Day · Monday 21 December", "Día Mundial de la Meditación · Lunes 21 de diciembre"),
-    unNote: c("Proclaimed by the United Nations General Assembly", "Proclamado por la Asamblea General de las Naciones Unidas"),
+    kicker: c("United Nations World Meditation Day · Monday 21 December", "Día Mundial de la Meditación de las Naciones Unidas · Lunes 21 de diciembre"),
+    unNote: c("Proclaimed by the UN General Assembly", "Proclamado por la Asamblea General de la ONU"),
     h1a: c("Join millions", "Únete a millones"),
     h1b: c("around the world", "en todo el mundo"),
     h1c: c("for a heart-centred moment", "en un momento centrado en el corazón"),
@@ -63,7 +63,7 @@ export const meditationCopy = {
     otherZones: c("See other time zones", "Ver otras zonas horarias"),
     cta: c("Pre-register", "Preinscríbete"),
     followLabel: c("Follow us for the latest", "Síguenos para enterarte primero"),
-    timerLabel: c("Time left until World Meditation Day", "Tiempo que falta para el Día Mundial de la Meditación"),
+    timerLabel: c("Time left until United Nations World Meditation Day", "Tiempo que falta para el Día Mundial de la Meditación de las Naciones Unidas"),
     days: c("days", "días"),
     hours: c("hours", "horas"),
     minutes: c("minutes", "minutos"),
@@ -213,8 +213,8 @@ export const meditationCopy = {
       "Heartfulness establece un Récord Mundial Guinness con 20 millones de participantes en la meditación global del Día Mundial de la Meditación",
     ),
     quoteSource: c(
-      "Heartfulness, World Meditation Day 2025 announcement, 31 December 2025",
-      "Heartfulness, anuncio del Día Mundial de la Meditación 2025, 31 de diciembre de 2025",
+      "Heartfulness, United Nations World Meditation Day 2025 announcement, 31 December 2025",
+      "Heartfulness, anuncio del Día Mundial de la Meditación de las Naciones Unidas 2025, 31 de diciembre de 2025",
     ),
     quoteNote: c("", "Traducción nuestra."),
     recordLabel: c(
@@ -275,8 +275,8 @@ export const meditationCopy = {
     h2a: c("Notice how you feel", "Observa cómo te sientes"),
     h2b: c("with our partner InTruth", "con nuestro aliado InTruth"),
     body: c(
-      "InTruth is an emotion and wellbeing app, and our partner for World Meditation Day. They will be measuring how people feel around the meditation, so download the app before the 21st and use it when you sit down with us.",
-      "InTruth es una app de emociones y bienestar, y nuestro aliado para el Día Mundial de la Meditación. Van a medir cómo se sienten las personas alrededor de la meditación, así que descarga la app antes del 21 y úsala cuando te sientes con nosotros.",
+      "InTruth is an emotion and wellbeing app, and our partner for United Nations World Meditation Day. They will be measuring how people feel around the meditation, so download the app before the 21st and use it when you sit down with us.",
+      "InTruth es una app de emociones y bienestar, y nuestro aliado para el Día Mundial de la Meditación de las Naciones Unidas. Van a medir cómo se sienten las personas alrededor de la meditación, así que descarga la app antes del 21 y úsala cuando te sientes con nosotros.",
     ),
     wearT: c("With a Garmin or another supported wearable", "Con un Garmin u otro dispositivo compatible"),
     wearB: c(
@@ -319,7 +319,7 @@ export const meditationCopy = {
     google: c("Add to Google Calendar", "Añadir a Google Calendar"),
     ics: c("Apple or Outlook (.ics)", "Apple u Outlook (.ics)"),
     photoAlt: c("A woman meditating on a quiet beach in the early morning", "Una mujer medita en una playa tranquila temprano en la mañana"),
-    calTitle: c("World Meditation Day with Heartfulness", "Día Mundial de la Meditación con Heartfulness"),
+    calTitle: c("United Nations World Meditation Day with Heartfulness", "Día Mundial de la Meditación de las Naciones Unidas con Heartfulness"),
     calDetails: c(
       "A free 20-minute guided meditation with Daaji, live on YouTube. Pre-register at passkindnessforward.com/meditation-day and we'll send you the livestream link.",
       "Una meditación guiada gratuita de 20 minutos con Daaji, en vivo por YouTube. Preinscríbete en passkindnessforward.com/meditation-day y te enviaremos el enlace de la transmisión.",
@@ -343,8 +343,8 @@ export const meditationCopy = {
       "Con el código de país, por ejemplo +1 787 555 0100. Solo si quieres un recordatorio por ahí también.",
     ),
     reminders: c(
-      "Yes, send me reminders about World Meditation Day by email, and on WhatsApp if I added my number.",
-      "Sí, envíenme recordatorios del Día Mundial de la Meditación por email, y por WhatsApp si añadí mi número.",
+      "Yes, send me reminders about United Nations World Meditation Day by email, and on WhatsApp if I added my number.",
+      "Sí, envíenme recordatorios del Día Mundial de la Meditación de las Naciones Unidas por email, y por WhatsApp si añadí mi número.",
     ),
     pledge: c(
       "I'd also like to pledge acts of kindness for Global Kindness Season.",
@@ -398,8 +398,8 @@ export const meditationCopy = {
     ),
     s4Btn: c("Make your pledge", "Haz tu promesa"),
     shareText: c(
-      "On 21 December, World Meditation Day, I'm joining a free 20-minute guided meditation with Heartfulness and Kindness Forward. Come and pause with me:",
-      "El 21 de diciembre, Día Mundial de la Meditación, me uno a una meditación guiada gratuita de 20 minutos con Heartfulness y Kindness Forward. Ven a hacer una pausa conmigo:",
+      "On 21 December, United Nations World Meditation Day, I'm joining a free 20-minute guided meditation with Heartfulness and Kindness Forward. Come and pause with me:",
+      "El 21 de diciembre, Día Mundial de la Meditación de las Naciones Unidas, me uno a una meditación guiada gratuita de 20 minutos con Heartfulness y Kindness Forward. Ven a hacer una pausa conmigo:",
     ),
     copy: c("Copy the link", "Copiar el enlace"),
     copied: c("Link copied", "Enlace copiado"),
@@ -420,18 +420,18 @@ export const meditationCopy = {
     l2: c("Act with kindness.", "Actúa con bondad."),
     l3: c("Pass it forward.", "Pásalo pa'lante."),
     season: c(
-      "World Meditation Day falls in the middle of Global Kindness Season, from 1 November 2026 to 31 January 2027. It began in Puerto Rico with more than 1.1 million pledges, recognised by Official World Record. Now we're aiming for one billion acts of kindness.",
-      "El Día Mundial de la Meditación cae en plena Global Kindness Season, del 1 de noviembre de 2026 al 31 de enero de 2027. Todo empezó en Puerto Rico con más de 1.1 millones de promesas, reconocidas por Official World Record. Ahora vamos por mil millones de actos de bondad.",
+      "United Nations World Meditation Day falls in the middle of Global Kindness Season, from 1 November 2026 to 31 January 2027. It began in Puerto Rico with more than 1.1 million pledges, recognised by Official World Record. Now we're aiming for one billion acts of kindness.",
+      "El Día Mundial de la Meditación de las Naciones Unidas cae en plena Global Kindness Season, del 1 de noviembre de 2026 al 31 de enero de 2027. Todo empezó en Puerto Rico con más de 1.1 millones de promesas, reconocidas por Official World Record. Ahora vamos por mil millones de actos de bondad.",
     ),
     pledge: c("Register your pledge", "Registra tu promesa"),
     partners: c("Together on 21 December", "De la mano el 21 de diciembre"),
     logoAlt: c("{name} logo", "Logo de {name}"),
     sources: c("Sources", "Fuentes"),
-    srcUn: c("UN News: World Meditation Day (resolution 79/137, adopted by consensus on 6 December 2024)", "UN News: Día Mundial de la Meditación (resolución 79/137, adoptada por consenso el 6 de diciembre de 2024)"),
+    srcUn: c("UN News: United Nations World Meditation Day (resolution 79/137, adopted by consensus on 6 December 2024)", "UN News: Día Mundial de la Meditación de las Naciones Unidas (resolución 79/137, adoptada por consenso el 6 de diciembre de 2024)"),
     srcGuinness: c("Guinness World Records: most viewers of a guided meditation live stream on YouTube", "Guinness World Records: mayor cantidad de espectadores de una meditación guiada en vivo por YouTube"),
     srcAni: c(
-      "ANI: Heartfulness's World Meditation Day 2025 announcement (the headline quoted above)",
-      "ANI: el anuncio de Heartfulness del Día Mundial de la Meditación 2025 (el titular citado arriba)",
+      "ANI: Heartfulness's United Nations World Meditation Day 2025 announcement (the headline quoted above)",
+      "ANI: el anuncio de Heartfulness del Día Mundial de la Meditación de las Naciones Unidas 2025 (el titular citado arriba)",
     ),
     srcEstimate: c("Report of Heartfulness's estimate of 20 million people in 175 countries", "Nota sobre el estimado de Heartfulness de 20 millones de personas en 175 países"),
     srcRelease: c(

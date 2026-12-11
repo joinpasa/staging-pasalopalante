@@ -192,7 +192,7 @@ export const storyCopy = {
       },
       {
         date: c("21 Dec", "21 dic"),
-        t: c("World Meditation Day", "Día Mundial de la Meditación"),
+        t: c("United Nations World Meditation Day", "Día Mundial de la Meditación de las Naciones Unidas"),
         d: c("A shared pause for love and kindness, with our partner Heartfulness.", "Una pausa compartida por el amor y la bondad, con nuestro aliado Heartfulness."),
         cta: c("Pre-register for 21 December", "Pre-regístrate para el 21 de diciembre"),
       },
@@ -254,7 +254,7 @@ export const storyCopy = {
       { k: c("The record", "El récord"), v: c("1,135,096 pledges for acts of kindness from 7 to 11 November 2025, recognised by Official World Record in the category Most Pledges for Acts of Kindness in a 5-Day Period.", "1,135,096 promesas de actos de bondad del 7 al 11 de noviembre de 2025, reconocidas por Official World Record en la categoría Most Pledges for Acts of Kindness in a 5-Day Period.") },
       { k: c("The anthem", "El himno"), v: c("Pásalo Pa'lante, written by Latin Grammy winner Sie7e, with Choco Orta.", "Pásalo Pa'lante, escrito por el ganador del Latin Grammy Sie7e, con Choco Orta.") },
       { k: c("This season", "Esta temporada"), v: c("Global Kindness Season, 1 November 2026 to 31 January 2027, with the goal of sparking 1 billion acts of kindness.", "Global Kindness Season, del 1 de noviembre de 2026 al 31 de enero de 2027, con la meta de inspirar mil millones de actos de bondad.") },
-      { k: c("Global Strategic Partner", "Aliado Estratégico Global"), v: c("Heartfulness, which leads the live meditation on World Meditation Day, 21 December.", "Heartfulness, que guía la meditación en vivo del Día Mundial de la Meditación, el 21 de diciembre.") },
+      { k: c("Global Strategic Partner", "Aliado Estratégico Global"), v: c("Heartfulness, which leads the live meditation on United Nations World Meditation Day, 21 December.", "Heartfulness, que guía la meditación en vivo del Día Mundial de la Meditación de las Naciones Unidas, el 21 de diciembre.") },
       { k: c("Instagram", "Instagram"), v: c("@passkindnessforward, @joinpasa and @te.amo_pr", "@passkindnessforward, @joinpasa y @te.amo_pr") },
       { k: c("Hashtag", "Hashtag"), v: c("#PassKindnessForward", "#PassKindnessForward") },
     ],

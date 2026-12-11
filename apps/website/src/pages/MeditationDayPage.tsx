@@ -36,7 +36,7 @@ export default function MeditationDayPage() {
   const schema = {
     "@context": "https://schema.org",
     "@type": "Event",
-    name: "World Meditation Day with Heartfulness",
+    name: "United Nations World Meditation Day with Heartfulness",
     description: m.seoDesc,
     startDate: new Date(EVENT_START).toISOString(),
     endDate: new Date(EVENT_END).toISOString(),

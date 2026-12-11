@@ -25,3 +25,6 @@
   X-Robots-Tag: noindex
 /fashion/*
   X-Robots-Tag: noindex
+# the team's private request form
+/requests
+  X-Robots-Tag: noindex

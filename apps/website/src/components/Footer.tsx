@@ -125,7 +125,7 @@ const Footer = () => {
               <li><a href="/programs" className={linkClass}>{t.footer.howItWorks}</a></li>
               <li><a href="/partners" className={linkClass}>{t.navbar.partners}</a></li>
               <li><a href="/media" className={linkClass}>{es ? "Sala de prensa" : "Press room"}</a></li>
-              <li><a href="/meditation-day" className={linkClass}>{es ? "Día Mundial de la Meditación" : "World Meditation Day"}</a></li>
+              <li><a href="/meditation-day" className={linkClass}>{es ? "Día Mundial de la Meditación de las Naciones Unidas" : "United Nations World Meditation Day"}</a></li>
               <li><a href="/ideas" className={linkClass}>{t.footer.ideas}</a></li>
               <li><a href="/wall" className={linkClass}>{t.footer.wallOfKindness}</a></li>
             </ul>

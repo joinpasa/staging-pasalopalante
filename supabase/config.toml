@@ -58,6 +58,9 @@ project_id = "tipfbleltjexofsjffwb"
   # A partner's private tracking page (the website's /fashion/tracker). It checks the private key in the link itself.
   [functions.campaign-tracker]
     verify_jwt = false
+  # The team's private request form (the website's /requests). It checks the private key in the link itself.
+  [functions.team-request]
+    verify_jwt = false
 
   # The Kindness Hub's pages for people without an account (the weekly kit and the suggestion box).
   [functions.hub-public]

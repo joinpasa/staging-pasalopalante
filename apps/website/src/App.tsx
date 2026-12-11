@@ -43,6 +43,7 @@ const LivePage = lazy(() => import("./pages/LivePage.tsx"));
 const MeditationDayPage = lazy(() => import("./pages/MeditationDayPage.tsx"));
 const FashionPage = lazy(() => import("./pages/FashionPage.tsx"));
 const FashionTrackerPage = lazy(() => import("./pages/FashionTrackerPage.tsx"));
+const RequestsPage = lazy(() => import("./pages/RequestsPage.tsx"));
 const MediaPage = lazy(() => import("./pages/MediaPage.tsx"));
 const JoinPage = lazy(() => import("./pages/JoinPage.tsx"));
 const PartnersPage = lazy(() => import("./pages/PartnersPage.tsx"));
@@ -83,11 +84,11 @@ const RadixDirection = ({ children }: { children: ReactNode }) => {
 
 const SiteWidgets = () => {
   const { pathname } = useLocation();
-  // /fashion opens with words where the "Get the app" card would sit, and its private tracker is in English only
+  // /fashion opens with words where the "Get the app" card would sit, and the private pages are in English only
   return (
     <>
-      {!pathname.startsWith("/fashion/tracker") && <LanguageSwitcher />}
-      {!pathname.startsWith("/fashion") && <InstallPrompt />}
+      {!pathname.startsWith("/fashion/tracker") && !pathname.startsWith("/requests") && <LanguageSwitcher />}
+      {!pathname.startsWith("/fashion") && !pathname.startsWith("/requests") && <InstallPrompt />}
       <GlobalShareModal />
     </>
   );
@@ -145,6 +146,8 @@ const App = () => (
               {/* "Kindness is fashionable" with LA Fashion Closet, and their private page that follows its pledges. Unlisted for now. */}
               <Route path="/fashion" element={<FashionPage />} />
               <Route path="/fashion/tracker" element={<FashionTrackerPage />} />
+              {/* The team's website and social media requests (Edith). Opened with a private link, linked from nowhere. */}
+              <Route path="/requests" element={<RequestsPage />} />
               {/* Public: linked from the Explore menu, prerendered, in the sitemap. */}
               <Route path="/media" element={<MediaPage />} />
               <Route path="/join" element={<JoinPage />} />

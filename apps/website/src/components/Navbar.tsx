@@ -85,7 +85,7 @@ const Navbar = () => {
         { label: t.navbar.ideas, href: "/ideas" },
         { label: t.mapPage.title, href: "/map" },
         { label: t.navbar.live, href: "/live" },
-        { label: lang === "es" ? "Día Mundial de la Meditación, 21 dic" : "World Meditation Day, 21 Dec", href: "/meditation-day" },
+        { label: lang === "es" ? "Día Mundial de la Meditación de las Naciones Unidas, 21 dic" : "United Nations World Meditation Day, 21 Dec", href: "/meditation-day" },
         { label: t.footer.contact, href: "/contact" },
       ],
     },

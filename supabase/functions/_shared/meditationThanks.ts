@@ -25,9 +25,9 @@ const FOLLOW: { handle: string; url: string }[] = [
 
 const WORDS = {
   en: {
-    subject: "You're on the list for World Meditation Day, 21 December",
+    subject: "You're on the list for United Nations World Meditation Day, 21 December",
     preheader: "Monday 21 December, a live global broadcast with Daaji, Heartfulness and special guests.",
-    kicker: "World Meditation Day · Monday 21 December",
+    kicker: "United Nations World Meditation Day · Monday 21 December",
     title: (n: string) => `You're on the list, ${n}`,
     body1:
       "Thank you for pre-registering. On Monday 21 December, millions of people around the world will pause together to meditate, pray or sit in silence, and you'll be one of them.",
@@ -50,16 +50,16 @@ const WORDS = {
     cta: "See the 21 December page",
     share: "Know someone who would love this? Forward this email, or share",
     follow: "Follow along",
-    why: "You're receiving this because you pre-registered for World Meditation Day on pasalopalante.com.",
+    why: "You're receiving this because you pre-registered for United Nations World Meditation Day on pasalopalante.com.",
     questions: "Questions? Write to us at",
     org: "Kindness Forward · Pásalo Pa'lante, an initiative of Te Amo PR",
     hi: (n: string) => `Hi ${n},`,
     sign: "With love,\nThe Kindness Forward team",
   },
   es: {
-    subject: "Ya tienes tu lugar para el Día Mundial de la Meditación, 21 de diciembre",
+    subject: "Ya tienes tu lugar para el Día Mundial de la Meditación de las Naciones Unidas, 21 de diciembre",
     preheader: "Lunes 21 de diciembre, una transmisión global en vivo con Daaji, Heartfulness e invitados especiales.",
-    kicker: "Día Mundial de la Meditación · Lunes 21 de diciembre",
+    kicker: "Día Mundial de la Meditación de las Naciones Unidas · Lunes 21 de diciembre",
     title: (n: string) => `Ya tienes tu lugar, ${n}`,
     body1:
       "Gracias por preinscribirte. El lunes 21 de diciembre, millones de personas en todo el mundo harán una pausa juntas para meditar, orar o estar en silencio, y tú serás parte de ese momento.",
@@ -82,7 +82,7 @@ const WORDS = {
     cta: "Ver la página del 21 de diciembre",
     share: "¿Conoces a alguien a quien le encantaría? Reenvía este correo o comparte",
     follow: "Síguenos",
-    why: "Recibes este correo porque te preinscribiste para el Día Mundial de la Meditación en pasalopalante.com.",
+    why: "Recibes este correo porque te preinscribiste para el Día Mundial de la Meditación de las Naciones Unidas en pasalopalante.com.",
     questions: "¿Preguntas? Escríbenos a",
     org: "Kindness Forward · Pásalo Pa'lante, una iniciativa de Te Amo PR",
     hi: (n: string) => `Hola, ${n}:`,

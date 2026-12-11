@@ -176,14 +176,14 @@ export const homeCopy = {
     ],
   },
   meditation: {
-    barLabel: c("World Meditation Day announcement", "Anuncio del Día Mundial de la Meditación"),
-    barTitle: c("World Meditation Day, Monday 21 December:", "Día Mundial de la Meditación, lunes 21 de diciembre:"),
+    barLabel: c("United Nations World Meditation Day announcement", "Anuncio del Día Mundial de la Meditación de las Naciones Unidas"),
+    barTitle: c("United Nations World Meditation Day, 21 December:", "Día Mundial de la Meditación de las Naciones Unidas, 21 dic:"),
     barBody: c(
       "a live global broadcast with Daaji and Heartfulness, and special guests from around the world to be revealed soon. Pre-register to hear first.",
       "una transmisión global en vivo con Daaji y Heartfulness, y con invitados especiales de todo el mundo que revelaremos pronto. Preinscríbete para enterarte primero.",
     ),
     barClose: c("Hide this announcement", "Ocultar este anuncio"),
-    eyebrow: c("World Meditation Day, 21 December", "Día Mundial de la Meditación, 21 de diciembre"),
+    eyebrow: c("United Nations World Meditation Day, 21 December", "Día Mundial de la Meditación de las Naciones Unidas, 21 de diciembre"),
     month: c("December", "de diciembre"),
     // Simone, 10 Dec: lead with universal, inclusive words (meditate, pray or sit in silence); times in India, EST and UK
     line1: c("Meditate, pray or sit in silence", "Medita, ora o quédate en silencio"),
@@ -209,8 +209,8 @@ export const homeCopy = {
     breatheIn: c("Breathe in", "Inhala"),
     breatheOut: c("Breathe out", "Exhala"),
     note: c(
-      "World Meditation Day was proclaimed by the United Nations General Assembly.",
-      "El Día Mundial de la Meditación fue proclamado por la Asamblea General de las Naciones Unidas.",
+      "United Nations World Meditation Day was proclaimed by the UN General Assembly.",
+      "El Día Mundial de la Meditación de las Naciones Unidas fue proclamado por la Asamblea General de la ONU.",
     ),
   },
   live: {

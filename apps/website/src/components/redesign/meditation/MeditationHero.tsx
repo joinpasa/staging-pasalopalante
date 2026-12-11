@@ -91,8 +91,8 @@ export default function MeditationHero() {
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
             {/* World Meditation Day beside the official Heartfulness logo (as supplied, never on a white box) */}
-            <motion.div {...fade(0.05)} className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <img src={HEARTFULNESS_LOGO} alt="Heartfulness" width={158} height={43} className="h-8 w-auto sm:h-9 md:h-10" />
+            <motion.div {...fade(0.05)} className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:flex-nowrap">
+              <img src={HEARTFULNESS_LOGO} alt="Heartfulness" width={158} height={43} className="h-8 w-auto shrink-0 sm:h-9 md:h-10" />
               <span className="md-lockup-rule hidden sm:block" aria-hidden="true" />
               <span className="flex min-w-0 flex-col">
                 <span className="text-base font-extrabold leading-snug text-pkf-navy md:text-lg">{m.hero.kicker}</span>

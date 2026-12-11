@@ -3,16 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- A partner's private tracking link (/fashion/tracker#k=...) carries its key after the #. Keep the key in this
+    <!-- A private link (/fashion/tracker#k=... or /requests#k=...) carries its key after the #. Keep the key in this
          browser and take it off the address before anything else, analytics included, can read the address. -->
     <script>
       (function () {
-        if (location.pathname.indexOf("/fashion/tracker") !== 0) return;
+        var p = location.pathname;
+        var store = p.indexOf("/fashion/tracker") === 0 ? "fashion-tracker-key" : /^\/requests\/?$/.test(p) ? "team-requests-key" : "";
+        if (!store) return;
         var k = /[#&]k=([\w-]{20,200})/.exec(location.hash);
         if (!k) return;
         try {
-          localStorage.setItem("fashion-tracker-key", k[1]);
-          history.replaceState(null, "", location.pathname + location.search);
+          localStorage.setItem(store, k[1]);
+          history.replaceState(null, "", p + location.search);
         } catch (e) {
           /* storage blocked: the page reads the key from the address itself */
         }
