@@ -1,6 +1,4 @@
 import SEO from "@/components/SEO";
-import { useLanguage } from "@shared/contexts/LanguageContext";
-import { useAmbassadors } from "@/hooks/useAmbassadors";
 import ambassadorsPhoto from "@/assets/home/way-ambassadors.webp";
 import { useInvolveCopy } from "@/components/redesign/involve/copy";
 import { InvolveShell } from "@/components/redesign/involve/ui";
@@ -15,11 +13,7 @@ import { REQUEST_PATH } from "@/components/redesign/involve/request/RequestBand"
  * engines: it is linked from the ambassador page for people who already lead with us.
  */
 export default function AmbassadorRequestPage() {
-  const { t, lang } = useLanguage();
   const c = useInvolveCopy().ambassadorRequest;
-  const { data: ambassadors } = useAmbassadors();
-  const n = ambassadors?.length ?? 0;
-  const sticker = n ? { value: `${new Intl.NumberFormat(lang === "es" ? "es-PR" : "en-US").format(n)}+`, label: t.leadTheWave.statLabel } : undefined;
 
   return (
     <InvolveShell>
@@ -31,7 +25,6 @@ export default function AmbassadorRequestPage() {
         line2={c.line2}
         body={c.body}
         alt={c.alt}
-        sticker={sticker}
         back={{ to: "/get-involved/ambassadors", label: c.back }}
         cta={c.cta}
       />

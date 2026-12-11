@@ -4,7 +4,6 @@ import { ArrowRight } from "lucide-react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { usePartnerDirectory } from "@/hooks/usePartnerDirectory";
-import { useAmbassadors } from "@/hooks/useAmbassadors";
 import { normalizeCountry } from "@/lib/countryNames";
 import RollingNumber from "@/components/brand/RollingNumber";
 import { useHomeCopy } from "./copy";
@@ -17,8 +16,8 @@ import { ThreadPiece } from "./thread";
  * Live numbers (Chin, 8 Dec 2026: "a section where we have updated metrics, a dashboard", like the Heartfulness
  * flyer but in our own look). Every figure is read live from what the site already has, so nothing here can go
  * stale: pledges (pledge_totals), countries taking part (kindness_map_counts, the same read as the globe and /map),
- * partners (the partner directory), Kindness Ambassadors (the published ambassadors) and the days left in the
- * Global Kindness Season (worked out from today's date in Puerto Rico). Pledged numbers are called pledges.
+ * partners (the partner directory) and the days left in the Global Kindness Season (worked out from today's date in
+ * Puerto Rico). Pledged numbers are called pledges.
  * Shared acts ("acts logged") are deliberately not shown: the team asked for that figure to be dropped.
  *
  * 10 Dec 2026: the pledge total itself is now the big counter after the hero (PledgeCounter), so it is not repeated
@@ -39,7 +38,6 @@ export default function LiveNumbers() {
   const pledges = usePledgeTotal(onScreen);
   const { data: rows } = useCountryCounts(near, onScreen);
   const { data: partners } = usePartnerDirectory();
-  const { data: ambassadors } = useAmbassadors();
   const countries = useMemo(() => (rows ? new Set(rows.map((r) => normalizeCountry(r.country))).size : undefined), [rows]);
   const days = seasonDaysLeft();
   const progress = seasonProgress();
@@ -93,12 +91,8 @@ export default function LiveNumbers() {
             <p className="mt-2 text-base font-extrabold leading-tight sm:text-lg">{c.partners}</p>
           </Tile>
 
-          <Tile i={3} className="bg-pkf-magenta text-white" link={{ to: "/get-involved/ambassadors", label: c.ambassadorsLink }}>
-            <RollingNumber value={ambassadors?.length} locale={locale} placeholder="000" className={big} />
-            <p className="mt-2 text-base font-extrabold leading-tight sm:text-lg">{c.ambassadors}</p>
-          </Tile>
-
-          <Tile i={4} className="bg-pkf-orange">
+          {/* three tiles: the last one fills the second row on phones and tablets */}
+          <Tile i={3} wide className="bg-pkf-orange">
             {days > 0 ? (
               <>
                 <RollingNumber value={days} locale={locale} placeholder="00" className={big} />
@@ -129,16 +123,18 @@ export default function LiveNumbers() {
 
 function Tile({
   className,
+  wide = false,
   link,
   children,
 }: {
   i: number;
   className: string;
+  wide?: boolean;
   link?: { to: string; label: string };
   children: ReactNode;
 }) {
   return (
-    <li data-tile className={`live-tile group col-span-1 flex flex-col justify-between p-5 md:p-6 lg:col-span-3 ${className}`}>
+    <li data-tile className={`live-tile group ${wide ? "col-span-2" : "col-span-1"} flex flex-col justify-between p-5 md:p-6 lg:col-span-4 ${className}`}>
       <div>{children}</div>
       {link && (
         <Link

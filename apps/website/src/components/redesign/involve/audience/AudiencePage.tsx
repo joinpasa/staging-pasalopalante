@@ -4,7 +4,6 @@ import { ArrowRight } from "lucide-react";
 import SEO from "@/components/SEO";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { usePledgeTotal } from "@/components/home/data";
-import { useAmbassadors } from "@/hooks/useAmbassadors";
 import { usePartnerDirectory } from "@/hooks/usePartnerDirectory";
 import { AUDIENCES, type AudienceKey } from "../audiences";
 import { useInvolveCopy } from "../copy";
@@ -14,7 +13,7 @@ import StepsRibbon from "./StepsRibbon";
 import FormSection from "./FormSection";
 import { CrestWall, LogoWall } from "./Proof";
 import OtherDoors from "./OtherDoors";
-import AmbassadorCount from "./AmbassadorCount";
+import AmbassadorCountries from "./AmbassadorCountries";
 import RequestBand, { REQUEST_PATH } from "../request/RequestBand";
 
 type FormKeys = {
@@ -27,7 +26,7 @@ type FormKeys = {
 
 /**
  * One template for the five audience pages and the partner application: hero on the audience's colour, three steps
- * on a ribbon, the form on the colour field, real proof (logos, crests or the live ambassador count), then the
+ * on a ribbon, the form on the colour field, real proof (logos, crests or the countries our ambassadors lead from), then the
  * other doors. Each page passes only its key; colour, photo, ribbon, form and proof come from audiences.ts.
  */
 export default function AudiencePage({ audience }: { audience: AudienceKey }) {
@@ -39,7 +38,6 @@ export default function AudiencePage({ audience }: { audience: AudienceKey }) {
   const locale = lang === "es" ? "es-PR" : "en-US";
   const fmt = (n: number) => new Intl.NumberFormat(locale).format(n);
   const { data: pledged } = usePledgeTotal();
-  const { data: ambassadors } = useAmbassadors();
   const { data: partners } = usePartnerDirectory();
 
   const k: FormKeys = {
@@ -60,7 +58,7 @@ export default function AudiencePage({ audience }: { audience: AudienceKey }) {
       case "municipalities":
         return { value: "78", label: es ? "municipios, toda la isla, en 2025" : "municipalities, the whole island, in 2025" };
       case "ambassadors":
-        return ambassadors?.length ? { value: `${fmt(ambassadors.length)}+`, label: t.leadTheWave.statLabel } : undefined;
+        return undefined;
       case "partners": {
         const n = partners?.length ?? 0;
         return n ? { value: fmt(n), label: copy.partners.statPartners } : undefined;
@@ -69,7 +67,7 @@ export default function AudiencePage({ audience }: { audience: AudienceKey }) {
         return pledged ? { value: fmt(pledged), label: copy.common.pledgedLabel } : undefined;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [audience, lang, ambassadors, partners, pledged]);
+  }, [audience, lang, partners, pledged]);
 
   const secondary =
     audience === "companies"
@@ -111,7 +109,7 @@ export default function AudiencePage({ audience }: { audience: AudienceKey }) {
         <CrestWall heading={ac.proof} color={a.color} ink={a.ink} />
       ) : audience === "ambassadors" ? (
         <>
-          <AmbassadorCount />
+          <AmbassadorCountries />
           <RequestBand />
         </>
       ) : (

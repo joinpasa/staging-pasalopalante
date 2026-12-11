@@ -167,11 +167,11 @@ export function MediaHeadline({
   );
 }
 
-/** Instagram handles in the team's order (Chin, 2 Dec 2026). */
+/** Instagram handles in the team's order (11 Dec 2026). */
 export const HANDLES = [
+  { handle: "@passkindnessforward", name: "Kindness Forward", href: "https://www.instagram.com/passkindnessforward/" },
   { handle: "@joinpasa", name: "Pásalo Pa'lante", href: "https://www.instagram.com/joinpasa/" },
   { handle: "@te.amo_pr", name: "Te Amo PR", href: "https://www.instagram.com/te.amo_pr/" },
-  { handle: "@passkindnessforward", name: "Kindness Forward", href: "https://www.instagram.com/passkindnessforward/" },
 ];
 
 /** Shows its children only after mount (for parts that measure the window). */

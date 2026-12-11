@@ -2,14 +2,14 @@ import type { PartnerEntry } from "@/hooks/usePartnerDirectory";
 
 /*
  * Which partner logos the homepage shows, and in what order (Chin, 8 Dec 2026): "list some of the major partners
- * first, like Junior Achievement, Kids for Peace ... and don't make it seem like that's it": the well-known names
+ * first ... and don't make it seem like that's it": the well-known names
  * first, then the rest of the directory, the municipal crests last, and always an "and many more" link to /partners.
  * Names are matched loosely (lower case, part of the name), so a small change on the partners sheet doesn't drop one.
  */
 export const MAJOR_PARTNERS = [
   "ja worldwide",
   "junior achievement",
-  "kids for peace",
+  "learning planet",
   "jane goodall",
   "society for human resource management",
   "heartfulness",
@@ -18,7 +18,6 @@ export const MAJOR_PARTNERS = [
   "salzburg global",
   "united religions initiative",
   "love peace harmony",
-  "learning planet",
   "world values day",
   "unify.org",
   "rotary club",

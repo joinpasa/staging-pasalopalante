@@ -18,9 +18,9 @@ const INK = "#33415e";
 const MUTED = "#6b7790";
 
 const FOLLOW: { handle: string; url: string }[] = [
+  { handle: "@passkindnessforward", url: "https://www.instagram.com/passkindnessforward/" },
   { handle: "@joinpasa", url: "https://www.instagram.com/joinpasa/" },
   { handle: "@te.amo_pr", url: "https://www.instagram.com/te.amo_pr/" },
-  { handle: "@passkindnessforward", url: "https://www.instagram.com/passkindnessforward/" },
 ];
 
 const WORDS = {

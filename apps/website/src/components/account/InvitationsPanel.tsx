@@ -28,11 +28,11 @@ const MILESTONE_TONES: { bg: string; fg: string }[] = [
   { bg: "#fdb813", fg: "#0e234b" },
 ];
 
-/** Chin's order (2 Dec 2026): join, follow and share, pledge, amplify. Lead with the handle. */
+/** Chin's order (2 Dec 2026): join, follow and share, pledge, amplify. Lead with the handle (accounts in the team's order, 11 Dec). */
 const SOCIALS = [
+  { handle: "@passkindnessforward", name: "Pass Kindness Forward", url: "https://www.instagram.com/passkindnessforward/" },
   { handle: "@joinpasa", name: "JoinPasa", url: "https://www.instagram.com/joinpasa/" },
   { handle: "@te.amo_pr", name: "Te Amo PR", url: "https://www.instagram.com/te.amo_pr/" },
-  { handle: "@passkindnessforward", name: "Pass Kindness Forward", url: "https://www.instagram.com/passkindnessforward/" },
 ];
 const PILLAR_COLORS = ["#00a3e0", "#d81b60", "#f37023", "#fdb813"];
 const FOLLOWED_EVENT = "pkf-acc-followed";

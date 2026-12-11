@@ -10,9 +10,9 @@ import { EASE, prefersReducedMotion } from "@/lib/motion";
 /* ---------------------------------------------------------------- the official handles */
 
 export const HANDLES = [
+  { handle: "@passkindnessforward", name: "Kindness Forward", href: "https://www.instagram.com/passkindnessforward/" },
   { handle: "@joinpasa", name: "Pásalo Pa'lante", href: "https://www.instagram.com/joinpasa/" },
   { handle: "@te.amo_pr", name: "Te Amo PR", href: "https://www.instagram.com/te.amo_pr/" },
-  { handle: "@passkindnessforward", name: "Kindness Forward", href: "https://www.instagram.com/passkindnessforward/" },
 ] as const;
 
 /** Brand colours, full strength, plus the extra bright fields Simone welcomed (Te Amo PR green and yellow, coral). */

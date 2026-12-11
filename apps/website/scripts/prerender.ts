@@ -331,7 +331,7 @@ const routes: Route[] = [
       <h1>Our Partners</h1>
       ${SISTER}
       <p>Pásalo Pa'lante moves forward because of the organizations standing behind it. Our partners co-host activations, fund the movement, and carry kindness into every corner of their communities.</p>
-      <p>The coalition includes businesses, media networks, faith communities, municipalities across Puerto Rico, nonprofits, and schools and ministries of education across the Caribbean and beyond, among them Caribbean Cinemas, WIPR, HeartMath Institute, Good Deeds Day, JA Worldwide, Kids for Peace, Salzburg Global, World Values Day, Rotary Club de Santurce, and the Departamento de Educación de Puerto Rico.</p>
+      <p>The coalition includes businesses, media networks, faith communities, municipalities across Puerto Rico, nonprofits, and schools and ministries of education across the Caribbean and beyond, among them Caribbean Cinemas, WIPR, HeartMath Institute, Good Deeds Day, JA Worldwide, Learning Planet Institute, Salzburg Global, World Values Day, Rotary Club de Santurce, and the Departamento de Educación de Puerto Rico.</p>
       <h2>Become a partner</h2>
       <p>Join the movement and help us pass kindness forward. Tell us about your organization at <a href="/partners/apply">/partners/apply</a> and we'll follow up with next steps.</p>
     `,

@@ -228,8 +228,8 @@ export const meditationCopy = {
       "Heartfulness es una organización global sin fines de lucro que ofrece meditación sencilla y secular para la calma interior y una vida centrada en el corazón, siempre gratis. Miles de instructores voluntarios certificados atienden más de 5,000 centros en 160 países.",
     ),
     partner: c(
-      "As a Global Strategic Partner of Global Kindness Season, Heartfulness has pledged more than 144 million acts of kindness toward our goal of one billion.",
-      "Como Global Strategic Partner de la Global Kindness Season, Heartfulness prometió más de 144 millones de actos de bondad rumbo a nuestra meta de mil millones.",
+      "As a Global Strategic Partner of Global Kindness Season, Heartfulness is helping us reach our goal of one billion acts of kindness.",
+      "Como Global Strategic Partner de la Global Kindness Season, Heartfulness nos acompaña rumbo a nuestra meta de mil millones de actos de bondad.",
     ),
     daaji: c(
       "True kindness is rarely forced; it flows naturally from a regulated, peaceful heart.",
@@ -435,8 +435,8 @@ export const meditationCopy = {
     ),
     srcEstimate: c("Report of Heartfulness's estimate of 20 million people in 175 countries", "Nota sobre el estimado de Heartfulness de 20 millones de personas en 175 países"),
     srcRelease: c(
-      "Heartfulness press release, 28 November 2026: Heartfulness's pledge of more than 144 million acts of kindness, the broadcast from Kanha Shanti Vanam, and Daaji's words",
-      "Comunicado de prensa de Heartfulness, 28 de noviembre de 2026: la promesa de Heartfulness de más de 144 millones de actos de bondad, la transmisión desde Kanha Shanti Vanam y las palabras de Daaji",
+      "Heartfulness press release, 28 November 2026: the broadcast from Kanha Shanti Vanam, and Daaji's words",
+      "Comunicado de prensa de Heartfulness, 28 de noviembre de 2026: la transmisión desde Kanha Shanti Vanam y las palabras de Daaji",
     ),
     photoCredit: c("Photos: Pexels (models, used under the Pexels License).", "Fotos: Pexels (modelos, bajo la licencia de Pexels)."),
   },

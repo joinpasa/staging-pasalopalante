@@ -4,7 +4,6 @@ import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { smoothScrollTo } from "@shared/lib/smoothScrollTo";
-import { useAmbassadors } from "@/hooks/useAmbassadors";
 import { EASE } from "@/lib/motion";
 import photoIndividuals from "@/assets/home/way-individuals.webp";
 import photoAmbassadors from "@/assets/home/way-ambassadors.webp";
@@ -37,16 +36,13 @@ const strip = (s: string) => s.replace(/^→\s*/, "");
 
 /**
  * Four ways to take part (#join): four big cards, each a real photo over a solid block of brand colour
- * (Individuals sky, Ambassadors orange, Organizations gold, Kindness Champions magenta), with their links. The
- * Ambassadors card carries the live ambassador count.
+ * (Individuals sky, Ambassadors orange, Organizations gold, Kindness Champions magenta), with their links.
  */
 export default function FourWays() {
   const { t } = useLanguage();
   const c = useHomeCopy().ways;
   const tp = t.twoPaths;
   const reduce = useReducedMotion();
-  const { data: ambassadors } = useAmbassadors();
-  const ambassadorCount = ambassadors?.length ?? 0;
   const [hover, setHover] = useState<string | null>(null);
 
   const cards: Card[] = [
@@ -74,7 +70,6 @@ export default function FourWays() {
       photo: photoAmbassadors,
       alt: "Kindness ambassadors together at a community event",
       position: "50% 40%",
-      badge: ambassadorCount > 0 ? `${ambassadorCount}+ ${t.leadTheWave.statLabel}` : undefined,
       block: "bg-pkf-orange",
       text: "text-pkf-navy",
       bullet: "bg-pkf-navy",

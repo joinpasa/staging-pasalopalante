@@ -14,11 +14,11 @@ const PinterestIcon = ({ size = 18 }: { size?: number }) => (
   </svg>
 );
 
-/** Our three Instagram accounts, in the team's order (Chin, 2 Dec 2026: follow and share these first). */
+/** Our three Instagram accounts, in the team's order (11 Dec 2026). */
 const HANDLES = [
+  { handle: "@passkindnessforward", href: "https://www.instagram.com/passkindnessforward/" },
   { handle: "@joinpasa", href: "https://www.instagram.com/joinpasa/" },
   { handle: "@te.amo_pr", href: "https://www.instagram.com/te.amo_pr/" },
-  { handle: "@passkindnessforward", href: "https://www.instagram.com/passkindnessforward/" },
 ] as const;
 
 const SOCIALS = [

@@ -2,11 +2,11 @@ import { Facebook, Instagram, Link2, Linkedin, MessageCircle, Twitter } from "lu
 import { toast } from "sonner";
 import { useActCopy } from "./copy";
 
-/** The three accounts, in the team's order (2 Dec): @joinpasa, @te.amo_pr, @passkindnessforward. */
+/** The three accounts, in the team's order (11 Dec): @passkindnessforward, @joinpasa, @te.amo_pr. */
 export const HANDLES = [
+  { handle: "@passkindnessforward", href: "https://www.instagram.com/passkindnessforward" },
   { handle: "@joinpasa", href: "https://www.instagram.com/joinpasa" },
   { handle: "@te.amo_pr", href: "https://www.instagram.com/te.amo_pr" },
-  { handle: "@passkindnessforward", href: "https://www.instagram.com/passkindnessforward" },
 ];
 
 export function FollowHandles({ className = "" }: { className?: string }) {

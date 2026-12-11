@@ -76,7 +76,7 @@ export default function JoinPage() {
         },
         {
           q: "¿Dónde puedo seguirlos?",
-          a: "En Instagram, en @joinpasa, @te.amo_pr y @passkindnessforward. Síguenos, comparte lo que publicamos y usa #PassKindnessForward cuando compartas tus actos de bondad.",
+          a: "En Instagram, en @passkindnessforward, @joinpasa y @te.amo_pr. Síguenos, comparte lo que publicamos y usa #PassKindnessForward cuando compartas tus actos de bondad.",
         },
         {
           q: "¿Es esto una organización sin fines de lucro real?",
@@ -110,7 +110,7 @@ export default function JoinPage() {
         },
         {
           q: "Where can I follow you?",
-          a: "On Instagram, at @joinpasa, @te.amo_pr and @passkindnessforward. Follow us, share what we post, and use #PassKindnessForward when you share your own acts of kindness.",
+          a: "On Instagram, at @passkindnessforward, @joinpasa and @te.amo_pr. Follow us, share what we post, and use #PassKindnessForward when you share your own acts of kindness.",
         },
         {
           q: "Is this a real nonprofit?",

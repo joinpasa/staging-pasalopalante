@@ -156,8 +156,9 @@ export const involveCopy = {
         c("Direct support from the Te Amo PR team", "Apoyo directo del equipo de Te Amo PR"),
       ],
       formHeading: c("Tell us about yourself", "Cuéntanos de ti"),
-      proof: c("ambassadors and growing, in", "embajadores y contando, en"),
-      countries: c("countries", "países"),
+      proof: c("Kindness Ambassadors", "Embajadores de la Bondad"),
+      proof2: c("around the world", "en todo el mundo"),
+      countries: c("Countries with Kindness Ambassadors", "Países con Embajadores de la Bondad"),
     },
     municipalities: {
       label: c("For municipalities and civic leaders", "Para municipios y líderes cívicos"),
@@ -301,7 +302,7 @@ export const involveCopy = {
       "Partners and ambassadors together at a community event",
       "Aliados y embajadores juntos en un evento comunitario",
     ),
-    // Global strategic partners (old homepage hero and /live; Heartfulness's 144 million from its 28 Nov 2026 release;
+    // Global strategic partners (old homepage hero and /live;
     // SHRM's title from its joint release, safe per research/press-proof.md)
     strategicEyebrow: c("Global strategic partners", "Aliados estratégicos globales"),
     strategic1: c("Carrying the season", "Llevan la temporada"),
@@ -315,8 +316,8 @@ export const involveCopy = {
         name: "Heartfulness",
         role: c("Global Strategic Partner", "Aliado Estratégico Global"),
         body: c(
-          "Heartfulness has pledged more than 144 million acts of kindness, and Daaji leads the live meditation on World Meditation Day, 21 December.",
-          "Heartfulness ha prometido más de 144 millones de actos de bondad, y Daaji guía la meditación en vivo del Día Mundial de la Meditación, el 21 de diciembre.",
+          "Daaji, the Global Guide of Heartfulness, leads the live meditation on World Meditation Day, 21 December.",
+          "Daaji, guía global de Heartfulness, dirige la meditación en vivo del Día Mundial de la Meditación, el 21 de diciembre.",
         ),
         link: c("See the 21 December page", "Ver la página del 21 de diciembre"),
       },

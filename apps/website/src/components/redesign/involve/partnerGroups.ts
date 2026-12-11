@@ -2,7 +2,7 @@ import type { PartnerEntry } from "@/hooks/usePartnerDirectory";
 
 /**
  * How the site groups partners by type, and who shows first in each group (Chin, 8 Dec 2026: "call it education
- * ... list some of the major partners first, like Junior Achievement, Kids for Peace ... and many more").
+ * ... list some of the major partners first ... and many more").
  *
  * Everything here reads the live directory (the PKF_Partners sheet, synced into partner_entries), so a partner the
  * team approves later shows up in its group on its own: it lands after the names below, in the sheet's order.
@@ -31,7 +31,7 @@ export const GROUP_STYLE: Record<PartnerGroupKey, { color: string; ink: "navy" |
  */
 export const FEATURED_FIRST: { match: RegExp; group?: PartnerGroupKey; alsoIn?: PartnerGroupKey[] }[] = [
   { match: /\bJA Worldwide\b|junior achievement/i },
-  { match: /kids for peace/i, alsoIn: ["education"] },
+  { match: /learning planet institute/i },
   { match: /departamento de educaci[oó]n/i },
   { match: /roots (and|&) shoots/i, group: "education", alsoIn: ["nonprofits"] },
   { match: /\bYOUNGA\b/i, alsoIn: ["education"] },
@@ -42,7 +42,6 @@ export const FEATURED_FIRST: { match: RegExp; group?: PartnerGroupKey; alsoIn?: 
   { match: /love peace harmony foundation/i, group: "nonprofits" },
   { match: /society for human resource management/i },
   { match: /\bSHRM Foundation\b/i },
-  { match: /learning planet institute/i },
   { match: /^ministry of education/i },
   { match: /salzburg global/i },
   { match: /\brotary\b/i },
@@ -89,7 +88,7 @@ export function primaryGroup(p: PartnerEntry): PartnerGroupKey {
   return group;
 }
 
-/** Every group a partner shows in: its own, plus any group it leads as well (Kids for Peace in Education). */
+/** Every group a partner shows in: its own, plus any group it leads as well (YOUNGA in Education). */
 export function groupsOf(p: PartnerEntry): PartnerGroupKey[] {
   const featured = FEATURED_FIRST[featuredIndex(p)];
   return [primaryGroup(p), ...(featured?.alsoIn ?? [])];
