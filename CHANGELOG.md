@@ -10,6 +10,7 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ## 2026-12-11 — sim1
 
+- **The private request form now takes photos, files and several links.** (Simone, 11 Dec.) Up to six files of 50 MB each. They're kept private, and the email has links to open them.
 - **The site now always says "United Nations World Meditation Day".** (Simone, 11 Dec.) In English and Spanish: the banner, menu, footer, homepage, the 21 December page, the calendar invitation and the thank-you email. Heartfulness's own headline stays as they wrote it, because it's a quotation.
 - **A private form for website and social media requests.** (Edith, 11 Dec.) It's at passkindnessforward.com/requests and only opens with a private link. Each request is emailed to Simone and kept in our database. It isn't linked from anywhere and search engines are asked to leave it out.
 - **The fashion page has a new look and the four pillars of kindness.** (Simone, 11 Dec.) At passkindnessforward.com/fashion the four "looks" are now Recognition, Belonging, Opportunity and Elevation, each with something kind to do. The page is half LA Fashion Closet's colours and half ours, and there is more to tap and swipe on a phone: a zip to pull, rails of gowns, tags that turn over, and a front-row chair to pick. Still not in the menu.
