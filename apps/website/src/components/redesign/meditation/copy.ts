@@ -8,13 +8,12 @@ import { useLanguage } from "@shared/contexts/LanguageContext";
  * Wording rules for this page (checked 9 Dec 2026):
  *  - World Meditation Day was "proclaimed by the United Nations General Assembly". Never the UN emblem, never
  *    "official UN event", "UN-endorsed" or "in partnership with the UN".
- *  - Heartfulness's 2025 record is theirs: the Guinness World Records title "Most viewers of a guided meditation live
- *    stream on YouTube", 357,635, on 21 December 2025. The 20 million in 175 countries is Heartfulness's estimate.
- *    Their own headline joins the two, so it only appears as a quotation, with its attribution.
+ *  - Last year (Simone, 11 Dec): Heartfulness organised a meditation on United Nations World Meditation Day, and an
+ *    estimated 20 million people took part. Say it just like that, with nothing added.
  *  - Guests (Simone, 10 Dec): say special guests WILL join (leaders from government and education, business and
  *    community leaders, celebrities, scientists) but never name or confirm anyone. Daaji and Heartfulness are confirmed.
  *  - No livestream or registration links yet (Simone, 10 Dec): "we'll send you the link" to people who pre-register.
- *  - Our own record stays "more than 1.1 million pledges, recognised by Official World Record" (never Guinness).
+ *  - Our own record stays "more than 1.1 million pledges, recognised by Official World Record"; no other record body.
  *  - Global coherence is HeartMath's hypothesis ("HeartMath's Global Coherence Initiative explores ..."), not proven.
  *  - IN TRUTH: "Garmin and other supported wearables"; never Fitbit, Apple Watch or Oura, never "measures coherence",
  *    never "clinical-grade". The app is rated 18+, so the words speak to adults.
@@ -206,23 +205,13 @@ export const meditationCopy = {
   // 5. Heartfulness
   heartfulness: {
     kicker: c("Our partner, Heartfulness", "Nuestro aliado, Heartfulness"),
-    h2: c("Last year, Heartfulness made history", "El año pasado, Heartfulness hizo historia"),
-    // their media's own words (ANI), shown only as a quotation with its attribution
-    quote: c(
-      "Heartfulness Sets Guinness World Record as 20 Million Participate in Global Meditation on World Meditation Day",
-      "Heartfulness establece un Récord Mundial Guinness con 20 millones de participantes en la meditación global del Día Mundial de la Meditación",
-    ),
-    quoteSource: c(
-      "Heartfulness, United Nations World Meditation Day 2025 announcement, 31 December 2025",
-      "Heartfulness, anuncio del Día Mundial de la Meditación de las Naciones Unidas 2025, 31 de diciembre de 2025",
-    ),
-    quoteNote: c("", "Traducción nuestra."),
-    recordLabel: c(
-      "viewers, the Guinness World Records title for the most viewers of a guided meditation live stream on YouTube, 21 December 2025",
-      "espectadores, el título de Guinness World Records por la mayor cantidad de espectadores de una meditación guiada transmitida en vivo por YouTube, 21 de diciembre de 2025",
-    ),
+    h2: c("Last year, millions meditated with Heartfulness", "El año pasado, millones meditaron con Heartfulness"),
     estimate: c("20 million", "20 millones"),
-    estimateLabel: c("people in 175 countries took part, by Heartfulness's estimate", "de personas en 175 países participaron, según el estimado de Heartfulness"),
+    estimateLead: c("An estimated", "Un estimado de"),
+    estimateLabel: c(
+      "people took part last year in the meditation Heartfulness organised on United Nations World Meditation Day.",
+      "de personas participaron el año pasado en la meditación que Heartfulness organizó en el Día Mundial de la Meditación de las Naciones Unidas.",
+    ),
     about: c(
       "Heartfulness is a global non-profit offering simple, secular meditation for inner calm and heart-centred living, always free of charge. Thousands of certified volunteer trainers serve more than 5,000 centres in 160 countries.",
       "Heartfulness es una organización global sin fines de lucro que ofrece meditación sencilla y secular para la calma interior y una vida centrada en el corazón, siempre gratis. Miles de instructores voluntarios certificados atienden más de 5,000 centros en 160 países.",
@@ -238,9 +227,6 @@ export const meditationCopy = {
     daajiBy: c("Daaji, Global Guide of Heartfulness", "Daaji, guía global de Heartfulness"),
     // the Spanish is our own translation of Daaji's English words
     daajiNote: c("", "Traducción nuestra."),
-    srcGuinness: c("Guinness World Records", "Guinness World Records"),
-    srcAni: c("The ANI story", "La nota de ANI"),
-    srcEstimate: c("Report of the estimate", "Nota sobre el estimado"),
     photoAlt: c("An older couple meditating side by side in a park", "Una pareja mayor medita lado a lado en un parque"),
   },
 
@@ -428,12 +414,6 @@ export const meditationCopy = {
     logoAlt: c("{name} logo", "Logo de {name}"),
     sources: c("Sources", "Fuentes"),
     srcUn: c("UN News: United Nations World Meditation Day (resolution 79/137, adopted by consensus on 6 December 2024)", "UN News: Día Mundial de la Meditación de las Naciones Unidas (resolución 79/137, adoptada por consenso el 6 de diciembre de 2024)"),
-    srcGuinness: c("Guinness World Records: most viewers of a guided meditation live stream on YouTube", "Guinness World Records: mayor cantidad de espectadores de una meditación guiada en vivo por YouTube"),
-    srcAni: c(
-      "ANI: Heartfulness's United Nations World Meditation Day 2025 announcement (the headline quoted above)",
-      "ANI: el anuncio de Heartfulness del Día Mundial de la Meditación de las Naciones Unidas 2025 (el titular citado arriba)",
-    ),
-    srcEstimate: c("Report of Heartfulness's estimate of 20 million people in 175 countries", "Nota sobre el estimado de Heartfulness de 20 millones de personas en 175 países"),
     srcRelease: c(
       "Heartfulness press release, 28 November 2026: the broadcast from Kanha Shanti Vanam, and Daaji's words",
       "Comunicado de prensa de Heartfulness, 28 de noviembre de 2026: la transmisión desde Kanha Shanti Vanam y las palabras de Daaji",

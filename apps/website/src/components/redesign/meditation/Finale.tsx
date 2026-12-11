@@ -163,21 +163,6 @@ export default function Finale() {
                 {m.finale.srcUn}
               </a>
             </li>
-            <li>
-              <a href={SOURCES.guinness} target="_blank" rel="noopener noreferrer" className="md-tap py-1 underline underline-offset-2 hover:text-pkf-magenta">
-                {m.finale.srcGuinness}
-              </a>
-            </li>
-            <li>
-              <a href={SOURCES.ani} target="_blank" rel="noopener noreferrer" className="md-tap py-1 underline underline-offset-2 hover:text-pkf-magenta">
-                {m.finale.srcAni}
-              </a>
-            </li>
-            <li>
-              <a href={SOURCES.estimate} target="_blank" rel="noopener noreferrer" className="md-tap py-1 underline underline-offset-2 hover:text-pkf-magenta">
-                {m.finale.srcEstimate}
-              </a>
-            </li>
             <li className="py-1">{m.finale.srcRelease}</li>
             <li className="py-1">{m.finale.photoCredit}</li>
           </ul>

@@ -10,6 +10,8 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ## 2026-12-11 — sim1
 
+- **A link or QR code can open the site in a chosen language.** (Simone, 11 Dec.) Add ?lang=es to any link and it opens in Spanish, whatever language the phone is set to, and stays in Spanish as people move around. It's for the Spanish QR code for 21 December.
+- **Simpler words about last year's meditation.** (Simone, 11 Dec.) The 21 December page now just says that Heartfulness organised last year's meditation and an estimated 20 million people took part, in English and Spanish. The record quote and figure are gone, with their links.
 - **The private request form now takes photos, files and several links.** (Simone, 11 Dec.) Up to six files of 50 MB each. They're kept private, and the email has links to open them.
 - **The site now always says "United Nations World Meditation Day".** (Simone, 11 Dec.) In English and Spanish: the banner, menu, footer, homepage, the 21 December page, the calendar invitation and the thank-you email. Heartfulness's own headline stays as they wrote it, because it's a quotation.
 - **A private form for website and social media requests.** (Edith, 11 Dec.) It's at passkindnessforward.com/requests and only opens with a private link. Each request is emailed to Simone and kept in our database. It isn't linked from anywhere and search engines are asked to leave it out.

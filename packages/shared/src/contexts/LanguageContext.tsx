@@ -16,12 +16,23 @@ const isSupported = (value: string): value is Language =>
   (SUPPORTED as string[]).includes(value);
 
 /**
- * Saved choice wins; otherwise fall back to the browser's preferred
+ * A language named in the link (?lang=es) wins, then the saved choice; otherwise fall back to the browser's preferred
  * language. Exported so main.tsx can preload this language's translations
  * before the app ever mounts - see loadTranslations in i18n/translations.ts.
  */
 export function detectLanguage(): Language {
   if (typeof window === "undefined") return "en";
+
+  // A link that names its language (a printed Spanish QR code, say) opens in it and is remembered, like a choice in the menu.
+  const linked = new URLSearchParams(window.location.search).get("lang")?.toLowerCase();
+  if (linked && isSupported(linked)) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, linked);
+    } catch {
+      /* storage blocked — the link still sets this visit's language */
+    }
+    return linked;
+  }
 
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);

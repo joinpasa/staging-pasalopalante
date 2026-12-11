@@ -1335,7 +1335,7 @@ const translations = {
       addressLabel: "Address:",
       websiteLabel: "Website:",
       whatWeDo: "What we do",
-      whatWeDoBody: "Each season, we mobilize ambassadors, volunteers, and communities to perform, log, and share acts of kindness. We are working toward a Guinness World Record for the largest documented wave of kindness — a movement that passes from one person to the next, one country to the next.",
+      whatWeDoBody: "Each season, we mobilize ambassadors, volunteers, and communities to perform, log, and share acts of kindness — a movement that passes from one person to the next, one country to the next.",
       howToGetInvolved: "How to get involved",
       commitOrRegisterAs: "Commit or register as a volunteer",
       shareAnActOf: "Share an act of kindness",

@@ -59,10 +59,6 @@ export const HEARTMATH = {
 
 export const SOURCES = {
   un: "https://news.un.org/en/story/2025/12/1166641",
-  guinness: "https://www.guinnessworldrecords.com/world-records/774533-most-viewers-of-a-guided-meditation-video-live-stream-on-youtube",
-  estimate: "https://lite.aol.com/entertainment/story/0022/20260104/9619380.htm",
-  /** ANI's story of Heartfulness's 2025 announcement, whose headline the page quotes */
-  ani: "https://www.lokmattimes.com/business/heartfulness-sets-guinness-world-record-as-20-million-participate-in-global-meditation-on-world-meditation-day",
 } as const;
 
 /** Shared links carry the network so the team can see which one brings people back. */
