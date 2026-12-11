@@ -40,6 +40,12 @@ const MAX_INDIVIDUAL_PLEDGE = envInt("MAX_INDIVIDUAL_PLEDGE", 10_000);
 // the same reasoning in submit-act/index.ts for why this beats guessing.
 const VALID_LANGS = ["en", "zh", "hi", "es", "fr", "ar", "bn", "pt", "ru", "de", "sl"];
 
+// Partner pages with their own running total (see the campaign_pledges migration), and what a pledger there can say
+// they do. A pledge made on one is an ordinary pledge with a note beside it saying which page it came through.
+const CAMPAIGNS: Record<string, readonly string[]> = {
+  fashion: ["designer", "retail", "model", "agency", "beauty", "photo-press", "show", "student", "other"],
+};
+
 interface Body {
   type: string;
   first_name?: string;
@@ -57,6 +63,10 @@ interface Body {
   lang?: string;
   /** how the visitor arrived: the campaign tags of the link, or the site that sent them */
   source?: { source?: string; medium?: string; campaign?: string; content?: string; referrer?: string } | null;
+  /** the partner page this pledge was made on (a key of CAMPAIGNS), what they do there, and whether that partner may email them */
+  campaign?: string | null;
+  campaign_role?: string | null;
+  campaign_contact_ok?: boolean;
 }
 
 /** Campaign tags are short labels we write into our own links; anything else is dropped. */
@@ -211,6 +221,16 @@ Deno.serve(async (req) => {
     if (error) {
       console.error("DB error", error);
       return bad("Could not save commitment", 500);
+    }
+
+    // Made on a partner's page: note which one. Never worth losing the pledge over, so a failure is only logged.
+    const campaign = typeof body.campaign === "string" && Object.hasOwn(CAMPAIGNS, body.campaign) ? body.campaign : null;
+    if (campaign) {
+      const campaignRole = typeof body.campaign_role === "string" && CAMPAIGNS[campaign].includes(body.campaign_role) ? body.campaign_role : null;
+      const { error: campaignError } = await supabase
+        .from("campaign_pledges")
+        .insert({ commitment_id: data.id, campaign, role: campaignRole, contact_ok: body.campaign_contact_ok === true });
+      if (campaignError) console.error("campaign_pledges insert failed", campaign, data.id, campaignError);
     }
 
     if (needsPledgeReview) {

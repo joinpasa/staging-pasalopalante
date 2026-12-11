@@ -39,6 +39,8 @@ export interface PledgeData extends SmsConsentFields {
    *  instead of Pledge, so the post-signup onboarding-carousel number never
    *  overwrites the one from the original /commit (or app join) pledge. */
   pledgeContext?: "commit" | "onboarding";
+  /** The partner page the pledge was made on, e.g. "fashion" (adds that page's tag to the contact). */
+  campaign?: string;
 }
 
 export interface CourseCreatorData extends SmsConsentFields {

@@ -20,3 +20,8 @@
   X-Robots-Tag: noindex
 /k/*
   X-Robots-Tag: noindex
+# not announced yet (and the tracker stays private for good)
+/fashion
+  X-Robots-Tag: noindex
+/fashion/*
+  X-Robots-Tag: noindex

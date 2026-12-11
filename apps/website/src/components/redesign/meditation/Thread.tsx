@@ -81,6 +81,8 @@ export default function Thread({
   band,
   loopAt = 0.5,
   tuck,
+  colors,
+  flat = false,
 }: {
   /** position down the page: 0 = hero, then each section in turn (sets the colours) */
   order: number;
@@ -90,6 +92,10 @@ export default function Thread({
   loopAt?: number;
   /** a solid card above the band that the ribbon tucks in behind (its end is hidden there) */
   tuck?: RefObject<HTMLElement>;
+  /** its two colours, left to right (otherwise set by `order`) */
+  colors?: readonly [string, string];
+  /** the light, flat ribbon at every size, not just on phones */
+  flat?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [geo, setGeo] = useState<(Geo & { key: string }) | null>(null);
@@ -137,7 +143,7 @@ export default function Thread({
           // rebuild cleanly when the size class or the route's shape changes
           key={`${geo.rib}-${geo.tucked}`}
           anchors={geo.anchors}
-          colors={[J[order % (J.length - 1)], J[(order % (J.length - 1)) + 1]]}
+          colors={colors ?? [J[order % (J.length - 1)], J[(order % (J.length - 1)) + 1]]}
           px={geo.rib}
           pxSmall={geo.rib}
           base={geo.w}
@@ -153,7 +159,7 @@ export default function Thread({
           // no visible twist: at this size its neck reads as a kink in the ribbon
           twists="none"
           satin={{ twists: [] }}
-          engine={phone ? "svg" : "auto"}
+          engine={phone || flat ? "svg" : "auto"}
           viewAmount={0}
         />
       )}

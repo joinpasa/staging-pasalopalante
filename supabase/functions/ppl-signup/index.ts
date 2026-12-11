@@ -719,6 +719,8 @@ function getInvolvedCategoryTags(formType: string, data: Record<string, string>)
       if (orgTag) tags.push(orgTag);
     }
     if (data.helpRole === "ambassador") tags.push("get-involved-ambassador");
+    // a pledge made on a partner's own page (the website's /fashion)
+    if (data.campaign === "fashion") tags.push("kindness-in-fashion");
   } else if (formType === "get-involved") {
     const participantType = (data.participantType || "").toLowerCase();
     if (participantType === "ambassador") tags.push("get-involved-ambassador");

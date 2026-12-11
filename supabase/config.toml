@@ -55,6 +55,9 @@ project_id = "tipfbleltjexofsjffwb"
   # rate-limits, saves with the service role and tags the person in HighLevel itself).
   [functions.meditation-register]
     verify_jwt = false
+  # A partner's private tracking page (the website's /fashion/tracker). It checks the private key in the link itself.
+  [functions.campaign-tracker]
+    verify_jwt = false
 
   # The Kindness Hub's pages for people without an account (the weekly kit and the suggestion box).
   [functions.hub-public]

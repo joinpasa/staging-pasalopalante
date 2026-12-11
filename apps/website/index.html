@@ -3,6 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- A partner's private tracking link (/fashion/tracker#k=...) carries its key after the #. Keep the key in this
+         browser and take it off the address before anything else, analytics included, can read the address. -->
+    <script>
+      (function () {
+        if (location.pathname.indexOf("/fashion/tracker") !== 0) return;
+        var k = /[#&]k=([\w-]{20,200})/.exec(location.hash);
+        if (!k) return;
+        try {
+          localStorage.setItem("fashion-tracker-key", k[1]);
+          history.replaceState(null, "", location.pathname + location.search);
+        } catch (e) {
+          /* storage blocked: the page reads the key from the address itself */
+        }
+      })();
+    </script>
     <title>Kindness Forward | Join 1 Billion Acts of Kindness – Global Kindness Season</title>
     <meta name="description" content="Kindness Forward is the global movement inspiring 1 billion acts of kindness during Global Kindness Season, Nov 1, 2026 – Jan 31, 2027. Make your pledge and log your first act." />
     <meta name="author" content="Te Amo PR" />

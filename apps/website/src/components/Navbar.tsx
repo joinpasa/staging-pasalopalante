@@ -164,7 +164,8 @@ const Navbar = () => {
   }, [user]);
 
   function goToAnchor(id: string) {
-    if (isHome) smoothScrollTo(id);
+    // the homepage, or a page with a pledge form of its own (/fashion)
+    if (isHome || document.getElementById(id)) smoothScrollTo(id);
     else navigate(`/#${id}`);
   }
 

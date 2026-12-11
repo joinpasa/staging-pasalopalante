@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 
 function WaveRedirect() {
@@ -41,6 +41,8 @@ const ContactPage = lazy(() => import("./pages/ContactPage.tsx"));
 const AboutPage = lazy(() => import("./pages/AboutPage.tsx"));
 const LivePage = lazy(() => import("./pages/LivePage.tsx"));
 const MeditationDayPage = lazy(() => import("./pages/MeditationDayPage.tsx"));
+const FashionPage = lazy(() => import("./pages/FashionPage.tsx"));
+const FashionTrackerPage = lazy(() => import("./pages/FashionTrackerPage.tsx"));
 const MediaPage = lazy(() => import("./pages/MediaPage.tsx"));
 const JoinPage = lazy(() => import("./pages/JoinPage.tsx"));
 const PartnersPage = lazy(() => import("./pages/PartnersPage.tsx"));
@@ -79,13 +81,17 @@ const RadixDirection = ({ children }: { children: ReactNode }) => {
   return <DirectionProvider dir={rtl ? "rtl" : "ltr"}>{children}</DirectionProvider>;
 };
 
-const SiteWidgets = () => (
-  <>
-    <LanguageSwitcher />
-    <InstallPrompt />
-    <GlobalShareModal />
-  </>
-);
+const SiteWidgets = () => {
+  const { pathname } = useLocation();
+  // /fashion opens with words where the "Get the app" card would sit, and its private tracker is in English only
+  return (
+    <>
+      {!pathname.startsWith("/fashion/tracker") && <LanguageSwitcher />}
+      {!pathname.startsWith("/fashion") && <InstallPrompt />}
+      <GlobalShareModal />
+    </>
+  );
+};
 
 const RouteFallback = () => (
   <div className="flex min-h-screen items-center justify-center">
@@ -136,6 +142,9 @@ const App = () => (
               <Route path="/live" element={<LivePage />} />
               {/* World Meditation Day with Heartfulness, 21 Dec 2026 (pre-registration page). */}
               <Route path="/meditation-day" element={<MeditationDayPage />} />
+              {/* "Kindness is fashionable" with LA Fashion Closet, and their private page that follows its pledges. Unlisted for now. */}
+              <Route path="/fashion" element={<FashionPage />} />
+              <Route path="/fashion/tracker" element={<FashionTrackerPage />} />
               {/* Public: linked from the Explore menu, prerendered, in the sitemap. */}
               <Route path="/media" element={<MediaPage />} />
               <Route path="/join" element={<JoinPage />} />
