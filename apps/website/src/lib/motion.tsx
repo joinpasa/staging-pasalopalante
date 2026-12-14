@@ -31,7 +31,11 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
+    // smoothScrollTo (packages/shared) stops Lenis's coasting through this before it glides the page somewhere
+    const w = window as unknown as { __pkfLenis?: Lenis };
+    w.__pkfLenis = lenis;
     return () => {
+      if (w.__pkfLenis === lenis) delete w.__pkfLenis;
       gsap.ticker.remove(tick);
       lenis.destroy();
     };

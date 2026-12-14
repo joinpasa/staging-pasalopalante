@@ -270,6 +270,10 @@ export const homeCopy = {
     line1: c("However you show up,", "Como sea que participes,"),
     line2: c("you belong here", "aquí perteneces"),
     champTileTag: c("#PassKindnessForward", "#PassKindnessForward"),
+    // a small way in to /fashion under the four cards (Simone, 14 Dec 2026)
+    fashionAsk: c("Work in fashion?", "¿Trabajas en la moda?"),
+    fashionCta: c("Kindness is fashionable", "La bondad está de moda"),
+    fashionWith: c("with LA Fashion Closet", "con LA Fashion Closet"),
   },
   proof: {
     eyebrow: c("Where it started", "Dónde empezó"),

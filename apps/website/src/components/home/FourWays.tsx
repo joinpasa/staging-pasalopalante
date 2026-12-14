@@ -188,6 +188,17 @@ export default function FourWays() {
             </motion.li>
           ))}
         </ul>
+
+        {/* a small way in to the fashion page with LA Fashion Closet, under the four cards (Simone, 14 Dec 2026:
+            "not too on top ... not too big") */}
+        <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-12">
+          <p className="text-lg font-extrabold text-pkf-navy md:text-xl">{c.fashionAsk}</p>
+          <Link to="/fashion" className="btn-pkf">
+            {c.fashionCta}
+            {arrow}
+          </Link>
+          <p className="text-base font-semibold text-pkf-navy">{c.fashionWith}</p>
+        </div>
       </div>
     </section>
   );

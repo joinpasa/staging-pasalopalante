@@ -8,6 +8,12 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ---
 
+## 2026-12-14 — sim1
+
+- **The Partners page no longer jumps.** (Chin and Simone, 14 Dec.) Choosing a partner group, or "See the full list", used to make the page glide and then leap about a thousand pixels in one go. If you were still scrolling when you clicked, it could also tug back and forth. The glide now moves smoothly all the way, and stops if you scroll yourself. The same smoother glide applies to every "jump to" button on the site.
+- **The "Partners in action" photo strip starts smoothly.** (Simone, 14 Dec.) Just before the photos began to slide sideways, the whole section jumped up a little. It now settles into place without the jump.
+- **A small link to the fashion page on the homepage.** (Simone, 14 Dec.) Under the four ways to take part: "Work in fashion? Kindness is fashionable, with LA Fashion Closet", in English and Spanish. The fashion page itself is still not in the menu, and search engines are still asked to leave it out.
+
 ## 2026-12-11 — sim1
 
 - **A link or QR code can open the site in a chosen language.** (Simone, 11 Dec.) Add ?lang=es to any link and it opens in Spanish, whatever language the phone is set to, and stays in Spanish as people move around. It's for the Spanish QR code for 21 December.

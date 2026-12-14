@@ -87,7 +87,8 @@ export default function InAction() {
             end: () => `+=${Math.round(dist() * 0.8)}`,
             pin: true,
             scrub: 0.5,
-            anticipatePin: 1,
+            // no anticipatePin: with the smooth scrolling it pinned a few frames early, so the whole section jumped
+            // up about 80 px just before the row started to move (Simone, 14 Dec: "when a time comes it jitters")
             invalidateOnRefresh: true,
           },
         },
@@ -103,7 +104,9 @@ export default function InAction() {
       last = h;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
-        ScrollTrigger.refresh();
+        // the safe refresh waits until any scroll in progress has stopped: picking a partner group changes the page
+        // height by thousands of pixels while the page glides to the list, and a refresh mid-glide made it leap
+        ScrollTrigger.refresh(true);
         last = document.body.scrollHeight;
       }, 150);
     });
