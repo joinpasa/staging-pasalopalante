@@ -8,6 +8,10 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ---
 
+## 2026-12-15 — sim1
+
+- **A link can open the pledge form ready for a town.** (Simone, 15 Dec, for Romina and Jenny's flyer to the 78 municipalities.) Add ?org=municipality to /commit and the form opens on "My group" with "Municipality / government" already picked, so a town only types its number of acts and its details. It works for the other group types too (school, company, nonprofit, ngo, faith, other). Without it the form is unchanged.
+
 ## 2026-12-14 — sim1
 
 - **The Partners page no longer jumps.** (Chin and Simone, 14 Dec.) Choosing a partner group, or "See the full list", used to make the page glide and then leap about a thousand pixels in one go. If you were still scrolling when you clicked, it could also tug back and forth. The glide now moves smoothly all the way, and stops if you scroll yourself. The same smoother glide applies to every "jump to" button on the site.

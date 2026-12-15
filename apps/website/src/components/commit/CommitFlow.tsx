@@ -44,6 +44,7 @@ type Mode = "individual" | "organization";
 type HelpRole = "do_acts" | "champion" | "ambassador" | "civic" | "volunteer";
 const HELP_ROLES: HelpRole[] = ["do_acts", "champion", "ambassador", "civic", "volunteer"];
 type OrgType = "school" | "company" | "nonprofit" | "ngo" | "municipality" | "faith" | "other";
+const ORG_TYPES: OrgType[] = ["school", "company", "nonprofit", "ngo", "municipality", "faith", "other"];
 
 const GROUP_PRESETS = [100, 1000, 10000];
 const LAST_STEP = 2;
@@ -62,28 +63,32 @@ export default function CommitFlow({ onSuccess, compact = false, prefilledEmail,
   const ac = useActCopy();
   const curated = useCurated();
   const reduce = useReducedMotion();
-  const [mode, setMode] = useState<Mode>(initialMode);
+  const [searchParams] = useSearchParams();
+  // ?org=municipality (the municipalities flyer's QR code) opens the form on "My group" with that type picked.
+  const orgParam = searchParams.get("org");
+  const presetOrg: OrgType | "" = orgParam && ORG_TYPES.includes(orgParam as OrgType) ? (orgParam as OrgType) : "";
+  const startMode: Mode = presetOrg ? "organization" : initialMode;
+  const [mode, setMode] = useState<Mode>(startMode);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState(prefilledEmail ?? "");
   const [orgName, setOrgName] = useState("");
   const [chapter, setChapter] = useState("");
   const [orgWebsite, setOrgWebsite] = useState("");
-  const [pledgeCount, setPledgeCount] = useState<number>(initialMode === "organization" ? 100 : 10);
-  const [pledgeText, setPledgeText] = useState<string>(initialMode === "organization" ? "100" : "10");
+  const [pledgeCount, setPledgeCount] = useState<number>(startMode === "organization" ? 100 : 10);
+  const [pledgeText, setPledgeText] = useState<string>(startMode === "organization" ? "100" : "10");
   const setPledge = (n: number) => {
     setPledgeCount(n);
     setPledgeText(String(n));
   };
   // ?role=champion (from the homepage's Kindness Champions card) preselects the role.
-  const [searchParams] = useSearchParams();
   const [helpRole, setHelpRole] = useState<HelpRole | "">(() => {
     const r = searchParams.get("role");
     return r && HELP_ROLES.includes(r as HelpRole) ? (r as HelpRole) : "";
   });
   const [country, setCountry] = useState<string>("");
   const [countryOpen, setCountryOpen] = useState(false);
-  const [orgType, setOrgType] = useState<OrgType | "">("");
+  const [orgType, setOrgType] = useState<OrgType | "">(presetOrg);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [termsAgreed, setTermsAgreed] = useState(false);
