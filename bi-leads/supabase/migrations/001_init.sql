@@ -175,6 +175,12 @@ alter table rate_limits          enable row level security;
 revoke all on all tables    in schema public from anon, authenticated;
 revoke all on all functions in schema public from anon, authenticated, public;
 
+-- Newer Supabase projects don't give the backend role access automatically, so grant it
+-- explicitly. service_role is what the Netlify Functions use. Nobody else gets anything.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+
 -- ---------------------------------------------------------------------------
 -- Starting data (needed by the app)
 -- ---------------------------------------------------------------------------
