@@ -343,12 +343,17 @@ Deno.serve(async (req) => {
       if (!Number.isInteger(pledge) || pledge < 1 || pledge > 10_000_000) return json({ error: "Type how many acts of kindness you pledge, from 1 to 10,000,000." }, 400);
       if (body.agree !== true) return json({ error: "Tick the box to agree to the community guidelines." }, 400);
 
+      // One person can sign up several organisations with the same email (18 Dec 2026: a partner
+      // looking after more than one was stopped by the old limit of 3 a day, with a message that
+      // said "an hour"). Each limit now says what it is.
       const [ipCount, emailCount, allCount] = await Promise.all([
         recentCount(admin, `selfjoin-ip:${ip}`, 60),
         recentCount(admin, `selfjoin:${email}`, 24 * 60),
         recentCount(admin, "selfjoin-all", 60),
       ]);
-      if (ipCount >= 5 || emailCount >= 3 || allCount >= 100) return json({ error: "Too many sign-ups at once. Please try again in an hour." }, 429);
+      if (emailCount >= 12) return json({ error: "That's the most sign-ups we can take from one email in a day. Please add the rest tomorrow." }, 429);
+      if (ipCount >= 15) return json({ error: "Too many sign-ups from this network. Please try again in an hour." }, 429);
+      if (allCount >= 100) return json({ error: "Lots of people are signing up right now. Please try again in an hour." }, 429);
       await admin.from("partner_login_attempts").insert([{ key: `selfjoin-ip:${ip}` }, { key: `selfjoin:${email}` }, { key: "selfjoin-all" }]);
 
       // the same person filling the form in twice gets the same account, with the email sent again

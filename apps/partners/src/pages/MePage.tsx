@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Award, Download, Globe, HandHeart, Heart, Image as ImageIcon, Layers, LifeBuoy, LogOut, MapPin, MessageSquareHeart, MessageSquareWarning, MoreHorizontal, Pencil, PenLine, Plus, QrCode, Sparkles, Trophy, Users, Compass } from "lucide-react";
+import { Award, Download, Globe, HandHeart, Heart, Image as ImageIcon, Layers, LifeBuoy, LogOut, MapPin, MessageSquareHeart, MessageSquareWarning, MoreHorizontal, Pencil, PenLine, Plus, QrCode, Sparkles, Trophy, Users, Compass, Building2 } from "lucide-react";
 import Shell from "@/components/Shell";
 import Avatar from "@/components/Avatar";
 import Sheet from "@/components/Sheet";
@@ -115,7 +115,7 @@ export default function MePage() {
               <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
             </button>
             {menu && (
-              <div className="absolute end-0 top-11 z-20 flex w-52 flex-col border-[1.5px] border-hair bg-white p-1 shadow-card">
+              <div className="absolute end-0 top-11 z-20 flex w-60 flex-col border-[1.5px] border-hair bg-white p-1 shadow-card">
                 <button type="button" onClick={() => (toggle(), setMenu(false))} className="flex h-11 items-center gap-2.5 px-3 text-sm font-semibold hover:bg-tint-sky">
                   <Globe className="h-4 w-4 text-sky" aria-hidden="true" />
                   {h.language}
@@ -132,6 +132,12 @@ export default function MePage() {
                   <Compass className="h-4 w-4 text-sky" aria-hidden="true" />
                   {h.showAround}
                 </button>
+                {me.kind !== "ambassador" && (
+                  <Link to="/join" onClick={() => setMenu(false)} className="flex h-11 items-center gap-2.5 px-3 text-sm font-semibold no-underline text-ink hover:bg-tint-sky">
+                    <Building2 className="h-4 w-4 text-sky" aria-hidden="true" />
+                    {h.addOrg}
+                  </Link>
+                )}
                 <button type="button" onClick={() => void logout()} className="flex h-11 items-center gap-2.5 px-3 text-sm font-semibold text-rose-ink hover:bg-rose-soft">
                   <LogOut className="h-4 w-4" aria-hidden="true" />
                   {h.signOut}

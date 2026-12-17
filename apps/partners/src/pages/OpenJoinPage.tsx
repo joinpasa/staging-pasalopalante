@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { Briefcase, Building2, Check, Loader2, MailCheck, Sparkles } from "lucide-react";
+import { Briefcase, Building2, Check, Loader2, MailCheck, Plus, Sparkles } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import { useHubCopy } from "@/lib/hubCopy";
 import { useCopy } from "@/lib/i18n";
@@ -11,6 +11,10 @@ import { orgTypeLabel, orgTypesFor, type Kind } from "@/lib/kinds";
  * /join: one open link for everyone (26 Nov 2026). People choose whether they're joining as an
  * organisation, a company or an ambassador, and fill in every detail. We email them their own
  * join link; opening it from their inbox gets them in, which also proves the email is theirs.
+ *
+ * One email can look after several organisations or companies (18 Dec 2026, a partner asked): each
+ * one is its own member with its own link, and "Add another" on the done screen keeps the person's
+ * details so they only type the new organisation's.
  */
 
 const WORDS = {
@@ -53,6 +57,8 @@ const WORDS = {
     doneFrom: "It comes from Kindness Forward (noreply@ntf.pasalopalante.com). If you can't find it, look in spam or Promotions.",
     member: "Already a member?",
     signIn: "Sign in",
+    moreThanOne: "Looking after more than one organisation? Add each one with the same email. Each gets its own link, and when you sign in with this email we send you a link for each one.",
+    addAnother: (k: Kind) => (k === "company" ? "Add another company" : "Add another organisation"),
   },
   es: {
     chip: "Temporada Global de Bondad · 1 nov – 31 ene",
@@ -93,6 +99,8 @@ const WORDS = {
     doneFrom: "Llega de Kindness Forward (noreply@ntf.pasalopalante.com). Si no lo ves, revisa el correo no deseado o Promociones.",
     member: "¿Ya eres miembro?",
     signIn: "Entrar",
+    moreThanOne: "¿Llevas más de una organización? Añade cada una con el mismo correo. Cada una recibe su propio enlace y, cuando entres con este correo, te enviamos un enlace para cada una.",
+    addAnother: (k: Kind) => (k === "company" ? "Añadir otra empresa" : "Añadir otra organización"),
   },
 };
 
@@ -160,6 +168,15 @@ export default function OpenJoinPage() {
 
   const bad = (k: keyof typeof gaps) => tried && gaps[k];
 
+  // the same person adds another organisation: keep who they are and where, clear the organisation's own details
+  function addAnother() {
+    setF((x) => ({ ...x, name: "", orgType: "", link: "", about: "", pledge: "", website2: "" }));
+    setTried(false);
+    setError(null);
+    setSentTo(null);
+    window.scrollTo({ top: 0 });
+  }
+
   return (
     <AuthLayout chip={w.chip} headline={w.headline} body={w.body}>
       {sentTo ? (
@@ -168,6 +185,15 @@ export default function OpenJoinPage() {
           <h1 className="m-0 text-2xl font-extrabold">{w.doneTitle}</h1>
           <p className="m-0 text-[15px] font-semibold leading-relaxed text-navy">{w.doneBody(sentTo)}</p>
           <p className="m-0 text-[13.5px] font-medium leading-relaxed text-ink2">{w.doneFrom}</p>
+          {kind && kind !== "ambassador" && (
+            <div className="flex flex-col gap-3 border-t-[1.5px] border-hair pt-4">
+              <p className="m-0 text-[13.5px] font-medium leading-relaxed text-ink2">{w.moreThanOne}</p>
+              <button type="button" onClick={addAnother} className="btn-line h-11 self-start px-4 text-[15px]">
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                {w.addAnother(kind)}
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <form onSubmit={submit} noValidate className="flex flex-col gap-5">
