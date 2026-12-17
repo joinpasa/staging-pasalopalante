@@ -10,6 +10,7 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ## 2026-12-18 — sim1
 
+- **Three new partner logos for /partners: Official World Record, Office Depot OfficeMax and Sinkside Billboards.** (Jenny asked for the Official World Record logo on the site and added Office Depot, which helps a lot in Puerto Rico; PSol asked for Sinkside Billboards as a media partner.) The logos are their own artwork, hosted with the other partner logos. Official World Record shows first among Companies, and Office Depot is listed under Companies too, although both were filed under "Partners" in the sheet. They appear once the rows are approved in the PKF_Partners sheet.
 - **One email can sign up several organisations in the Partners Hub.** (PSol, 18 Dec: someone looking after more than one organisation had trouble signing them all up with one email.) Each organisation was always its own member, but the sign-up page had no way to add another, and a fourth sign-up from the same email in a day was refused with a message that said to wait an hour. Now the "Check your inbox" screen has "Add another organisation" (or company), which keeps the person's name, email, country and city so only the new organisation's details need typing. The Me menu has the same option, and the sign-in email note explains that one email gets a link for each of its organisations. Up to 12 sign-ups a day from one email are allowed, and each limit now says what it is.
 
 ## 2026-12-15 — sim1

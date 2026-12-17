@@ -30,6 +30,9 @@ export const GROUP_STYLE: Record<PartnerGroupKey, { color: string; ink: "navy" |
  * A partner the sheet marks Featured, or gives a Sort number, comes next, then founding partners, then everyone else.
  */
 export const FEATURED_FIRST: { match: RegExp; group?: PartnerGroupKey; alsoIn?: PartnerGroupKey[] }[] = [
+  // The record body behind "recognised by Official World Record" (Jenny, 18 Dec 2026: "this logo is important"):
+  // first in Companies, and so first in the partners hero too.
+  { match: /official world record/i, group: "companies" },
   { match: /\bJA Worldwide\b|junior achievement/i },
   { match: /learning planet institute/i },
   { match: /departamento de educaci[oó]n/i },
@@ -57,6 +60,7 @@ const GROUP_FIXES: { match: RegExp; group: PartnerGroupKey }[] = [
   { match: /\bISFEC\b/i, group: "education" },
   { match: /reformation ministries/i, group: "nonprofits" },
   { match: /ahorgah keklebesi foundation/i, group: "nonprofits" },
+  { match: /office depot|officemax/i, group: "companies" },
 ];
 
 // Ministries and departments of education, colleges and universities belong in Education whatever box was ticked.
