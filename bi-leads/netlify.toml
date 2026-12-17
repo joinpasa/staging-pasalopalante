@@ -1,0 +1,23 @@
+# Netlify settings for BI Leads.
+# If this folder lives inside a bigger repo, set "Base directory" = bi-leads in Netlify.
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Single-page app: any non-API path serves the React app.
+# (API routes are handled by the function's own "path" setting, which is matched first.)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "same-origin"
