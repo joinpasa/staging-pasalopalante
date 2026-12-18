@@ -112,11 +112,17 @@ export type Progress = {
   waiting_for_cap: boolean;
   sent_last_24h: number;
   daily_cap: number;
+  /** Drip sending: waiting for the next batch time. */
+  waiting_for_batch: boolean;
+  next_batch_at: string | null;
+  drip: { enabled: boolean; batch_size: number; interval_minutes: number; limit: number };
+  scheduled_at: string | null;
+  timezone: string;
   error?: string;
 };
 
 export async function progressOf(d: SupabaseClient, id: string): Promise<Progress> {
-  const b = must(await d.from("broadcasts").select("status").eq("id", id).maybeSingle()) as { status: string } | null;
+  const b = must(await d.from("broadcasts").select("status,drip_enabled,drip_batch_size,drip_interval_minutes,drip_limit,next_batch_at,batch_started_at,scheduled_at,timezone").eq("id", id).maybeSingle()) as any;
   if (!b) throw new HttpError(404, "Broadcast not found.");
   const stats = (must(await d.from("broadcast_stats").select("*").eq("broadcast_id", id).maybeSingle()) ?? {}) as Record<string, number>;
   const [used, settings] = await Promise.all([sentLast24h(d), getSettings(d)]);
@@ -130,28 +136,35 @@ export async function progressOf(d: SupabaseClient, id: string): Promise<Progres
     waiting_for_cap: false,
     sent_last_24h: used,
     daily_cap: settings.daily_cap,
+    waiting_for_batch: b.status === "sending" && b.drip_enabled && !b.batch_started_at && !!b.next_batch_at && Date.parse(b.next_batch_at) > Date.now(),
+    next_batch_at: b.next_batch_at ?? null,
+    drip: { enabled: !!b.drip_enabled, batch_size: b.drip_batch_size, interval_minutes: b.drip_interval_minutes, limit: b.drip_limit },
+    scheduled_at: b.scheduled_at ?? null,
+    timezone: b.timezone ?? "",
   };
 }
 
 /** Freezes the audience into broadcast_recipients and flips the broadcast to "sending". */
 export async function startBroadcast(d: SupabaseClient, id: string, req?: Request): Promise<void> {
   const b = must(await d.from("broadcasts").select("*").eq("id", id).maybeSingle()) as
-    | { id: string; subject: string; body_html: string; audience_filter: unknown; status: string; utm_campaign: string }
+    | { id: string; subject: string; body_html: string; audience_filter: unknown; status: string; utm_campaign: string; drip_enabled: boolean; drip_limit: number }
     | null;
   if (!b) throw new HttpError(404, "Broadcast not found.");
-  if (b.status !== "draft") throw new HttpError(409, "This broadcast has already been sent (or is sending).");
+  if (b.status !== "draft" && b.status !== "scheduled") throw new HttpError(409, "This broadcast has already been sent (or is sending).");
   if (!b.subject.trim()) throw new HttpError(400, "Add a subject first.");
   if (!b.body_html.replace(/<[^>]*>/g, "").trim()) throw new HttpError(400, "The email is empty. Write something first.");
 
   const base = await resolveBaseUrl(d, req);
   if (!base) throw new HttpError(500, "Can't work out this app's web address for the links. Set APP_URL in Netlify.");
 
-  const ids = await audienceIds(d, cleanFilter(b.audience_filter));
+  let ids = await audienceIds(d, cleanFilter(b.audience_filter));
+  // Drip with a total limit: only that many people are in this send.
+  if (b.drip_enabled && b.drip_limit > 0) ids = ids.slice(0, b.drip_limit);
   if (!ids.length) throw new HttpError(400, "Nobody matches this audience (people need to be subscribed and have given marketing consent).");
 
   // Claim the draft first so a double-click can't start it twice.
   await rememberBaseUrl(d, base);
-  const claimed = must(await d.from("broadcasts").update({ status: "sending", utm_campaign: b.utm_campaign?.trim() || slugify(b.subject) }).eq("id", id).eq("status", "draft").select("id"));
+  const claimed = must(await d.from("broadcasts").update({ status: "sending", utm_campaign: b.utm_campaign?.trim() || slugify(b.subject), batch_started_at: null, next_batch_at: null, schedule_error: "" }).eq("id", id).in("status", ["draft", "scheduled"]).select("id"));
   if (!claimed.length) throw new HttpError(409, "This broadcast is already sending.");
 
   try {
@@ -160,7 +173,7 @@ export async function startBroadcast(d: SupabaseClient, id: string, req?: Reques
     }
   } catch (e) {
     await d.from("broadcast_recipients").delete().eq("broadcast_id", id);
-    await d.from("broadcasts").update({ status: "draft" }).eq("id", id);
+    await d.from("broadcasts").update({ status: b.status }).eq("id", id);
     throw e;
   }
 }
@@ -175,7 +188,7 @@ type LeadRow = { id: string; name: string; email: string; subscribed: boolean; m
 export async function processBroadcast(d: SupabaseClient, id: string, budgetMs: number): Promise<Progress> {
   const started = Date.now();
   const b = must(await d.from("broadcasts").select("*").eq("id", id).maybeSingle()) as
-    | { id: string; subject: string; body_html: string; status: string; mode: string; utm_campaign: string }
+    | { id: string; subject: string; body_html: string; status: string; mode: string; utm_campaign: string; drip_enabled: boolean; drip_batch_size: number; drip_interval_minutes: number; batch_started_at: string | null; next_batch_at: string | null }
     | null;
   if (!b) throw new HttpError(404, "Broadcast not found.");
   if (b.status !== "sending") return progressOf(d, id);
@@ -186,8 +199,39 @@ export async function processBroadcast(d: SupabaseClient, id: string, budgetMs: 
   let stop = false;
   let error: string | undefined;
 
+  // --- Drip: only send inside a batch, then wait until the next one is due. ---
+  let batchStart: string | null = b.batch_started_at;
+  const batchUsed = async (since: string): Promise<number> => {
+    const [sent, inFlight] = await Promise.all([
+      d.from("broadcast_recipients").select("lead_id", { count: "exact", head: true }).eq("broadcast_id", id).eq("status", "sent").gte("sent_at", since),
+      d.from("broadcast_recipients").select("lead_id", { count: "exact", head: true }).eq("broadcast_id", id).eq("status", "sending"),
+    ]);
+    return (sent.count ?? 0) + (inFlight.count ?? 0);
+  };
+  const endBatch = async (startedIso: string) => {
+    // The next batch starts one interval after this one STARTED (keeps a steady rhythm).
+    const next = Math.max(Date.parse(startedIso) + b.drip_interval_minutes * 60_000, Date.now());
+    await d.from("broadcasts").update({ batch_started_at: null, next_batch_at: new Date(next).toISOString() }).eq("id", id);
+  };
+  if (b.drip_enabled) {
+    if (!batchStart) {
+      if (b.next_batch_at && Date.parse(b.next_batch_at) > Date.now()) {
+        const p = await progressOf(d, id);
+        return p; // not time yet
+      }
+      // Start a new batch. Only one caller wins this update, so two tabs can't both start it.
+      const nowIso = new Date().toISOString();
+      const won = must(await d.from("broadcasts").update({ batch_started_at: nowIso }).eq("id", id).is("batch_started_at", null).select("id")) as any[];
+      if (!won.length) return progressOf(d, id);
+      batchStart = nowIso;
+    }
+  }
+  const batchRoom = async (): Promise<number> => (b.drip_enabled && batchStart ? b.drip_batch_size - (await batchUsed(batchStart)) : Infinity);
+
   while (!stop && room > 0 && Date.now() - started < budgetMs) {
-    const claimed = must(await d.rpc("claim_recipients", { p_broadcast: id, p_limit: Math.min(5, room) })) as string[];
+    const slots = await batchRoom();
+    if (slots <= 0) break;
+    const claimed = must(await d.rpc("claim_recipients", { p_broadcast: id, p_limit: Math.min(5, room, slots) })) as string[];
     if (!claimed?.length) break;
 
     const leads = must(
@@ -245,13 +289,16 @@ export async function processBroadcast(d: SupabaseClient, id: string, budgetMs: 
     );
   }
 
+  // Drip: batch full (or nothing left)? Close it and schedule the next one.
+  if (b.drip_enabled && batchStart && !error && (await batchRoom()) <= 0) await endBatch(batchStart);
+
   // Finished? (nothing pending or mid-send)
   const progress = await progressOf(d, id);
   if (progress.pending === 0 && progress.status === "sending") {
     await d.from("broadcasts").update({ status: "sent", sent_at: new Date().toISOString() }).eq("id", id);
     progress.status = "sent";
   }
-  progress.waiting_for_cap = progress.status === "sending" && !error && progress.sent_last_24h >= progress.daily_cap;
+  progress.waiting_for_cap = progress.status === "sending" && !error && !progress.waiting_for_batch && progress.sent_last_24h >= progress.daily_cap;
   if (error) progress.error = error;
   return progress;
 }

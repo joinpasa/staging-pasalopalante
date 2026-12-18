@@ -7,9 +7,10 @@ import { accessRequired, codeIsValid } from "./_lib/auth.ts";
 import { HttpError, EMAIL_RE, chunk, json, must, readBody, str } from "./_lib/http.ts";
 import { handleCapture } from "./_lib/capture.ts";
 import { addNote, addTags, resolveSourceId, upsertLead } from "./_lib/leads.ts";
-import { audienceCount, cleanFilter, makeTracker, processBroadcast, progressOf, resolveBaseUrl, startBroadcast } from "./_lib/broadcasts.ts";
+import { audienceCount, cleanFilter, makeTracker, processBroadcast, progressOf, rememberBaseUrl, resolveBaseUrl, startBroadcast } from "./_lib/broadcasts.ts";
 import { buildEmail, cleanHtml, slugify } from "./_lib/emails.ts";
 import { resolveBody } from "./_lib/template.ts";
+import { cleanDelivery, zonedToUtc } from "./_lib/schedule.ts";
 import { gmailStatus, sendEmail } from "./_lib/gmail.ts";
 import { route, dispatch, type Body } from "./_lib/router.ts";
 import "./_lib/routes-extra.ts";
@@ -456,6 +457,7 @@ route("POST", "/api/broadcasts", async ({ d, body }) => {
       subject: str(b.subject, 300),
       mode: r.mode, body_html: r.body_html, template: r.template,
       utm_campaign: str(b.utm_campaign, 100),
+      ...cleanDelivery(b),
       audience_filter: cleanFilter(b.audience_filter),
     }).select("id").single(),
   );
@@ -486,6 +488,7 @@ route("PATCH", "/api/broadcasts/:id", async ({ d, p, body }) => {
   const patch: Body = {};
   if (b.subject !== undefined) patch.subject = str(b.subject, 300);
   if (b.utm_campaign !== undefined) patch.utm_campaign = str(b.utm_campaign, 100);
+  Object.assign(patch, cleanDelivery(b));
   if (b.mode !== undefined || b.body_html !== undefined || b.template !== undefined) {
     const r = resolveBody(b, cleanHtml);
     patch.mode = r.mode;
@@ -508,6 +511,28 @@ route("DELETE", "/api/broadcasts/:id", async ({ d, p }) => {
 route("POST", "/api/broadcasts/:id/send", async ({ req, d, p }) => {
   await startBroadcast(d, p.id, req);
   return json(await processBroadcast(d, p.id, 6000));
+});
+
+/** Schedule for later: needs date + time + timezone. The scheduler (every 5 min) starts it when the time comes. */
+route("POST", "/api/broadcasts/:id/schedule", async ({ req, d, p }) => {
+  const b = must(await d.from("broadcasts").select("subject,body_html,mode,template,status,schedule_local,timezone").eq("id", p.id).maybeSingle()) as any;
+  if (!b) throw new HttpError(404, "Broadcast not found.");
+  if (b.status !== "draft") throw new HttpError(409, "Only drafts can be scheduled.");
+  if (!b.subject.trim()) throw new HttpError(400, "Add a subject first.");
+  if (!b.schedule_local || !b.timezone) throw new HttpError(400, "Pick a date, time and timezone first.");
+  const at = zonedToUtc(b.schedule_local, b.timezone);
+  if (at.getTime() < Date.now() + 2 * 60_000) throw new HttpError(400, "That time has already passed. Pick a time in the future.");
+  const base = await resolveBaseUrl(d, req);
+  if (!base) throw new HttpError(500, "Can't work out this app's web address for the links. Set APP_URL in Netlify.");
+  await rememberBaseUrl(d, base);
+  must(await d.from("broadcasts").update({ status: "scheduled", scheduled_at: at.toISOString(), schedule_error: "" }).eq("id", p.id).eq("status", "draft"));
+  return json({ ok: true, scheduled_at: at.toISOString() });
+});
+
+route("POST", "/api/broadcasts/:id/unschedule", async ({ d, p }) => {
+  const rows = must(await d.from("broadcasts").update({ status: "draft", scheduled_at: null }).eq("id", p.id).eq("status", "scheduled").select("id")) as any[];
+  if (!rows.length) throw new HttpError(409, "This broadcast isn't scheduled.");
+  return json({ ok: true });
 });
 
 route("POST", "/api/broadcasts/:id/step", async ({ d, p }) => json(await processBroadcast(d, p.id, 6000)));

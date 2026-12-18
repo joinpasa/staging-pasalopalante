@@ -13,6 +13,8 @@ type Broadcast = {
   id: string; subject: string; body_html: string; audience_filter: AudienceFilter; status: Progress["status"];
   audience: string; progress: Progress; recipients: Recipient[]; created_at: string; sent_at: string | null;
   mode: Mode; template: Partial<ImageTemplate>; utm_campaign: string;
+  send_mode: "now" | "schedule"; schedule_local: string; timezone: string; scheduled_at: string | null; schedule_error: string;
+  drip_enabled: boolean; drip_batch_size: number; drip_interval_minutes: number; drip_limit: number;
   stats: { unsubscribed: number; unique_clickers: number; total_clicks: number; links: { url: string; clicks: number; unique_clickers: number }[] };
 };
 type Mode = "visual" | "html" | "template";
@@ -29,6 +31,24 @@ const imgHtml = (p: Picked) => {
 
 const TEST_KEY = "bi_leads_test_email";
 
+const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/London";
+const ALL_TZ: string[] = (() => {
+  const all: string[] = (Intl as any).supportedValuesOf?.("timeZone") ?? [];
+  const first = ["Europe/London", "Asia/Dubai", browserTz];
+  return [...new Set([...first, ...all])];
+})();
+const UNITS = [["minutes", 1], ["hours", 60], ["days", 1440]] as const;
+const splitInterval = (m: number): { n: number; unit: number } => {
+  for (const u of [1440, 60, 1]) if (m % u === 0) return { n: m / u, unit: u };
+  return { n: m, unit: 1 };
+};
+const fmtWhen = (iso?: string | null, tz?: string) => {
+  if (!iso) return "—";
+  try {
+    return new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: tz || undefined, timeZoneName: "short" });
+  } catch { return fmtDateTime(iso); }
+};
+
 export default function BroadcastEdit() {
   const { id = "new" } = useParams();
   const nav = useNavigate();
@@ -40,6 +60,16 @@ export default function BroadcastEdit() {
   const [mode, setMode] = useState<Mode>("visual");
   const [tpl, setTpl] = useState<ImageTemplate>(EMPTY_TEMPLATE);
   const [utm, setUtm] = useState("");
+  // When to send
+  const [sendMode, setSendMode] = useState<"now" | "schedule">("now");
+  const [schedDate, setSchedDate] = useState("");
+  const [schedTime, setSchedTime] = useState("09:00");
+  const [tz, setTz] = useState(browserTz);
+  const [drip, setDrip] = useState(false);
+  const [batchSize, setBatchSize] = useState(100);
+  const [everyN, setEveryN] = useState(1);
+  const [everyUnit, setEveryUnit] = useState(1440);
+  const [dripLimit, setDripLimit] = useState(0);
   const [editorKey, setEditorKey] = useState(0);
   const [picker, setPicker] = useState<"visual" | "html" | "template" | null>(null);
   const [device, setDevice] = useState<375 | 600>(600);
@@ -68,6 +98,13 @@ export default function BroadcastEdit() {
       setSubject(data.subject);
       setMode(data.mode ?? "visual");
       setUtm(data.utm_campaign ?? "");
+      setSendMode(data.send_mode ?? "now");
+      if (data.schedule_local) { setSchedDate(data.schedule_local.slice(0, 10)); setSchedTime(data.schedule_local.slice(11, 16)); }
+      if (data.timezone) setTz(data.timezone);
+      setDrip(!!data.drip_enabled);
+      setBatchSize(data.drip_batch_size ?? 100);
+      { const iv = splitInterval(data.drip_interval_minutes ?? 1440); setEveryN(iv.n); setEveryUnit(iv.unit); }
+      setDripLimit(data.drip_limit ?? 0);
       if (data.mode === "template") setTpl({ ...EMPTY_TEMPLATE, ...data.template });
       else setHtml(data.body_html);
       setEditorKey((k) => k + 1);
@@ -103,6 +140,7 @@ export default function BroadcastEdit() {
           setProgress(p);
           if (p.status !== "sending") { load(); return; }
           if (p.waiting_for_cap || p.error) return; // the scheduled job continues later by itself
+          if (p.waiting_for_batch) { await new Promise((r) => setTimeout(r, 20000)); continue; } // drip: wait for the next batch
         } catch (e) {
           setError(errorText(e));
           return;
@@ -152,7 +190,10 @@ export default function BroadcastEdit() {
 
   /** Saves the draft (creating it the first time). Returns its id. */
   async function saveDraft(goToIt = true): Promise<string> {
-    const body = { subject, mode, body_html: mode === "template" ? "" : html, template: mode === "template" ? tpl : {}, utm_campaign: utm, audience_filter: filter };
+    const body = {
+      send_mode: sendMode, schedule_local: schedDate ? `${schedDate}T${schedTime || "09:00"}` : "", timezone: tz,
+      drip_enabled: drip, drip_batch_size: batchSize, drip_interval_minutes: Math.max(1, everyN) * everyUnit, drip_limit: dripLimit,
+      subject, mode, body_html: mode === "template" ? "" : html, template: mode === "template" ? tpl : {}, utm_campaign: utm, audience_filter: filter };
     if (id === "new") {
       const r = await api<{ id: string }>("/broadcasts", { method: "POST", body });
       if (goToIt) nav(`/broadcasts/${r.id}`, { replace: true });
@@ -175,9 +216,38 @@ export default function BroadcastEdit() {
     setInfo(`Test sent to ${testTo}. Check your inbox (and spam).`);
   });
 
+  const dripEvery = Math.max(1, everyN) * everyUnit;
+  const people = count == null ? null : dripLimit > 0 ? Math.min(count, dripLimit) : count;
+  const batches = people == null ? null : Math.ceil(people / Math.max(1, batchSize));
+  const everyText = `${everyN} ${UNITS.find((u) => u[1] === everyUnit)![0].replace(/s$/, everyN === 1 ? "" : "s")}`;
+  const spanMin = batches ? (batches - 1) * dripEvery : 0;
+  const spanText = spanMin >= 1440 ? `${Math.round(spanMin / 1440)} day${Math.round(spanMin / 1440) === 1 ? "" : "s"}` : spanMin >= 60 ? `${Math.round(spanMin / 60)} hours` : `${spanMin} minutes`;
+  const summary = !drip
+    ? (sendMode === "now" ? `Everyone gets it right away (up to the daily cap, the rest follows automatically).` : "Everyone gets it at the scheduled time.")
+    : `${people ?? "…"} people → ${batches ?? "…"} batch${batches === 1 ? "" : "es"} of ${batchSize}, one every ${everyText}${batches && batches > 1 ? `. All sent about ${spanText} after the first batch.` : "."}`;
+  const buttonLabel = busy === "send" ? "Starting…" : busy === "schedule" ? "Scheduling…"
+    : sendMode === "now" ? (drip ? `Start drip now (${people ?? "…"} people)` : `Send now to ${count ?? "…"} people`)
+    : (drip ? "Schedule drip" : "Schedule send");
+
+  const schedule = () => run("schedule", async () => {
+    if (!subject.trim()) throw new Error("Add a subject first.");
+    if (!schedDate || !schedTime) throw new Error("Pick a date and time.");
+    if (!confirm(`Schedule "${subject}" to start ${schedDate} ${schedTime} (${tz})${drip ? ` as a drip: ${batchSize} every ${everyText}` : ""}?\nThe audience is locked in when it starts, so anyone who unsubscribes before then is left out.`)) return;
+    const bid = await saveDraft(false);
+    await api(`/broadcasts/${bid}/schedule`, { method: "POST" });
+    if (id === "new") nav(`/broadcasts/${bid}`, { replace: true }); else await load();
+  });
+
+  const unschedule = () => run("unschedule", async () => {
+    await api(`/broadcasts/${id}/unschedule`, { method: "POST" });
+    await load();
+  });
+
+  const go = () => (sendMode === "schedule" ? schedule() : sendNow());
+
   const sendNow = () => run("send", async () => {
     if (!subject.trim()) throw new Error("Add a subject first.");
-    if (!confirm(`Send "${subject}" to ${count ?? "?"} people now? This can't be undone.`)) return;
+    if (!confirm(drip ? `Start dripping "${subject}" now: ${batchSize} people every ${everyText}, ${people ?? "?"} people in total?` : `Send "${subject}" to ${count ?? "?"} people now? This can't be undone.`)) return;
     const bid = await saveDraft(false);
     setProgress(await api<Progress>(`/broadcasts/${bid}/send`, { method: "POST" }));
     if (id === "new") nav(`/broadcasts/${bid}`, { replace: true }); // the page then loads the live progress
@@ -316,6 +386,42 @@ export default function BroadcastEdit() {
               <p className="text-xs text-slate-500">Only people who are subscribed and gave marketing consent are included.</p>
             </div>
 
+            <div className="card space-y-3">
+              <h2 className="font-semibold">When to send</h2>
+              {b?.schedule_error && <p className="rounded-lg bg-red-50 p-2 text-sm text-red-800">The scheduled send didn't start: {b.schedule_error}</p>}
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 text-sm">
+                {([["now", "Send now"], ["schedule", "Schedule"]] as const).map(([m, label]) => (
+                  <button key={m} type="button" onClick={() => setSendMode(m)} className={"rounded-md px-3 py-1.5 font-medium " + (sendMode === m ? "bg-white shadow text-brand-700" : "text-slate-600")}>{label}</button>
+                ))}
+              </div>
+              {sendMode === "schedule" && (
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div><label className="label">Date</label><input className="input" type="date" value={schedDate} onChange={(e) => setSchedDate(e.target.value)} /></div>
+                    <div><label className="label">Time</label><input className="input" type="time" value={schedTime} onChange={(e) => setSchedTime(e.target.value)} /></div>
+                  </div>
+                  <div><label className="label">Timezone</label>
+                    <select className="input" value={tz} onChange={(e) => setTz(e.target.value)}>{ALL_TZ.map((z) => <option key={z} value={z}>{z.replace(/_/g, " ")}</option>)}</select></div>
+                  <p className="text-xs text-slate-500">Starts within 5 minutes of this time.</p>
+                </div>
+              )}
+              <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={drip} onChange={(e) => setDrip(e.target.checked)} /> Drip it out (send in batches)</label>
+              {drip && (
+                <div className="space-y-2 rounded-lg bg-slate-50 p-3">
+                  <div><label className="label">Emails per batch</label><input className="input" type="number" min={1} max={2000} value={batchSize} onChange={(e) => setBatchSize(Math.max(1, Number(e.target.value)))} /></div>
+                  <div><label className="label">Send a batch every</label>
+                    <div className="flex gap-2"><input className="input" type="number" min={1} value={everyN} onChange={(e) => setEveryN(Math.max(1, Number(e.target.value)))} />
+                      <select className="input" value={everyUnit} onChange={(e) => setEveryUnit(Number(e.target.value))}>{UNITS.map(([l, v]) => <option key={l} value={v}>{l}</option>)}</select></div>
+                    {everyUnit === 1 && everyN < 5 && <p className="mt-1 text-xs text-amber-700">The shortest gap is 5 minutes.</p>}
+                  </div>
+                  <div><label className="label">Stop after (total emails, optional)</label><input className="input" type="number" min={0} value={dripLimit || ""} placeholder="Everyone" onChange={(e) => setDripLimit(Math.max(0, Number(e.target.value)))} />
+                    <p className="mt-1 text-xs text-slate-500">Leave empty to include everyone in the audience.</p></div>
+                </div>
+              )}
+              <p className="rounded-lg bg-brand-50 p-2 text-sm text-slate-700">{summary}</p>
+              {drip && batchSize > (progress?.daily_cap ?? 400) && <p className="text-xs text-amber-700">Your daily cap is lower than the batch size, so each batch is trimmed to the cap (change it in Settings).</p>}
+            </div>
+
             <div className="card space-y-2">
               <h2 className="font-semibold">Send a test first</h2>
               <input className="input" type="email" placeholder="Your email address" value={testTo} onChange={(e) => setTestTo(e.target.value)} />
@@ -323,7 +429,7 @@ export default function BroadcastEdit() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <button className="btn btn-primary" disabled={!!busy || !count} onClick={sendNow}>{busy === "send" ? "Starting…" : `Send now to ${count ?? "…"} people`}</button>
+              <button className="btn btn-primary" disabled={!!busy || !count} onClick={go}>{buttonLabel}</button>
               <button className="btn" disabled={!!busy} onClick={save}>{busy === "save" ? "Saving…" : "Save draft"}</button>
               {id !== "new" && <button className="btn btn-danger" disabled={!!busy} onClick={discard}>Delete draft</button>}
             </div>
@@ -345,6 +451,23 @@ export default function BroadcastEdit() {
         <Link to="/broadcasts" className="btn">← Back</Link>
       </PageHeader>
       <ErrorBanner message={error} onClose={() => setError("")} />
+
+      {p.status === "scheduled" && (
+        <div className="card mb-5 flex flex-wrap items-center justify-between gap-3 border-brand-200 bg-brand-50">
+          <div>
+            <div className="font-semibold">Scheduled</div>
+            <div className="text-sm text-slate-700">Starts {fmtWhen(p.scheduled_at, p.timezone)}{p.drip?.enabled ? ` · drip: ${p.drip.batch_size} every ${p.drip.interval_minutes >= 1440 && p.drip.interval_minutes % 1440 === 0 ? p.drip.interval_minutes / 1440 + " day(s)" : p.drip.interval_minutes % 60 === 0 ? p.drip.interval_minutes / 60 + " hour(s)" : p.drip.interval_minutes + " min"}${p.drip.limit ? `, max ${p.drip.limit} people` : ""}` : ""}</div>
+            <div className="text-xs text-slate-500">The audience is locked in when it starts, so anyone who unsubscribes before then is left out.</div>
+          </div>
+          <button className="btn" disabled={!!busy} onClick={unschedule}>Cancel schedule (back to draft)</button>
+        </div>
+      )}
+      {p.status === "sending" && p.drip?.enabled && (
+        <div className="card mb-5 text-sm">
+          <b>Drip:</b> {p.drip.batch_size} emails every {p.drip.interval_minutes >= 1440 && p.drip.interval_minutes % 1440 === 0 ? p.drip.interval_minutes / 1440 + " day(s)" : p.drip.interval_minutes % 60 === 0 ? p.drip.interval_minutes / 60 + " hour(s)" : p.drip.interval_minutes + " min"}.{" "}
+          {p.waiting_for_batch ? <>Next batch: <b>{fmtWhen(p.next_batch_at, browserTz)}</b>. You can close this page; it carries on by itself.</> : "Sending a batch now…"}
+        </div>
+      )}
 
       <div className="card mb-5 space-y-3">
         <div className="flex items-center justify-between text-sm">

@@ -136,3 +136,26 @@ test("sheet sync: cell sanitiser, key parsing and JWT signing", () => {
   assert.equal(claim.exp - claim.iat, 3600);
   assert.ok(createVerify("RSA-SHA256").update(`${h}.${c}`).verify(publicKey, Buffer.from(s, "base64url")));
 });
+
+import { zonedToUtc, cleanDelivery, validTimezone } from "../netlify/functions/_lib/schedule.ts";
+
+test("scheduling: date + time + timezone become the right UTC moment", () => {
+  assert.equal(zonedToUtc("2026-12-20T09:00", "Europe/London").toISOString(), "2026-12-20T09:00:00.000Z"); // winter = UTC
+  assert.equal(zonedToUtc("2026-07-01T09:00", "Europe/London").toISOString(), "2026-07-01T08:00:00.000Z"); // summer = UTC+1
+  assert.equal(zonedToUtc("2026-12-20T09:00", "Asia/Dubai").toISOString(), "2026-12-20T05:00:00.000Z"); // UTC+4
+  assert.equal(zonedToUtc("2026-12-20T09:00", "America/New_York").toISOString(), "2026-12-20T14:00:00.000Z"); // UTC-5
+  assert.equal(zonedToUtc("2026-12-20T09:00", "Asia/Kolkata").toISOString(), "2026-12-20T03:30:00.000Z");
+  assert.throws(() => zonedToUtc("nonsense", "Europe/London"));
+  assert.throws(() => zonedToUtc("2026-12-20T09:00", "Mars/Base"));
+  assert.equal(validTimezone("UTC"), true);
+});
+
+test("drip settings are validated", () => {
+  assert.deepEqual(cleanDelivery({ send_mode: "schedule", drip_enabled: true, drip_batch_size: "100", drip_interval_minutes: 1440, drip_limit: 0 }),
+    { send_mode: "schedule", drip_enabled: true, drip_batch_size: 100, drip_interval_minutes: 1440, drip_limit: 0 });
+  assert.throws(() => cleanDelivery({ drip_batch_size: 0 }));
+  assert.throws(() => cleanDelivery({ drip_interval_minutes: 1 }));
+  assert.throws(() => cleanDelivery({ timezone: "Nope/Zone" }));
+  assert.throws(() => cleanDelivery({ schedule_local: "tomorrow" }));
+  assert.deepEqual(cleanDelivery({}), {});
+});

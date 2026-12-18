@@ -25,9 +25,11 @@ export type LeadDetail = LeadRow & { details: Record<string, unknown>; notes: No
 export type AudienceFilter = { tag_id?: string; source_id?: string; stage?: string };
 
 export type Progress = {
-  status: "draft" | "sending" | "sent" | "cancelled";
+  status: "draft" | "scheduled" | "sending" | "sent" | "cancelled";
   total: number; sent: number; pending: number; failed: number; skipped: number;
   waiting_for_cap: boolean; sent_last_24h: number; daily_cap: number; error?: string;
+  waiting_for_batch?: boolean; next_batch_at?: string | null; scheduled_at?: string | null; timezone?: string;
+  drip?: { enabled: boolean; batch_size: number; interval_minutes: number; limit: number };
 };
 
 export type BroadcastRow = {

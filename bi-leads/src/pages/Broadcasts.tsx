@@ -7,6 +7,7 @@ import { Empty, ErrorBanner, PageHeader } from "../components/ui";
 
 const STATUS_STYLE: Record<string, string> = {
   draft: "bg-slate-100 text-slate-600",
+  scheduled: "bg-blue-50 text-blue-700",
   sending: "bg-amber-50 text-amber-700",
   sent: "bg-green-50 text-green-700",
   cancelled: "bg-red-50 text-red-700",
@@ -43,7 +44,7 @@ export default function Broadcasts() {
                     <td className="td font-medium"><Link to={`/broadcasts/${b.id}`} className="hover:text-brand-700">{b.subject || "(no subject)"}</Link></td>
                     <td className="td text-slate-600">{b.audience}</td>
                     <td className="td">{badge(b.status)}</td>
-                    <td className="td">{b.status === "draft" ? "—" : `${b.sent} / ${b.total}`}</td>
+                    <td className="td">{b.status === "draft" || b.status === "scheduled" ? "—" : `${b.sent} / ${b.total}`}</td>
                     <td className={"td " + (b.failed ? "font-semibold text-red-600" : "text-slate-400")}>{b.failed}</td>
                   </tr>
                 ))}
@@ -55,7 +56,7 @@ export default function Broadcasts() {
               <Link key={b.id} to={`/broadcasts/${b.id}`} className="card block">
                 <div className="flex items-center justify-between gap-2"><span className="font-semibold">{b.subject || "(no subject)"}</span>{badge(b.status)}</div>
                 <div className="mt-1 text-xs text-slate-500">{fmtDate(b.sent_at || b.created_at)} · {b.audience}</div>
-                {b.status !== "draft" && <div className="mt-1 text-sm">{b.sent} / {b.total} sent{b.failed > 0 && <span className="text-red-600"> · {b.failed} failed</span>}</div>}
+                {b.status !== "draft" && b.status !== "scheduled" && <div className="mt-1 text-sm">{b.sent} / {b.total} sent{b.failed > 0 && <span className="text-red-600"> · {b.failed} failed</span>}</div>}
               </Link>
             ))}
           </div>
