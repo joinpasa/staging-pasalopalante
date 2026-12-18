@@ -20,15 +20,15 @@ async function accessToken(): Promise<string> {
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     body: new URLSearchParams({
-      client_id: process.env.GOOGLE_CLIENT_ID!,
-      client_secret: process.env.GOOGLE_CLIENT_SECRET!,
-      refresh_token: process.env.GMAIL_REFRESH_TOKEN!,
+      client_id: (process.env.GOOGLE_CLIENT_ID || "").trim(),
+      client_secret: (process.env.GOOGLE_CLIENT_SECRET || "").trim(),
+      refresh_token: (process.env.GMAIL_REFRESH_TOKEN || "").trim().replace(/^["']|["']$/g, ""),
       grant_type: "refresh_token",
     }),
   });
   const data: any = await res.json().catch(() => ({}));
   if (!res.ok || !data.access_token) {
-    throw new GmailAuthError(`Google refused the login: ${data.error_description || data.error || res.status}`);
+    throw new GmailAuthError(`Google refused the login: ${[data.error, data.error_description].filter(Boolean).join(" – ") || res.status}`);
   }
   cached = { token: data.access_token, expires: Date.now() + (data.expires_in || 3600) * 1000 };
   return cached.token;
