@@ -19,6 +19,11 @@ export type Settings = {
   daily_cap: number;
   access_code_enabled: boolean;
   default_tags: string[];
+  include_contact_details: boolean;
+  sync_state: string;
+  sync_last_at: string;
+  sync_last_result: string;
+  app_url: string;
 };
 
 const DEFAULTS: Settings = {
@@ -28,6 +33,11 @@ const DEFAULTS: Settings = {
   daily_cap: 400,
   access_code_enabled: true,
   default_tags: [],
+  include_contact_details: false,
+  sync_state: "",
+  sync_last_at: "",
+  sync_last_result: "",
+  app_url: "",
 };
 
 /** Reads the key/value settings table into one tidy object (with safe defaults). */
@@ -52,5 +62,10 @@ export async function getSettings(d: SupabaseClient = db()): Promise<Settings> {
     daily_cap: Number.isFinite(cap) && cap > 0 ? cap : DEFAULTS.daily_cap,
     access_code_enabled: raw.access_code_enabled !== "false",
     default_tags: defaultTags,
+    include_contact_details: raw.include_contact_details === "true", // privacy: OFF unless switched on
+    sync_state: raw.sync_state || "",
+    sync_last_at: raw.sync_last_at || "",
+    sync_last_result: raw.sync_last_result || "",
+    app_url: raw.app_url || "",
   };
 }

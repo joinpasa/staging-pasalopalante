@@ -2,10 +2,37 @@
 // Uses the browser's built-in editing (contentEditable), so there is nothing heavy to install.
 import { useEffect, useRef } from "react";
 
-type Props = { initialHtml: string; onChange: (html: string) => void; disabled?: boolean };
+type Props = {
+  initialHtml: string; onChange: (html: string) => void; disabled?: boolean;
+  /** Called when "Image" is clicked; the parent opens its picker and then calls insertHtml via `insertRef`. */
+  onImageClick?: () => void;
+  insertRef?: { current: ((html: string) => void) | null };
+};
 
-export default function RichEditor({ initialHtml, onChange, disabled }: Props) {
+export default function RichEditor({ initialHtml, onChange, disabled, onImageClick, insertRef }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const saved = useRef<Range | null>(null);
+
+  const remember = () => {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount && ref.current?.contains(sel.anchorNode)) saved.current = sel.getRangeAt(0).cloneRange();
+  };
+
+  if (insertRef) {
+    insertRef.current = (html: string) => {
+      const el = ref.current;
+      if (!el) return;
+      el.focus();
+      const sel = window.getSelection();
+      if (sel) {
+        sel.removeAllRanges();
+        if (saved.current) sel.addRange(saved.current);
+        else { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); sel.addRange(r); }
+      }
+      document.execCommand("insertHTML", false, html);
+      onChange(el.innerHTML);
+    };
+  }
 
   // Set the starting content once. After that the editor owns its content.
   useEffect(() => {
@@ -45,6 +72,7 @@ export default function RichEditor({ initialHtml, onChange, disabled }: Props) {
         <Btn label="Text" title="Normal paragraph" onClick={() => run("formatBlock", "p")} />
         <Btn label="• List" title="Bullet list" onClick={() => run("insertUnorderedList")} />
         <Btn label="Link" title="Add a link" onClick={addLink} />
+        {onImageClick && <Btn label="🖼 Image" title="Upload or insert an image" onClick={() => { remember(); onImageClick(); }} />}
         <Btn label="{{first_name}}" title="Insert the person's first name" onClick={() => run("insertText", "{{first_name}}")} />
       </div>
       <div
@@ -52,7 +80,10 @@ export default function RichEditor({ initialHtml, onChange, disabled }: Props) {
         contentEditable={!disabled}
         suppressContentEditableWarning
         onInput={() => onChange(ref.current?.innerHTML ?? "")}
-        className="min-h-[260px] p-3 text-[15px] leading-relaxed focus:outline-none [&_a]:text-brand-600 [&_a]:underline [&_h2]:my-2 [&_h2]:text-xl [&_h2]:font-bold [&_li]:ml-5 [&_p]:my-2 [&_ul]:list-disc"
+        onKeyUp={remember}
+        onMouseUp={remember}
+        onBlur={remember}
+        className="min-h-[260px] p-3 text-[15px] leading-relaxed focus:outline-none [&_img]:my-2 [&_img]:h-auto [&_img]:max-w-full [&_a]:text-brand-600 [&_a]:underline [&_h2]:my-2 [&_h2]:text-xl [&_h2]:font-bold [&_li]:ml-5 [&_p]:my-2 [&_ul]:list-disc"
       />
     </div>
   );

@@ -141,6 +141,73 @@ If the email already exists the lead is **updated, not duplicated**: blanks are 
 - **Unsubscribe**: `/unsubscribe?token=…` is a one-click confirm page. It logs a note on the lead. Mail apps' built-in "Unsubscribe" button also works.
 - **Looker Studio**: click **Export CSV**, upload it to a Google Sheet, and connect Looker Studio to the sheet (or use Looker's file-upload connector). Re-export whenever you want fresh numbers.
 
+## HTML emails, images, click tracking and links (add-on)
+
+### Writing an email
+New broadcast → pick a tab above the email:
+- **Visual**: the simple editor (bold, headings, lists, links, 🖼 Image).
+- **HTML code**: paste a full HTML email. Tables and inline CSS are kept. Scripts, iframes, forms, objects and `onclick`-style handlers are stripped. The footer + unsubscribe link are added even if your HTML has none. Switching HTML → Visual warns you first because it can drop layout.
+- **Designer image email**: upload one image, add the click-through link and alt text, and optional text above/below. The image is centred, up to 600px wide, and shrinks on phones.
+
+The **Preview** under the editor is built by the same code as the real send (Desktop 600px / Mobile 375px), with the footer. **Send test to me** sends that exact final version. Warnings appear for HTML over 100 KB (Gmail clips it), images without alt text, and emails with no live text.
+
+`{{first_name}}` works everywhere, including inside pasted HTML.
+
+### Email images: the Supabase bucket
+Migration `002_html_clicks_sheets.sql` creates the public bucket **email-images** (JPG/PNG/GIF/WebP, max 2 MB) for you. If you'd rather make it by hand: Supabase → **Storage → New bucket** → name `email-images` → tick **Public bucket** → set max file size 2 MB. Uploads only ever go through the app's function; the bucket has no public write access.
+
+**Sizes that work well**
+- Email width: **600px** (the app wraps Visual emails at 600px).
+- Make images **1200px wide** and let the email show them at 600px, so they stay sharp on retina phones.
+- Keep each file under ~500 KB (hard limit 2 MB; a warning appears over 1 MB). JPG for photos, PNG for logos/flat graphics.
+- Always add alt text, and keep some real text in the email (image-only emails look blank with images off and are more likely to go to spam).
+
+### Click tracking and UTM
+- Every link in a sent email (including image links) becomes `/go/<code>`, a different code for every recipient + link. A click is logged and the visitor is redirected instantly. No interstitial page, **no open-tracking pixels**.
+- The unsubscribe link is never rewritten.
+- Clicks within 10 seconds of sending, or from known security scanners/crawlers, are saved as bot clicks and are **left out of every count**.
+- A real click adds the tag **Clicked link** to the lead and a note ("Clicked … in …").
+- Links to `brandinginnovations.co.uk` / `.ae` (not Amazon etc.) get `utm_source=newsletter`, `utm_medium=email`, `utm_campaign=<campaign>`. The campaign name is editable per broadcast (blank = taken from the subject).
+- Clicks on **test** emails are never counted.
+- Tip: for sending from your own domain (e.g. `go.brandinginnovations.co.uk`), add it as a domain alias in Netlify and set `APP_URL` to it so links in emails use it.
+
+### Links page
+Menu → **Links**: make short links like `/go/book` → `https://www.amazon.co.uk/dp/B0HV83CB8V` for websites, social posts and your email signature. You see total clicks, unique clicks and the last click; anonymous clicks count too.
+
+### Stats
+Each sent broadcast shows sent, failed, unsubscribed, unique clickers, total clicks and a per-link breakdown. The Dashboard has **Clicks this week** and **Recent clickers** (latest 10 leads).
+
+## Google Sheet + Looker Studio (nightly sync)
+
+### 1. Create the Sheet
+Google Sheets → new blank spreadsheet (call it "BI Leads data"). Copy the ID from its address: `docs.google.com/spreadsheets/d/`**`THIS_PART`**`/edit`. The app creates and refreshes four tabs: **Leads, Broadcasts, Clicks, Daily Summary**. Don't type in them: they're overwritten every night.
+
+### 2. Create the service account
+1. [console.cloud.google.com](https://console.cloud.google.com) → pick (or create) a project → **APIs & Services → Library → Google Sheets API → Enable**.
+2. **IAM & Admin → Service Accounts → Create service account** (name it `bi-leads-sync`; no roles needed) → open it → **Keys → Add key → Create new key → JSON**. A file downloads.
+3. Open the Sheet → **Share** → paste the service account's email (looks like `bi-leads-sync@…iam.gserviceaccount.com`) → **Editor**.
+
+### 3. Add two variables in Netlify
+Site configuration → Environment variables:
+- `SHEET_ID` = the ID from step 1.
+- `GOOGLE_SERVICE_ACCOUNT_JSON` = the contents of the JSON file. Netlify limits the total size of variables, so you can paste just `{"client_email":"…","private_key":"-----BEGIN PRIVATE KEY-----\n…\n-----END PRIVATE KEY-----\n"}`. Set its scope to **Functions** only. (Base64 of the JSON also works.)
+
+Then redeploy. In **Settings → Google Sheet sync** press **Sync now** to test; it also shows the last sync time and result. It runs by itself every night (02:00 UTC).
+
+### Privacy
+**Include contact details in the sync** is **OFF** by default: the Sheet then has lead ID, source, tags, stage and dates only, with no names, emails or WhatsApp numbers. Turn it on only if you really need them in Looker Studio.
+
+### Connect to Looker Studio
+1. [lookerstudio.google.com](https://lookerstudio.google.com) → **Create → Report → Add data → Google Sheets** → pick "BI Leads data" and the tab (add each tab as a separate data source: Leads, Broadcasts, Clicks, Daily Summary).
+2. **Add data → Google Analytics** → your GA4 property. **Add data → Search Console** → your site (site impressions).
+3. Suggested dashboard:
+   - **New leads per week**: time series from *Leads* (dimension `created_date`, week granularity, metric Record Count).
+   - **Leads by source**: bar/donut from *Leads* (dimension `source`).
+   - **New / Won / Dropped**: scorecards or a pie from *Leads* (dimension `stage`).
+   - **Clicks per broadcast**: bar chart from *Broadcasts* (dimension `subject`, metrics `total_clicks` and `unique_clickers`).
+   - Optional: GA4 sessions by `utm_campaign` (matches your broadcast campaign names), and Search Console clicks/impressions on the same page.
+   - *Daily Summary* is a long table (`date | metric | dimension | value`): filter `metric = new_leads` for a leads-per-day-by-source chart, or `metric = stage_count`.
+
 ## Switching the access code off
 
 Either untick it in **Settings → Access code**, or delete the `APP_ACCESS_CODE` variable in Netlify and redeploy.

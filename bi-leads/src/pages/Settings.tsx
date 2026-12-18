@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, errorText } from "../lib/api";
 import { useMeta } from "../lib/meta";
 import type { SettingsData } from "../types";
+import { fmtDateTime } from "../lib/format";
 import { ErrorBanner, PageHeader, TagChip } from "../components/ui";
 
 type Gmail = { configured: boolean; connected: boolean; error?: string };
@@ -14,10 +15,30 @@ export default function Settings() {
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  type SheetStatus = { configured: boolean; has_service_account: boolean; has_sheet_id: boolean; service_account_email: string; last_at: string; last_result: string; running: boolean };
+  const [sheet, setSheet] = useState<SheetStatus | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const loadSheet = () => api<SheetStatus>("/sheet/status").then(setSheet).catch((e) => setError(errorText(e)));
+  async function syncNow() {
+    setSyncing(true); setError("");
+    try {
+      await api("/sheet/sync", { method: "POST" });
+      // The sync runs in the background: check back until it reports a new result.
+      const before = sheet?.last_at ?? "";
+      for (let i = 0; i < 60; i++) {
+        await new Promise((r) => setTimeout(r, 3000));
+        const st = await api<SheetStatus>("/sheet/status");
+        setSheet(st);
+        if (!st.running && st.last_at && st.last_at !== before) break;
+      }
+    } catch (e) { setError(errorText(e)); } finally { setSyncing(false); }
+  }
+
   const checkGmail = () => { setGmail(null); api<Gmail>("/gmail/status").then(setGmail).catch((e) => setError(errorText(e))); };
   useEffect(() => {
     api<SettingsData>("/settings").then(setS).catch((e) => setError(errorText(e)));
     checkGmail();
+    loadSheet();
   }, []);
 
   if (!s) return <><PageHeader title="Settings" /><ErrorBanner message={error} /></>;
@@ -26,7 +47,7 @@ export default function Settings() {
   async function save() {
     setSaving(true); setError("");
     try {
-      const { access_code_configured: _a, app_url: _b, ...body } = s!;
+      const { access_code_configured: _a, app_url: _b, sync_last_at: _c, sync_last_result: _d, sync_state: _e, ...body } = s!;
       setS({ ...s!, ...(await api<SettingsData>("/settings", { method: "PUT", body })) });
       setSaved(true);
     } catch (e) { setError(errorText(e)); } finally { setSaving(false); }
@@ -65,6 +86,26 @@ export default function Settings() {
             <label className="label">Daily send cap</label>
             <input className="input" type="number" min={1} max={2000} value={s.daily_cap} onChange={(e) => set("daily_cap", Number(e.target.value))} />
             <p className="mt-1 text-xs text-slate-500">Max emails per rolling 24 hours. Bigger lists continue automatically.</p>
+          </div>
+        </section>
+
+        <section className="card space-y-3">
+          <h2 className="font-semibold">Google Sheet sync (for Looker Studio)</h2>
+          {!sheet ? <p className="text-sm text-slate-500">Checking…</p> : !sheet.configured ? (
+            <p className="text-sm text-red-700">● Not set up. Add GOOGLE_SERVICE_ACCOUNT_JSON and SHEET_ID in Netlify (see the README).</p>
+          ) : (
+            <p className="text-sm text-green-700">● Set up. Share the Sheet with <b>{sheet.service_account_email}</b> (Editor). Runs every night.</p>
+          )}
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={s.include_contact_details} onChange={(e) => set("include_contact_details", e.target.checked)} />
+            Include contact details in the sync
+          </label>
+          <p className="text-xs text-slate-500">Off (recommended): the Sheet only has lead ID, source, tags, stage and dates. No names, emails or WhatsApp numbers. Save settings after changing this, then sync.</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <button className="btn" disabled={!sheet?.configured || syncing || !!sheet?.running} onClick={syncNow}>{syncing || sheet?.running ? "Syncing…" : "Sync now"}</button>
+            <span className="text-sm text-slate-600">
+              {sheet?.last_at ? <>Last sync: {fmtDateTime(sheet.last_at)} — <span className={sheet.last_result.startsWith("OK") ? "text-green-700" : "text-red-700"}>{sheet.last_result}</span></> : "Never synced yet."}
+            </span>
           </div>
         </section>
 

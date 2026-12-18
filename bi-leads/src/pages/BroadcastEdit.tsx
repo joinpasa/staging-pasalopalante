@@ -4,13 +4,27 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, errorText } from "../lib/api";
 import { useMeta } from "../lib/meta";
 import { fmtDateTime } from "../lib/format";
-import { STAGES, type AudienceFilter, type Progress, type Recipient } from "../types";
+import { EMPTY_TEMPLATE, STAGES, type AudienceFilter, type ImageTemplate, type Progress, type Recipient } from "../types";
 import { ErrorBanner, PageHeader } from "../components/ui";
 import RichEditor from "../components/RichEditor";
+import ImagePicker, { type Picked } from "../components/ImagePicker";
 
 type Broadcast = {
   id: string; subject: string; body_html: string; audience_filter: AudienceFilter; status: Progress["status"];
   audience: string; progress: Progress; recipients: Recipient[]; created_at: string; sent_at: string | null;
+  mode: Mode; template: Partial<ImageTemplate>; utm_campaign: string;
+  stats: { unsubscribed: number; unique_clickers: number; total_clicks: number; links: { url: string; clicks: number; unique_clickers: number }[] };
+};
+type Mode = "visual" | "html" | "template";
+type Preview = { html: string; size_kb: number; warnings: string[] };
+
+const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+/** True if switching from raw HTML to the visual editor would throw away layout or styling. */
+const wouldLoseFormatting = (h: string) => /<(table|style|html|head|body|center|font)\b|\sstyle\s*=|\sclass\s*=/i.test(h);
+const bodyOf = (h: string) => /<body[^>]*>([\s\S]*)<\/body\s*>/i.exec(h)?.[1] ?? h.replace(/<(!doctype|html|head)[\s\S]*?(<\/head>|>)/i, "");
+const imgHtml = (p: Picked) => {
+  const img = `<img src="${esc(p.image.url)}" alt="${esc(p.alt)}" style="max-width:100%;height:auto;border:0;display:block;margin:0 auto;">`;
+  return p.link ? `<a href="${esc(p.link)}">${img}</a>` : img;
 };
 
 const TEST_KEY = "bi_leads_test_email";
@@ -23,6 +37,16 @@ export default function BroadcastEdit() {
   const [b, setB] = useState<Broadcast | null>(null);
   const [subject, setSubject] = useState("");
   const [html, setHtml] = useState("");
+  const [mode, setMode] = useState<Mode>("visual");
+  const [tpl, setTpl] = useState<ImageTemplate>(EMPTY_TEMPLATE);
+  const [utm, setUtm] = useState("");
+  const [editorKey, setEditorKey] = useState(0);
+  const [picker, setPicker] = useState<"visual" | "html" | "template" | null>(null);
+  const [device, setDevice] = useState<375 | 600>(600);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [previewErr, setPreviewErr] = useState("");
+  const insertRef = useRef<((h: string) => void) | null>(null);
+  const htmlArea = useRef<HTMLTextAreaElement>(null);
   const [filter, setFilter] = useState<AudienceFilter>({});
   const [count, setCount] = useState<number | null>(null);
   const [testTo, setTestTo] = useState(localStorage.getItem(TEST_KEY) || "");
@@ -42,7 +66,11 @@ export default function BroadcastEdit() {
       const data = await api<Broadcast>(`/broadcasts/${id}${statusFilter ? `?status=${statusFilter}` : ""}`);
       setB(data);
       setSubject(data.subject);
-      setHtml(data.body_html);
+      setMode(data.mode ?? "visual");
+      setUtm(data.utm_campaign ?? "");
+      if (data.mode === "template") setTpl({ ...EMPTY_TEMPLATE, ...data.template });
+      else setHtml(data.body_html);
+      setEditorKey((k) => k + 1);
       setFilter(data.audience_filter ?? {});
       setProgress(data.progress);
       setReady(true);
@@ -85,11 +113,46 @@ export default function BroadcastEdit() {
     return () => { stop = true; };
   }, [b?.id, b?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Live preview: the server builds it with the same code as the real send.
+  const previewBody = { subject, mode, body_html: html, template: tpl, utm_campaign: utm };
+  const previewKey = JSON.stringify(previewBody);
+  useEffect(() => {
+    if (!isDraft || !ready) return;
+    const t = setTimeout(() => {
+      api<Preview>("/broadcasts/preview", { method: "POST", body: previewBody })
+        .then((r) => { setPreview(r); setPreviewErr(""); })
+        .catch((e) => setPreviewErr(errorText(e)));
+    }, 500);
+    return () => clearTimeout(t);
+  }, [previewKey, isDraft, ready]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function switchMode(next: Mode) {
+    if (next === mode) return;
+    if (mode === "html" && next === "visual") {
+      if (wouldLoseFormatting(html) && !confirm("Switching to the Visual editor can strip layout and styling from your HTML (tables, styles, classes). Your HTML code will be changed. Switch anyway?")) return;
+      setHtml(bodyOf(html));
+      setEditorKey((k) => k + 1);
+    }
+    if (next === "html" && mode === "visual") setEditorKey((k) => k + 1);
+    setMode(next);
+  }
+
+  function onPicked(p: Picked) {
+    const where = picker;
+    setPicker(null);
+    if (where === "template") { setTpl((t) => ({ ...t, image_url: p.image.url, alt: t.alt || p.alt })); return; }
+    if (where === "visual") { insertRef.current?.(imgHtml(p)); return; }
+    // HTML tab: put the <img> tag where the cursor is
+    const ta = htmlArea.current;
+    const at = ta ? ta.selectionStart : html.length;
+    setHtml(html.slice(0, at) + imgHtml(p) + html.slice(ta ? ta.selectionEnd : at));
+  }
+
   const setF = (k: keyof AudienceFilter, v: string) => setFilter((f) => ({ ...f, [k]: v || undefined }));
 
   /** Saves the draft (creating it the first time). Returns its id. */
   async function saveDraft(goToIt = true): Promise<string> {
-    const body = { subject, body_html: html, audience_filter: filter };
+    const body = { subject, mode, body_html: mode === "template" ? "" : html, template: mode === "template" ? tpl : {}, utm_campaign: utm, audience_filter: filter };
     if (id === "new") {
       const r = await api<{ id: string }>("/broadcasts", { method: "POST", body });
       if (goToIt) nav(`/broadcasts/${r.id}`, { replace: true });
@@ -108,7 +171,7 @@ export default function BroadcastEdit() {
 
   const sendTest = () => run("test", async () => {
     localStorage.setItem(TEST_KEY, testTo);
-    await api("/broadcasts/test", { method: "POST", body: { to: testTo, subject, body_html: html } });
+    await api("/broadcasts/test", { method: "POST", body: { to: testTo, subject, mode, body_html: html, template: tpl, utm_campaign: utm } });
     setInfo(`Test sent to ${testTo}. Check your inbox (and spam).`);
   });
 
@@ -154,9 +217,74 @@ export default function BroadcastEdit() {
           <div className="space-y-4 lg:col-span-2">
             <div><label className="label">Subject</label><input className="input" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="e.g. 3 mistakes new drinks brands make" /></div>
             <div>
-              <label className="label">Email</label>
-              <RichEditor initialHtml={html} onChange={setHtml} />
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <label className="label !mb-0">Email</label>
+                <div className="flex gap-1 rounded-lg bg-slate-100 p-1 text-sm">
+                  {([["visual", "Visual"], ["html", "HTML code"], ["template", "Designer image email"]] as const).map(([m, label]) => (
+                    <button key={m} type="button" onClick={() => switchMode(m)}
+                      className={"rounded-md px-3 py-1 font-medium " + (mode === m ? "bg-white shadow text-brand-700" : "text-slate-600 hover:text-slate-900")}>{label}</button>
+                  ))}
+                </div>
+              </div>
+
+              {mode === "visual" && (
+                <RichEditor key={editorKey} initialHtml={html} onChange={setHtml} onImageClick={() => setPicker("visual")} insertRef={insertRef} />
+              )}
+
+              {mode === "html" && (
+                <div>
+                  <div className="mb-1 flex justify-end"><button type="button" className="btn btn-sm" onClick={() => { const t = htmlArea.current; if (t) { /* keep cursor */ } setPicker("html"); }}>🖼 Upload image</button></div>
+                  <textarea ref={htmlArea} key={editorKey} className="input h-96 font-mono text-xs" spellCheck={false} value={html} onChange={(e) => setHtml(e.target.value)}
+                    placeholder={"Paste your full HTML email here…"} />
+                  <p className="mt-1 text-xs text-slate-500">Tables and inline CSS are kept. Scripts, iframes, forms, objects and event handlers (onclick…) are removed automatically. The footer and unsubscribe link are added if missing.</p>
+                </div>
+              )}
+
+              {mode === "template" && (
+                <div className="card space-y-3">
+                  <div>
+                    <label className="label">Image (shown centred, up to 600px wide)</label>
+                    {tpl.image_url ? (
+                      <div className="flex items-center gap-3"><img src={tpl.image_url} alt="" className="h-20 rounded border border-slate-200" />
+                        <button type="button" className="btn btn-sm" onClick={() => setPicker("template")}>Change image</button></div>
+                    ) : <button type="button" className="btn" onClick={() => setPicker("template")}>🖼 Upload image</button>}
+                    <p className="mt-1 text-xs text-slate-500">Tip: make the image 1200px wide. It's shown at 600px so it stays sharp on phones.</p>
+                  </div>
+                  <div><label className="label">Click-through link</label><input className="input" value={tpl.link} onChange={(e) => setTpl({ ...tpl, link: e.target.value })} placeholder="https://www.brandinginnovations.co.uk/…" /></div>
+                  <div><label className="label">Alt text (describe the image)</label><input className="input" value={tpl.alt} onChange={(e) => setTpl({ ...tpl, alt: e.target.value })} /></div>
+                  <div><label className="label">Text above the image (optional)</label><textarea className="input" rows={2} value={tpl.text_above} onChange={(e) => setTpl({ ...tpl, text_above: e.target.value })} placeholder="Hi {{first_name}}," /></div>
+                  <div><label className="label">Text below the image (optional)</label><textarea className="input" rows={2} value={tpl.text_below} onChange={(e) => setTpl({ ...tpl, text_below: e.target.value })} /></div>
+                </div>
+              )}
               <p className="mt-1 text-xs text-slate-500">Use <code>{"{{first_name}}"}</code> to greet people by name (falls back to "there"). A footer with an unsubscribe link is added automatically.</p>
+            </div>
+
+            <div>
+              <label className="label">Campaign name for link tracking (UTM)</label>
+              <input className="input" value={utm} onChange={(e) => setUtm(e.target.value)} placeholder="Leave blank to use the subject, e.g. spring-offer" />
+              <p className="mt-1 text-xs text-slate-500">Added as <code>utm_campaign</code> to links to brandinginnovations.co.uk and .ae only (plus utm_source=newsletter, utm_medium=email).</p>
+            </div>
+
+            <div className="card space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-semibold">Preview (exactly what gets sent)</h2>
+                <div className="flex gap-1 rounded-lg bg-slate-100 p-1 text-sm">
+                  {([[600, "Desktop"], [375, "Mobile"]] as const).map(([w, label]) => (
+                    <button key={w} type="button" onClick={() => setDevice(w)} className={"rounded-md px-3 py-1 font-medium " + (device === w ? "bg-white shadow text-brand-700" : "text-slate-600")}>{label}</button>
+                  ))}
+                </div>
+              </div>
+              {previewErr && <p className="text-sm text-red-700">{previewErr}</p>}
+              {preview && (
+                <>
+                  <div className="flex flex-wrap gap-x-4 text-xs text-slate-500"><span>Size: {preview.size_kb} KB</span><span>Showing at {device}px</span></div>
+                  {preview.warnings.map((w) => <p key={w} className="rounded-lg bg-amber-50 p-2 text-sm text-amber-800">⚠ {w}</p>)}
+                  <div className="overflow-x-auto rounded-lg bg-slate-100 p-3">
+                    <iframe title="Email preview" sandbox="" srcDoc={preview.html} style={{ width: device }} className="mx-auto block h-[520px] max-w-full border border-slate-200 bg-white" />
+                  </div>
+                </>
+              )}
+              {!preview && !previewErr && <p className="text-sm text-slate-400">Preview loading…</p>}
             </div>
           </div>
 
@@ -201,6 +329,7 @@ export default function BroadcastEdit() {
             </div>
           </div>
         </div>
+        {picker && <ImagePicker purpose={picker === "template" ? "pick" : "insert"} onPick={onPicked} onClose={() => setPicker(null)} />}
       </>
     );
   }
@@ -236,6 +365,21 @@ export default function BroadcastEdit() {
           {p.status === "sending" && <button className="btn btn-danger" disabled={!!busy} onClick={cancel}>Stop sending</button>}
           {p.failed > 0 && <button className="btn" disabled={!!busy} onClick={retry}>Retry {p.failed} failed</button>}
         </div>
+      </div>
+
+      <div className="card mb-5 space-y-3">
+        <h2 className="font-semibold">Results</h2>
+        <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-5">
+          {[["Sent", p.sent], ["Failed", p.failed], ["Unsubscribed", b!.stats.unsubscribed], ["Unique clickers", b!.stats.unique_clickers], ["Total clicks", b!.stats.total_clicks]].map(([l, v]) => (
+            <div key={l as string} className="rounded-lg bg-slate-50 p-2"><div className="text-xl font-bold">{v}</div><div className="text-xs text-slate-500">{l}</div></div>
+          ))}
+        </div>
+        {b!.stats.links.length > 0 ? (
+          <table className="w-full"><thead><tr><th className="th">Link</th><th className="th text-right">Clicks</th><th className="th text-right">People</th></tr></thead>
+            <tbody className="divide-y divide-slate-100">{b!.stats.links.map((l) => (
+              <tr key={l.url}><td className="td break-all text-xs">{l.url}</td><td className="td text-right font-semibold">{l.clicks}</td><td className="td text-right">{l.unique_clickers}</td></tr>
+            ))}</tbody></table>
+        ) : <p className="text-sm text-slate-400">No clicks yet. Clicks from security scanners and bots are not counted.</p>}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-3">

@@ -2,7 +2,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSettings } from "./db.ts";
 import { HttpError, chunk, must } from "./http.ts";
-import { buildEmail } from "./emails.ts";
+import { appBaseUrl, buildEmail, slugify } from "./emails.ts";
+import { randomBytes } from "node:crypto";
 import { GmailAuthError, GmailError, sendEmail } from "./gmail.ts";
 
 export type AudienceFilter = { tag_id?: string; source_id?: string; stage?: string };
@@ -14,6 +15,49 @@ export function cleanFilter(raw: unknown): AudienceFilter {
   if (typeof f.source_id === "string" && f.source_id) out.source_id = f.source_id;
   if (typeof f.stage === "string" && ["New", "Won", "Dropped"].includes(f.stage)) out.stage = f.stage;
   return out;
+}
+
+/** Public address of this app, used for unsubscribe + tracked links. Request address wins; then env; then what we saved last time. */
+export async function resolveBaseUrl(d: SupabaseClient, req?: Request): Promise<string> {
+  const env = (process.env.APP_URL || "").replace(/\/+$/, "");
+  if (env) return env;
+  if (req) {
+    const o = new URL(req.url);
+    const host = req.headers.get("x-forwarded-host") || o.host;
+    const proto = req.headers.get("x-forwarded-proto") || o.protocol.replace(":", "");
+    if (host && !/^(localhost|127\.)/.test(host)) return `${proto}://${host}`;
+  }
+  const url = appBaseUrl();
+  if (url) return url;
+  return (await getSettings(d)).app_url.replace(/\/+$/, "");
+}
+
+/** Remember the app address so scheduled sending (which has no browser request) still builds correct links. */
+export async function rememberBaseUrl(d: SupabaseClient, base: string) {
+  if (!base) return;
+  await d.from("settings").upsert({ key: "app_url", value: base }, { onConflict: "key" });
+}
+
+/** A fresh unguessable code for one recipient + one link. The leading "_" marks it as a tracked link. */
+export const newTrackCode = () => "_" + randomBytes(9).toString("base64url");
+
+/**
+ * Makes a `track()` function for one email: every distinct destination gets its own code, and the
+ * rows are saved (before sending) so a click can always be matched to the person and the broadcast.
+ */
+export function makeTracker(base: string, broadcastId: string | null, leadId: string | null, isTest: boolean) {
+  const rows: { code: string; broadcast_id: string | null; lead_id: string | null; url: string; is_test: boolean }[] = [];
+  const seen = new Map<string, string>();
+  const track = (url: string) => {
+    let code = seen.get(url);
+    if (!code) {
+      code = newTrackCode();
+      seen.set(url, code);
+      rows.push({ code, broadcast_id: broadcastId, lead_id: leadId, url, is_test: isTest });
+    }
+    return `${base}/go/${code}`;
+  };
+  return { track, rows };
 }
 
 /** Base query: ONLY people who are subscribed AND gave marketing consent, plus the chosen filters. */
@@ -90,20 +134,24 @@ export async function progressOf(d: SupabaseClient, id: string): Promise<Progres
 }
 
 /** Freezes the audience into broadcast_recipients and flips the broadcast to "sending". */
-export async function startBroadcast(d: SupabaseClient, id: string): Promise<void> {
+export async function startBroadcast(d: SupabaseClient, id: string, req?: Request): Promise<void> {
   const b = must(await d.from("broadcasts").select("*").eq("id", id).maybeSingle()) as
-    | { id: string; subject: string; body_html: string; audience_filter: unknown; status: string }
+    | { id: string; subject: string; body_html: string; audience_filter: unknown; status: string; utm_campaign: string }
     | null;
   if (!b) throw new HttpError(404, "Broadcast not found.");
   if (b.status !== "draft") throw new HttpError(409, "This broadcast has already been sent (or is sending).");
   if (!b.subject.trim()) throw new HttpError(400, "Add a subject first.");
   if (!b.body_html.replace(/<[^>]*>/g, "").trim()) throw new HttpError(400, "The email is empty. Write something first.");
 
+  const base = await resolveBaseUrl(d, req);
+  if (!base) throw new HttpError(500, "Can't work out this app's web address for the links. Set APP_URL in Netlify.");
+
   const ids = await audienceIds(d, cleanFilter(b.audience_filter));
   if (!ids.length) throw new HttpError(400, "Nobody matches this audience (people need to be subscribed and have given marketing consent).");
 
   // Claim the draft first so a double-click can't start it twice.
-  const claimed = must(await d.from("broadcasts").update({ status: "sending" }).eq("id", id).eq("status", "draft").select("id"));
+  await rememberBaseUrl(d, base);
+  const claimed = must(await d.from("broadcasts").update({ status: "sending", utm_campaign: b.utm_campaign?.trim() || slugify(b.subject) }).eq("id", id).eq("status", "draft").select("id"));
   if (!claimed.length) throw new HttpError(409, "This broadcast is already sending.");
 
   try {
@@ -127,12 +175,13 @@ type LeadRow = { id: string; name: string; email: string; subscribed: boolean; m
 export async function processBroadcast(d: SupabaseClient, id: string, budgetMs: number): Promise<Progress> {
   const started = Date.now();
   const b = must(await d.from("broadcasts").select("*").eq("id", id).maybeSingle()) as
-    | { id: string; subject: string; body_html: string; status: string }
+    | { id: string; subject: string; body_html: string; status: string; mode: string; utm_campaign: string }
     | null;
   if (!b) throw new HttpError(404, "Broadcast not found.");
   if (b.status !== "sending") return progressOf(d, id);
 
   const settings = await getSettings(d);
+  const base = await resolveBaseUrl(d);
   let room = settings.daily_cap - (await sentLast24h(d));
   let stop = false;
   let error: string | undefined;
@@ -162,7 +211,13 @@ export async function processBroadcast(d: SupabaseClient, id: string, budgetMs: 
           return;
         }
         try {
-          const mail = buildEmail({ subject: b.subject, bodyHtml: b.body_html, lead, settings });
+          const tracker = makeTracker(base, id, lead.id, false);
+          const mail = buildEmail({
+            subject: b.subject, bodyHtml: b.body_html, mode: b.mode, lead, settings,
+            broadcastId: id, utmCampaign: b.utm_campaign, baseUrl: base, track: tracker.track,
+          });
+          // Save the links first, so a click is never lost even if it arrives a moment after sending.
+          if (tracker.rows.length) must(await d.from("tracked_links").insert(tracker.rows));
           // One email per person: the only address in "To" is theirs. No CC, no BCC.
           await sendEmail({
             fromName: settings.sender_name,

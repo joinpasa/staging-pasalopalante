@@ -6,6 +6,7 @@ import Dashboard from "./pages/Dashboard";
 import Leads from "./pages/Leads";
 import Broadcasts from "./pages/Broadcasts";
 import BroadcastEdit from "./pages/BroadcastEdit";
+import Links from "./pages/Links";
 import Tags from "./pages/Tags";
 import Sources from "./pages/Sources";
 import Settings from "./pages/Settings";
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="leads" element={<Leads />} />
         <Route path="broadcasts" element={<Broadcasts />} />
         <Route path="broadcasts/:id" element={<BroadcastEdit />} />
+        <Route path="links" element={<Links />} />
         <Route path="tags" element={<Tags />} />
         <Route path="sources" element={<Sources />} />
         <Route path="settings" element={<Settings />} />

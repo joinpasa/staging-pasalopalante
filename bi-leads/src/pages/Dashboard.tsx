@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, errorText } from "../lib/api";
-import { fmtDate, todayLocal } from "../lib/format";
+import { fmtDate, fmtDateTime, todayLocal } from "../lib/format";
 import { Empty, ErrorBanner, PageHeader } from "../components/ui";
 
 type Dash = {
-  cards: { new_this_week: number; total: number; won: number; dropped: number };
+  cards: { new_this_week: number; total: number; won: number; dropped: number; clicks_this_week: number };
+  recent_clickers: { lead_id: string; name: string; email: string; url: string; clicked_at: string; broadcast: string }[];
   by_source: { id: string; name: string; count: number }[];
   follow_ups: { id: string; name: string; email: string; next_follow_up: string }[];
   broadcasts: { id: string; subject: string; status: string; sent_at: string | null; created_at: string; sent: number; failed: number; total: number }[];
@@ -27,6 +28,7 @@ export default function Dashboard() {
     { label: "Total leads", value: d.cards.total, to: "/leads" },
     { label: "Won", value: d.cards.won, to: "/leads?stage=Won" },
     { label: "Dropped", value: d.cards.dropped, to: "/leads?stage=Dropped" },
+    { label: "Clicks this week", value: d.cards.clicks_this_week, to: "/broadcasts" },
   ];
 
   return (
@@ -37,7 +39,7 @@ export default function Dashboard() {
         !error && <p className="text-sm text-slate-500">Loading…</p>
       ) : (
         <div className="space-y-5">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
             {cards!.map((c) => (
               <Link key={c.label} to={c.to} className="card hover:border-brand-500">
                 <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{c.label}</div>
@@ -81,6 +83,22 @@ export default function Dashboard() {
               )}
             </section>
           </div>
+
+          <section className="card">
+            <h2 className="mb-3 font-semibold">Recent clickers</h2>
+            {d.recent_clickers.length === 0 ? <p className="text-sm text-slate-400">Nobody has clicked a link yet.</p> : (
+              <ul className="divide-y divide-slate-100">
+                {d.recent_clickers.map((c) => (
+                  <li key={c.lead_id}>
+                    <button onClick={() => nav(`/leads?open=${c.lead_id}`)} className="flex w-full items-center justify-between gap-3 py-2 text-left text-sm hover:text-brand-700">
+                      <span className="min-w-0"><span className="block truncate font-medium">{c.name || c.email}</span><span className="block truncate text-xs text-slate-500">{c.broadcast || "A broadcast"}</span></span>
+                      <span className="whitespace-nowrap text-xs text-slate-500">{fmtDateTime(c.clicked_at)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
           <section className="card">
             <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">Last 5 broadcasts</h2><Link to="/broadcasts" className="text-sm text-brand-600">See all</Link></div>

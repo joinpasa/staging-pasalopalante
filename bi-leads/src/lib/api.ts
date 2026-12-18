@@ -37,3 +37,16 @@ export async function downloadFile(path: string, fallbackName: string) {
 }
 
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong");
+
+/** Uploads an image file (raw bytes, not a form) and returns the stored image. */
+export async function uploadImage(file: File): Promise<import("../types").ImageRow & { warning?: string }> {
+  const res = await fetch("/api/images", {
+    method: "POST",
+    headers: { "content-type": file.type || "application/octet-stream", "x-access-code": getCode(), "x-filename": encodeURIComponent(file.name) },
+    body: file,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) window.dispatchEvent(new Event("bi-auth-needed"));
+  if (!res.ok) throw new ApiError(data.error || `Upload failed (${res.status})`, res.status);
+  return data;
+}

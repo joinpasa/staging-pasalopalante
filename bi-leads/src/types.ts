@@ -34,7 +34,13 @@ export type BroadcastRow = {
   id: string; subject: string; status: string; audience: string;
   created_at: string; sent_at: string | null;
   total: number; sent: number; pending: number; failed: number;
+  unsubscribed?: number; unique_clickers?: number; mode?: string;
 };
+
+export type ImageRow = { id: string; url: string; filename: string; size_bytes: number; content_type: string; created_at: string };
+export type ImageTemplate = { image_url: string; link: string; alt: string; text_above: string; text_below: string };
+export const EMPTY_TEMPLATE: ImageTemplate = { image_url: "", link: "", alt: "", text_above: "", text_below: "" };
+export type ShortLink = { id: string; slug: string; destination: string; created_at: string; total_clicks: number; unique_clicks: number; last_click: string | null };
 
 export type Recipient = {
   lead_id: string; status: string; error: string | null; sent_at: string | null;
@@ -45,4 +51,5 @@ export type SettingsData = {
   sender_name: string; sender_email: string; footer_text: string; daily_cap: number;
   access_code_enabled: boolean; default_tags: string[];
   access_code_configured: boolean; app_url: string;
+  include_contact_details: boolean; sync_last_at: string; sync_last_result: string; sync_state: string;
 };

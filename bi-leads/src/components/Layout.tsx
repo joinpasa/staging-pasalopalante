@@ -6,6 +6,7 @@ const ITEMS = [
   { to: "/", label: "Dashboard", icon: "▦", end: true },
   { to: "/leads", label: "Leads", icon: "☰" },
   { to: "/broadcasts", label: "Broadcasts", icon: "✉" },
+  { to: "/links", label: "Links", icon: "🔗" },
   { to: "/tags", label: "Tags", icon: "◆" },
   { to: "/sources", label: "Sources", icon: "⇲" },
   { to: "/settings", label: "Settings", icon: "⚙" },

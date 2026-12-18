@@ -2,29 +2,19 @@
 // Public routes: /api/session, /api/capture, /api/unsubscribe. Everything else needs the access code.
 import type { Config } from "@netlify/functions";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { db, getSettings } from "./_lib/db.ts";
-import { accessRequired, codeIsValid, requireAccess } from "./_lib/auth.ts";
+import { getSettings } from "./_lib/db.ts";
+import { accessRequired, codeIsValid } from "./_lib/auth.ts";
 import { HttpError, EMAIL_RE, chunk, json, must, readBody, str } from "./_lib/http.ts";
 import { handleCapture } from "./_lib/capture.ts";
 import { addNote, addTags, resolveSourceId, upsertLead } from "./_lib/leads.ts";
-import { audienceCount, cleanFilter, processBroadcast, progressOf, startBroadcast } from "./_lib/broadcasts.ts";
-import { buildEmail, cleanHtml } from "./_lib/emails.ts";
+import { audienceCount, cleanFilter, makeTracker, processBroadcast, progressOf, resolveBaseUrl, startBroadcast } from "./_lib/broadcasts.ts";
+import { buildEmail, cleanHtml, slugify } from "./_lib/emails.ts";
+import { resolveBody } from "./_lib/template.ts";
 import { gmailStatus, sendEmail } from "./_lib/gmail.ts";
+import { route, dispatch, type Body } from "./_lib/router.ts";
+import "./_lib/routes-extra.ts";
 
 export const config: Config = { path: "/api/*" };
-
-type Body = Record<string, any>;
-type Ctx = { req: Request; url: URL; p: Record<string, string>; d: SupabaseClient; body: () => Promise<Body> };
-type Handler = (c: Ctx) => Promise<Response>;
-type Route = { method: string; re: RegExp; keys: string[]; handler: Handler; open: boolean };
-
-const routes: Route[] = [];
-/** Register a route. ":name" in the path becomes a parameter. `open` = no access code needed. */
-function route(method: string, path: string, handler: Handler, open = false) {
-  const keys: string[] = [];
-  const re = new RegExp("^" + path.replace(/:(\w+)/g, (_m, k) => (keys.push(k), "([^/]+)")) + "/?$");
-  routes.push({ method, re, keys, handler, open });
-}
 
 const STAGES = ["New", "Won", "Dropped"];
 const isDate = (s: unknown): s is string => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -63,10 +53,19 @@ route("POST", "/api/unsubscribe", async ({ url, d, req }) => {
   const token = tokenFrom(url, body);
   const lead = token && must(await d.from("leads").select("id,subscribed").eq("unsubscribe_token", token).maybeSingle());
   if (!lead) throw new HttpError(404, "This unsubscribe link isn't valid.");
+  const leadId = (lead as any).id as string;
   if ((lead as any).subscribed) {
-    must(await d.from("leads").update({ subscribed: false }).eq("id", (lead as any).id));
-    await addNote(d, (lead as any).id, "Unsubscribed using the link in an email.");
+    must(await d.from("leads").update({ subscribed: false }).eq("id", leadId));
+    await addNote(d, leadId, "Unsubscribed using the link in an email.");
   }
+  // Credit the broadcast it came from (the link carries it); otherwise the latest one sent to them.
+  const bParam = str(url.searchParams.get("b") || (body as any).b, 60);
+  let bid = /^[0-9a-f-]{36}$/i.test(bParam) ? bParam : "";
+  if (!bid) {
+    const last = must(await d.from("broadcast_recipients").select("broadcast_id").eq("lead_id", leadId).eq("status", "sent").order("sent_at", { ascending: false }).limit(1)) as any[];
+    bid = last[0]?.broadcast_id ?? "";
+  }
+  if (bid) await d.from("broadcast_recipients").update({ unsubscribed_at: new Date().toISOString() }).eq("broadcast_id", bid).eq("lead_id", leadId).is("unsubscribed_at", null);
   return json({ ok: true });
 }, true);
 
@@ -367,12 +366,27 @@ route("GET", "/api/dashboard", async ({ d, url }) => {
       .lte("next_follow_up", today).order("next_follow_up").limit(25),
     d.from("broadcasts").select("id,subject,status,created_at,sent_at").order("created_at", { ascending: false }).limit(5),
   ]);
+  const weekClicks = await d.from("link_clicks").select("id", { count: "exact", head: true }).eq("is_bot", false).gte("clicked_at", weekStart);
+  if (weekClicks.error) throw new HttpError(500, weekClicks.error.message);
+  const clickRows = must(
+    await d.from("link_clicks").select("lead_id,url,clicked_at,lead:leads(name,email),broadcast:broadcasts(subject)")
+      .eq("is_bot", false).not("lead_id", "is", null).order("clicked_at", { ascending: false }).limit(200),
+  ) as any[];
+  const seenLeads = new Set<string>();
+  const recent_clickers: any[] = [];
+  for (const c of clickRows) {
+    if (seenLeads.has(c.lead_id)) continue;
+    seenLeads.add(c.lead_id);
+    recent_clickers.push({ lead_id: c.lead_id, name: c.lead?.name ?? "", email: c.lead?.email ?? "", url: c.url, clicked_at: c.clicked_at, broadcast: c.broadcast?.subject ?? "" });
+    if (recent_clickers.length === 10) break;
+  }
   const broadcasts = must(recent) as any[];
   const stats = broadcasts.length
     ? (must(await d.from("broadcast_stats").select("*").in("broadcast_id", broadcasts.map((b) => b.id))) as any[])
     : [];
   return json({
-    cards: { new_this_week: newThisWeek, total, won, dropped },
+    cards: { new_this_week: newThisWeek, total, won, dropped, clicks_this_week: weekClicks.count ?? 0 },
+    recent_clickers,
     by_source: bySource.filter((s) => s.count > 0).sort((a, b) => b.count - a.count),
     follow_ups: must(followUps),
     broadcasts: broadcasts.map((b) => ({ ...b, ...(stats.find((s) => s.broadcast_id === b.id) ?? { sent: 0, failed: 0, total: 0 }) })),
@@ -392,12 +406,15 @@ async function audienceLabel(d: SupabaseClient, filterRaw: unknown): Promise<str
 }
 
 route("GET", "/api/broadcasts", async ({ d }) => {
-  const list = must(await d.from("broadcasts").select("id,subject,status,audience_filter,created_at,sent_at").order("created_at", { ascending: false }).limit(100)) as any[];
-  const stats = list.length ? (must(await d.from("broadcast_stats").select("*").in("broadcast_id", list.map((b) => b.id))) as any[]) : [];
+  const list = must(await d.from("broadcasts").select("id,subject,status,mode,audience_filter,created_at,sent_at").order("created_at", { ascending: false }).limit(100)) as any[];
+  const ids = list.map((b) => b.id);
+  const stats = list.length ? (must(await d.from("broadcast_stats").select("*").in("broadcast_id", ids)) as any[]) : [];
+  const clickStats = list.length ? (must(await d.from("broadcast_click_stats").select("*").in("broadcast_id", ids)) as any[]) : [];
   const out = [];
   for (const b of list) {
     const s = stats.find((x) => x.broadcast_id === b.id);
-    out.push({ ...b, audience: await audienceLabel(d, b.audience_filter), total: s?.total ?? 0, sent: s?.sent ?? 0, pending: s?.pending ?? 0, failed: s?.failed ?? 0 });
+    out.push({ ...b, audience: await audienceLabel(d, b.audience_filter), total: s?.total ?? 0, sent: s?.sent ?? 0, pending: s?.pending ?? 0, failed: s?.failed ?? 0,
+      unsubscribed: Number(s?.unsubscribed ?? 0), unique_clickers: Number(clickStats.find((x) => x.broadcast_id === b.id)?.unique_clickers ?? 0) });
   }
   return json(out);
 });
@@ -406,18 +423,24 @@ route("POST", "/api/broadcasts/audience", async ({ d, body }) => {
   return json({ count: await audienceCount(d, cleanFilter((await body()).audience_filter)) });
 });
 
-route("POST", "/api/broadcasts/test", async ({ d, body }) => {
+route("POST", "/api/broadcasts/test", async ({ req, d, body }) => {
   const b = await body();
   const to = str(b.to, 254).toLowerCase();
   if (!EMAIL_RE.test(to)) throw new HttpError(400, "Enter the address to send the test to.");
   const settings = await getSettings(d);
+  const resolved = resolveBody(b, cleanHtml);
+  const base = await resolveBaseUrl(d, req);
+  if (!base) throw new HttpError(500, "Can't work out this app's web address for the links. Set APP_URL in Netlify.");
+  const subject = "[TEST] " + str(b.subject, 300);
+  // Exactly the same pipeline as the real send. The links work, but clicks on test emails are never counted.
+  const tracker = makeTracker(base, null, null, true);
   const mail = buildEmail({
-    subject: "[TEST] " + str(b.subject, 300),
-    bodyHtml: cleanHtml(String(b.body_html ?? "")),
+    subject, bodyHtml: resolved.body_html, mode: resolved.mode,
     lead: { name: "Test Person", unsubscribe_token: "test-token" },
-    settings,
+    settings, utmCampaign: str(b.utm_campaign, 100) || slugify(str(b.subject, 300)), baseUrl: base, track: tracker.track,
   });
   try {
+    if (tracker.rows.length) must(await d.from("tracked_links").insert(tracker.rows));
     await sendEmail({ fromName: settings.sender_name, fromEmail: settings.sender_email, to, subject: mail.subject, html: mail.html, text: mail.text });
   } catch (e) {
     throw new HttpError(502, `Couldn't send the test: ${(e as Error).message}`);
@@ -427,10 +450,12 @@ route("POST", "/api/broadcasts/test", async ({ d, body }) => {
 
 route("POST", "/api/broadcasts", async ({ d, body }) => {
   const b = await body();
+  const r = resolveBody(b, cleanHtml);
   const row = must(
     await d.from("broadcasts").insert({
       subject: str(b.subject, 300),
-      body_html: cleanHtml(String(b.body_html ?? "")),
+      mode: r.mode, body_html: r.body_html, template: r.template,
+      utm_campaign: str(b.utm_campaign, 100),
       audience_filter: cleanFilter(b.audience_filter),
     }).select("id").single(),
   );
@@ -444,14 +469,29 @@ route("GET", "/api/broadcasts/:id", async ({ d, p, url }) => {
   let rq = d.from("broadcast_recipients").select("lead_id,status,error,sent_at,lead:leads(name,email)").eq("broadcast_id", p.id);
   if (status && ["pending", "sending", "sent", "failed", "skipped"].includes(status)) rq = rq.eq("status", status);
   const recipients = must(await rq.order("sent_at", { ascending: false, nullsFirst: true }).limit(500));
-  return json({ ...b, audience: await audienceLabel(d, b.audience_filter), progress: await progressOf(d, p.id), recipients });
+  const cs = (must(await d.from("broadcast_click_stats").select("*").eq("broadcast_id", p.id).maybeSingle()) ?? {}) as any;
+  const bs = (must(await d.from("broadcast_stats").select("unsubscribed").eq("broadcast_id", p.id).maybeSingle()) ?? {}) as any;
+  const links = must(await d.from("broadcast_link_stats").select("url,clicks,unique_clickers").eq("broadcast_id", p.id).order("clicks", { ascending: false })) as any[];
+  const stats = {
+    unsubscribed: Number(bs.unsubscribed ?? 0),
+    unique_clickers: Number(cs.unique_clickers ?? 0),
+    total_clicks: Number(cs.total_clicks ?? 0),
+    links: links.map((l) => ({ url: l.url, clicks: Number(l.clicks), unique_clickers: Number(l.unique_clickers) })),
+  };
+  return json({ ...b, audience: await audienceLabel(d, b.audience_filter), progress: await progressOf(d, p.id), recipients, stats });
 });
 
 route("PATCH", "/api/broadcasts/:id", async ({ d, p, body }) => {
   const b = await body();
   const patch: Body = {};
   if (b.subject !== undefined) patch.subject = str(b.subject, 300);
-  if (b.body_html !== undefined) patch.body_html = cleanHtml(String(b.body_html));
+  if (b.utm_campaign !== undefined) patch.utm_campaign = str(b.utm_campaign, 100);
+  if (b.mode !== undefined || b.body_html !== undefined || b.template !== undefined) {
+    const r = resolveBody(b, cleanHtml);
+    patch.mode = r.mode;
+    patch.body_html = r.body_html;
+    patch.template = r.template;
+  }
   if (b.audience_filter !== undefined) patch.audience_filter = cleanFilter(b.audience_filter);
   const rows = must(await d.from("broadcasts").update(patch).eq("id", p.id).eq("status", "draft").select("id")) as any[];
   if (!rows.length) throw new HttpError(409, "Only drafts can be edited.");
@@ -465,8 +505,8 @@ route("DELETE", "/api/broadcasts/:id", async ({ d, p }) => {
 });
 
 /** "Send now": freezes the audience, then sends the first batch. The page keeps calling /step until done. */
-route("POST", "/api/broadcasts/:id/send", async ({ d, p }) => {
-  await startBroadcast(d, p.id);
+route("POST", "/api/broadcasts/:id/send", async ({ req, d, p }) => {
+  await startBroadcast(d, p.id, req);
   return json(await processBroadcast(d, p.id, 6000));
 });
 
@@ -489,7 +529,7 @@ route("POST", "/api/broadcasts/:id/cancel", async ({ d, p }) => {
 // ===========================================================================================
 route("GET", "/api/settings", async ({ d }) => {
   const s = await getSettings(d);
-  return json({ ...s, access_code_configured: !!process.env.APP_ACCESS_CODE, app_url: process.env.APP_URL || process.env.URL || "" });
+  return json({ ...s, access_code_configured: !!process.env.APP_ACCESS_CODE, app_url: process.env.APP_URL || process.env.URL || s.app_url || "" });
 });
 
 route("PUT", "/api/settings", async ({ d, body }) => {
@@ -507,6 +547,7 @@ route("PUT", "/api/settings", async ({ d, body }) => {
     if (!(n >= 1 && n <= 2000)) throw new HttpError(400, "Daily cap must be between 1 and 2000.");
     rows.push({ key: "daily_cap", value: String(n) });
   }
+  if (b.include_contact_details !== undefined) rows.push({ key: "include_contact_details", value: b.include_contact_details ? "true" : "false" });
   if (b.access_code_enabled !== undefined) rows.push({ key: "access_code_enabled", value: b.access_code_enabled ? "true" : "false" });
   if (b.default_tags !== undefined) {
     const ids = (Array.isArray(b.default_tags) ? b.default_tags : []).filter((x: unknown) => typeof x === "string");
@@ -521,26 +562,4 @@ route("GET", "/api/gmail/status", async () => json(await gmailStatus()));
 // ===========================================================================================
 // Entry point
 // ===========================================================================================
-export default async function handler(req: Request): Promise<Response> {
-  const url = new URL(req.url);
-  const path = url.pathname.replace(/\/+$/, "") || "/";
-  try {
-    for (const r of routes) {
-      if (r.method !== req.method) continue;
-      const m = r.re.exec(path);
-      if (!m) continue;
-      const d = db();
-      if (!r.open) await requireAccess(req, d);
-      const p: Record<string, string> = {};
-      r.keys.forEach((k, i) => (p[k] = decodeURIComponent(m[i + 1])));
-      let cached: Body | undefined;
-      return await r.handler({ req, url, p, d, body: async () => (cached ??= await readBody(req)) });
-    }
-    return json({ error: "Not found." }, 404);
-  } catch (e) {
-    if (e instanceof HttpError) return json({ error: e.message }, e.status);
-    console.error("api error", e);
-    return json({ error: (e as Error).message || "Something went wrong." }, 500);
-  }
-}
-
+export default (req: Request): Promise<Response> => dispatch(req);
