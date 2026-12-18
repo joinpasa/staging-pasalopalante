@@ -4,7 +4,7 @@ import { api, errorText } from "../lib/api";
 import { useMeta } from "../lib/meta";
 import { fmtDateTime } from "../lib/format";
 import { STAGES, type LeadDetail, type Note, type Stage } from "../types";
-import { ErrorBanner, TagChip } from "./ui";
+import { ErrorBanner } from "./ui";
 
 type Form = {
   name: string; email: string; whatsapp: string; stage: Stage; source_id: string;
@@ -22,6 +22,8 @@ export default function LeadPanel({ leadId, onClose, onChanged }: { leadId: stri
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [tagSearch, setTagSearch] = useState("");
 
   useEffect(() => {
     setError("");
@@ -130,11 +132,42 @@ export default function LeadPanel({ leadId, onClose, onChanged }: { leadId: stri
 
             <div>
               <label className="label">Tags</label>
-              <div className="flex flex-wrap gap-1.5">
-                {tags.map((t) => <TagChip key={t.id} tag={t} active={form.tag_ids.includes(t.id)} onClick={() => toggleTag(t.id)} />)}
-                {!tags.length && <span className="text-sm text-slate-400">No tags yet. Create some on the Tags page.</span>}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {tags.filter((t) => form.tag_ids.includes(t.id)).map((t) => (
+                  <span key={t.id} style={{ backgroundColor: t.colour + "22", color: t.colour, borderColor: t.colour + "55" }}
+                    className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium">
+                    {t.name}
+                    <button type="button" onClick={() => toggleTag(t.id)} className="font-bold leading-none opacity-60 hover:opacity-100" aria-label={`Remove ${t.name}`}>×</button>
+                  </span>
+                ))}
+                {!form.tag_ids.length && <span className="text-sm text-slate-400">No tags</span>}
+                <button type="button" onClick={() => { setPicking((v) => !v); setTagSearch(""); }}
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 text-sm font-bold text-slate-600 hover:bg-slate-100" title="Add a tag" aria-label="Add a tag">+</button>
               </div>
-              <p className="mt-1 text-xs text-slate-400">Click a tag to add or remove it.</p>
+              {picking && (
+                <div className="mt-2 rounded-lg border border-slate-200 bg-white p-2 shadow-sm">
+                  <input autoFocus className="input" placeholder="Search tags…" value={tagSearch} onChange={(e) => setTagSearch(e.target.value)} />
+                  <div className="mt-2 max-h-48 overflow-y-auto">
+                    {(() => {
+                      const q = tagSearch.trim().toLowerCase();
+                      const options = tags.filter((t) => !form.tag_ids.includes(t.id) && (!q || t.name.toLowerCase().includes(q)));
+                      return options.length === 0 ? <p className="p-2 text-sm text-slate-400">{tags.length ? "No matching tags." : "No tags yet. Create some on the Tags page."}</p> : (
+                        <ul>
+                          {options.slice(0, 50).map((t) => (
+                            <li key={t.id}>
+                              <button type="button" onClick={() => { toggleTag(t.id); setPicking(false); setTagSearch(""); }}
+                                className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-slate-100">
+                                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: t.colour }} />{t.name}
+                              </button>
+                            </li>
+                          ))}
+                          {options.length > 50 && <li className="px-2 py-1 text-xs text-slate-400">Keep typing to narrow down ({options.length - 50} more)…</li>}
+                        </ul>
+                      );
+                    })()}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div>
