@@ -8,6 +8,10 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ---
 
+## 2026-12-20 — sim1
+
+- **The World Meditation Day live stream plays on the homepage and on /meditation-day.** (Simone, 20 Dec.) A "Watch live" player sits right under the hero on both pages. Until 10:25 AM Puerto Rico on 21 December it plays the Heartfulness live stream, then it switches by itself to our broadcast with Heartfulness, without a reload. It also shows the start times, a pre-register button (before our broadcast) and an "Open on YouTube" link, in English and Spanish. The player disappears once 22 December is over in Puerto Rico.
+
 ## 2026-12-18 — sim1
 
 - **Three new partner logos for /partners: Official World Record, Office Depot OfficeMax and Sinkside Billboards.** (Jenny asked for the Official World Record logo on the site and added Office Depot, which helps a lot in Puerto Rico; PSol asked for Sinkside Billboards as a media partner.) The logos are their own artwork, hosted with the other partner logos. Official World Record shows first among Companies, and Office Depot is listed under Companies too, although both were filed under "Partners" in the sheet. They appear once the rows are approved in the PKF_Partners sheet.

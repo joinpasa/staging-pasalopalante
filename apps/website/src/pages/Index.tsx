@@ -5,6 +5,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
 import HomeHero from "@/components/home/HomeHero";
 import { MeditationBanner } from "@/components/home/MeditationDay";
+import LiveStream from "@/components/redesign/meditation/LiveStream";
 import { SmoothScroll } from "@/lib/motion";
 
 // Below the fold: one lazy chunk (the pledge form, photo grids and motion), so the hero paints first.
@@ -64,6 +65,8 @@ const Index = () => {
         <main className="pt-[72px]">
           <MeditationBanner />
           <HomeHero />
+          {/* World Meditation Day, 20 to 22 December: the live stream under the hero (hides itself afterwards) */}
+          <LiveStream placement="home" wrapClassName="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14" />
           {sectionsReady ? (
             <Suspense fallback={placeholder}>
               <HomeSections />
