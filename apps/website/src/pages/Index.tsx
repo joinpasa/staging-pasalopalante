@@ -5,7 +5,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
 import HomeHero from "@/components/home/HomeHero";
 import { MeditationBanner } from "@/components/home/MeditationDay";
-import LiveStream from "@/components/redesign/meditation/LiveStream";
+import LiveStream, { useLiveOnTop } from "@/components/redesign/meditation/LiveStream";
 import { SmoothScroll } from "@/lib/motion";
 
 // Below the fold: one lazy chunk (the pledge form, photo grids and motion), so the hero paints first.
@@ -51,6 +51,8 @@ function useSectionsAfterHeroPhoto(): boolean {
  */
 const Index = () => {
   const sectionsReady = useSectionsAfterHeroPhoto();
+  const liveOnTop = useLiveOnTop();
+  const live = <LiveStream placement={liveOnTop ? "home_top" : "home"} top={liveOnTop} wrapClassName="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14" />;
   const placeholder = <div className="min-h-screen bg-pkf-sky-wash" />;
   return (
     <SmoothScroll>
@@ -64,9 +66,11 @@ const Index = () => {
         {/* the navbar is fixed (72 px); the World Meditation Day bar sits right under it, above the hero */}
         <main className="pt-[72px]">
           <MeditationBanner />
+          {/* World Meditation Day, 20 to 22 December: the live stream under the hero, or above it while we are live
+              (hides itself afterwards) */}
+          {liveOnTop && live}
           <HomeHero />
-          {/* World Meditation Day, 20 to 22 December: the live stream under the hero (hides itself afterwards) */}
-          <LiveStream placement="home" wrapClassName="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14" />
+          {!liveOnTop && live}
           {sectionsReady ? (
             <Suspense fallback={placeholder}>
               <HomeSections />

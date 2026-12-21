@@ -22,6 +22,27 @@ const STREAMS: readonly Stream[] = [
 /** The first moment after 22 December in Puerto Rico (UTC-4). */
 const HIDE_AT = Date.UTC(2026, 11, 23, 4, 0);
 
+/*
+ * (21 Dec, Simone: "when it's our live we want it to be on top ... but only when we are live") While our broadcast is
+ * on, the player is the first thing on the page, above the hero: from 10:25 to 11:30 AM Puerto Rico (the broadcast is
+ * about 30 minutes from 10:30; the rest is room in case it runs long). Before and after, it sits under the hero.
+ */
+const ON_TOP_FROM = Date.UTC(2026, 11, 21, 14, 25);
+const ON_TOP_UNTIL = Date.UTC(2026, 11, 21, 15, 30);
+
+/**
+ * Whether the player goes on top, decided once when the page opens: moving it while someone reads would push the
+ * whole page down under them (and every scroll-linked part out of place). A visitor who opened the page earlier still
+ * sees the switch to our broadcast, in the player under the hero.
+ */
+export function useLiveOnTop(): boolean {
+  const [onTop] = useState(() => {
+    const now = Date.now();
+    return now >= ON_TOP_FROM && now < ON_TOP_UNTIL;
+  });
+  return onTop;
+}
+
 function streamAt(now: number): Stream | null {
   if (now >= HIDE_AT) return null;
   let on: Stream | null = null;
@@ -71,9 +92,13 @@ type Props = {
   wrapClassName: string;
   /** the sign-up link: /meditation-day from other pages, #register on that page itself */
   signupHref?: string;
+  /** above the hero, while we are live (useLiveOnTop): less space above, and on a computer the player fits the screen */
+  top?: boolean;
+  /** on top: the space above the words (a page whose main does not clear the fixed 72 px navbar needs more) */
+  topPad?: string;
 };
 
-export default function LiveStream({ placement, wrapClassName, signupHref = "/meditation-day" }: Props) {
+export default function LiveStream({ placement, wrapClassName, signupHref = "/meditation-day", top = false, topPad = "pt-6 md:pt-8" }: Props) {
   const { lang } = useLanguage();
   const es = lang === "es";
   const stream = useStream();
@@ -85,9 +110,10 @@ export default function LiveStream({ placement, wrapClassName, signupHref = "/me
   const signupClass = "btn-pkf text-base md:text-[1.05rem]";
 
   return (
-    <section id="watch-live" aria-labelledby="watch-live-title" className="relative scroll-mt-24 bg-white text-pkf-navy">
-      <div className={`${wrapClassName} py-12 md:py-16`}>
-        <div className="mx-auto max-w-[1040px]">
+    <section id="watch-live" data-live-top={top ? "" : undefined} aria-labelledby="watch-live-title" className="relative scroll-mt-24 bg-white text-pkf-navy">
+      <div className={`${wrapClassName} ${top ? `pb-10 md:pb-12 ${topPad}` : "py-12 md:py-16"}`}>
+        {/* on top, the words and the whole player fit the first screen of a computer (the player keeps 16:9) */}
+        <div className="mx-auto max-w-[1040px]" style={top ? { maxWidth: "min(1040px, calc((100svh - 400px) * 16 / 9))" } : undefined}>
           <div className="flex items-center gap-3">
             <span className="relative flex h-3.5 w-3.5 shrink-0" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pkf-magenta opacity-60 motion-reduce:animate-none" />

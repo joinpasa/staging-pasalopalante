@@ -8,7 +8,7 @@ import { useScrollTriggerRefresh } from "@/components/home/motion";
 import { useMeditationCopy } from "@/components/redesign/meditation/copy";
 import { EVENT_END, EVENT_START, PAGE_URL } from "@/components/redesign/meditation/config";
 import MeditationHero from "@/components/redesign/meditation/MeditationHero";
-import LiveStream from "@/components/redesign/meditation/LiveStream";
+import LiveStream, { useLiveOnTop } from "@/components/redesign/meditation/LiveStream";
 import { WRAP } from "@/components/redesign/meditation/layout";
 import Broadcast from "@/components/redesign/meditation/Broadcast";
 import Welcome from "@/components/redesign/meditation/Welcome";
@@ -34,6 +34,8 @@ export default function MeditationDayPage() {
   const m = useMeditationCopy();
   useScrollToHash();
   useScrollTriggerRefresh();
+  const liveOnTop = useLiveOnTop();
+  const live = <LiveStream placement={liveOnTop ? "meditation_page_top" : "meditation_page"} top={liveOnTop} topPad="pt-[96px] md:pt-[104px]" wrapClassName={WRAP} signupHref="#register" />;
 
   const schema = {
     "@context": "https://schema.org",
@@ -60,8 +62,9 @@ export default function MeditationDayPage() {
         <SEO title={m.seoTitle} description={m.seoDesc} path="/meditation-day" schema={schema} />
         <Navbar />
         <main className="md-page">
+          {liveOnTop && live}
           <MeditationHero />
-          <LiveStream placement="meditation_page" wrapClassName={WRAP} signupHref="#register" />
+          {!liveOnTop && live}
           <Broadcast />
           <Welcome />
           <FivePause />

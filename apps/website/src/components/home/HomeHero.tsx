@@ -70,7 +70,9 @@ export default function HomeHero() {
         return y + el.offsetHeight;
       };
       const need = Math.max(...Array.from(panel.querySelectorAll<HTMLElement>("h1,[data-hero-cta]")).map(below));
-      const top = photo.getBoundingClientRect().top + window.scrollY;
+      // (21 Dec) the live player above the hero while we are live is left out, so the hero keeps its usual size
+      const liveAbove = document.querySelector<HTMLElement>("[data-live-top]")?.offsetHeight ?? 0;
+      const top = photo.getBoundingClientRect().top + window.scrollY - liveAbove;
       const h = Math.round(Math.min(780, Math.max(300, (window.innerHeight - 16 - need - top) / 0.72)));
       wrap.style.setProperty("--hero-h", `${h}px`);
       // the photo (3:2) fills the banner's width; its tallest head starts 8% down, so show from 5% down where it can
