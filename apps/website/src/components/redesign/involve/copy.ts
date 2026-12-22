@@ -316,10 +316,10 @@ export const involveCopy = {
         name: "Heartfulness",
         role: c("Global Strategic Partner", "Aliado Estratégico Global"),
         body: c(
-          "Daaji, the Global Guide of Heartfulness, leads the live meditation on United Nations World Meditation Day, 21 December.",
-          "Daaji, guía global de Heartfulness, dirige la meditación en vivo del Día Mundial de la Meditación de las Naciones Unidas, el 21 de diciembre.",
+          "Daaji, the Global Guide of Heartfulness, led the live meditation on United Nations World Meditation Day, 21 December.",
+          "Daaji, guía global de Heartfulness, dirigió la meditación en vivo del Día Mundial de la Meditación de las Naciones Unidas, el 21 de diciembre.",
         ),
-        link: c("See the 21 December page", "Ver la página del 21 de diciembre"),
+        link: c("Watch the replay", "Mira la repetición"),
       },
       {
         name: "Yoga Vidya",

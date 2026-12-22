@@ -26,21 +26,21 @@ const c = (en: string, es: string): Copy => ({ en, es });
 
 export const meditationCopy = {
   seoTitle: c(
-    "United Nations World Meditation Day, 21 December: meditate with the world | Kindness Forward",
-    "Día Mundial de la Meditación de las Naciones Unidas, 21 de diciembre: medita con el mundo | Kindness Forward",
+    "United Nations World Meditation Day, 21 December: watch the replay | Kindness Forward",
+    "Día Mundial de la Meditación de las Naciones Unidas, 21 de diciembre: mira la repetición | Kindness Forward",
   ),
   seoDesc: c(
-    "Join Heartfulness and Kindness Forward on Monday 21 December for a free 20-minute guided meditation with Daaji, live on YouTube. Pre-register and we'll remind you.",
-    "Únete a Heartfulness y Kindness Forward el lunes 21 de diciembre para una meditación guiada gratuita de 20 minutos con Daaji, en vivo por YouTube. Preinscríbete y te lo recordamos.",
+    "Watch the replay of our 21 December broadcast with Heartfulness, with Daaji, Chin Yao and guests from around the world, and try a five-minute pause for love.",
+    "Mira la repetición de nuestra transmisión del 21 de diciembre con Heartfulness, con Daaji, Chin Yao e invitados de todo el mundo, y prueba una pausa de cinco minutos por el amor.",
   ),
 
   // 1. Hero
   hero: {
     kicker: c("United Nations World Meditation Day · Monday 21 December", "Día Mundial de la Meditación de las Naciones Unidas · Lunes 21 de diciembre"),
     unNote: c("Proclaimed by the UN General Assembly", "Proclamado por la Asamblea General de la ONU"),
-    h1a: c("Join millions", "Únete a millones"),
-    h1b: c("around the world", "en todo el mundo"),
-    h1c: c("for a heart-centred moment", "en un momento centrado en el corazón"),
+    h1a: c("Thank you for joining", "Gracias por unirte"),
+    h1b: c("around the world", "desde todo el mundo"),
+    h1c: c("in a heart-centred moment", "en un momento centrado en el corazón"),
     loves: [
       c("Love for oneself", "Amor por uno mismo"),
       c("Love for all living beings", "Amor por todos los seres vivos"),
@@ -76,8 +76,8 @@ export const meditationCopy = {
       "La sesión terminó. Heartfulness deja la grabación disponible por 48 horas, así que todavía puedes meditar con ella.",
     ),
     ended: c(
-      "Thank you to everyone who paused with the world. The kindness carries on all season.",
-      "Gracias a todas las personas que hicieron una pausa con el mundo. La bondad sigue toda la temporada.",
+      "On 21 December, people around the world paused together. The replay is here for you, and the kindness carries on all season.",
+      "El 21 de diciembre, personas de todo el mundo hicimos una pausa juntas. Aquí tienes la repetición, y la bondad sigue toda la temporada.",
     ),
     photoAlt: c(
       "Four people sit cross-legged on a rock above the sea at dawn, eyes closed, each with a hand on their heart",
@@ -86,7 +86,21 @@ export const meditationCopy = {
     source: c("Source", "Fuente"),
   },
 
-  // 2. The broadcast, with the counter
+  // 2. The replay (22 Dec 2026; it stands where the broadcast was announced)
+  replay: {
+    kicker: c("Watch the replay", "Mira la repetición"),
+    h2: c("Our global broadcast on 21 December", "Nuestra transmisión global del 21 de diciembre"),
+    body: c(
+      "Pass Kindness Forward and Heartfulness came together, with Daaji, Chin Yao and guests from around the world. The replay opens right after the meditation, with their words on kindness.",
+      "Pass Kindness Forward y Heartfulness se unieron, con Daaji, Chin Yao e invitados de todo el mundo. La repetición empieza justo después de la meditación, con sus palabras sobre la bondad.",
+    ),
+    cta: c("Watch the replay", "Mira la repetición"),
+    play: c("Play the replay", "Reproducir la repetición"),
+    youtube: c("Open on YouTube", "Abrir en YouTube"),
+    playerTitle: c("Replay: United Nations World Meditation Day with Pass Kindness Forward and Heartfulness", "Repetición: Día Mundial de la Meditación de las Naciones Unidas con Pass Kindness Forward y Heartfulness"),
+  },
+
+  // Before the day: the broadcast, with the counter (Broadcast.tsx, not on the page since 22 Dec)
   broadcast: {
     kicker: c("A global broadcast", "Una transmisión global"),
     h2: c("One of the largest heart-centred moments in history", "Uno de los momentos centrados en el corazón más grandes de la historia"),
@@ -153,8 +167,8 @@ export const meditationCopy = {
     h2a: c("A five-minute pause", "Una pausa de cinco minutos"),
     h2b: c("Three ways to love", "Tres formas de amar"),
     intro: c(
-      "Try it now, then come back to it on the 21st. Follow the sun: breathe in as it rises, breathe out as it settles.",
-      "Pruébala ahora y vuelve a ella el 21. Sigue al sol: inhala cuando sube, exhala cuando baja.",
+      "Try it now, and come back to it whenever you need a pause. Follow the sun: breathe in as it rises, breathe out as it settles.",
+      "Pruébala ahora y vuelve a ella cuando necesites una pausa. Sigue al sol: inhala cuando sube, exhala cuando baja.",
     ),
     stages: [
       {
@@ -261,8 +275,8 @@ export const meditationCopy = {
     h2a: c("Notice how you feel", "Observa cómo te sientes"),
     h2b: c("with our partner InTruth", "con nuestro aliado InTruth"),
     body: c(
-      "InTruth is an emotion and wellbeing app, and our partner for United Nations World Meditation Day. They will be measuring how people feel around the meditation, so download the app before the 21st and use it when you sit down with us.",
-      "InTruth es una app de emociones y bienestar, y nuestro aliado para el Día Mundial de la Meditación de las Naciones Unidas. Van a medir cómo se sienten las personas alrededor de la meditación, así que descarga la app antes del 21 y úsala cuando te sientes con nosotros.",
+      "InTruth is an emotion and wellbeing app, and our partner for United Nations World Meditation Day. Download the app and use it whenever you sit down to meditate or take a pause.",
+      "InTruth es una app de emociones y bienestar, y nuestro aliado para el Día Mundial de la Meditación de las Naciones Unidas. Descarga la app y úsala cuando te sientes a meditar o hagas una pausa.",
     ),
     wearT: c("With a Garmin or another supported wearable", "Con un Garmin u otro dispositivo compatible"),
     wearB: c(
@@ -384,8 +398,8 @@ export const meditationCopy = {
     ),
     s4Btn: c("Make your pledge", "Haz tu promesa"),
     shareText: c(
-      "On 21 December, United Nations World Meditation Day, I'm joining a free 20-minute guided meditation with Heartfulness and Kindness Forward. Come and pause with me:",
-      "El 21 de diciembre, Día Mundial de la Meditación de las Naciones Unidas, me uno a una meditación guiada gratuita de 20 minutos con Heartfulness y Kindness Forward. Ven a hacer una pausa conmigo:",
+      "Watch the replay of United Nations World Meditation Day with Heartfulness and Kindness Forward, and take a five-minute pause for love:",
+      "Mira la repetición del Día Mundial de la Meditación de las Naciones Unidas con Heartfulness y Kindness Forward, y haz una pausa de cinco minutos por el amor:",
     ),
     copy: c("Copy the link", "Copiar el enlace"),
     copied: c("Link copied", "Enlace copiado"),
@@ -397,11 +411,11 @@ export const meditationCopy = {
     tagline: c("Millions of hearts. One moment.", "Millones de corazones. Un solo momento."),
     h2: c("Let's make it even bigger, together", "Hagámoslo aún más grande, juntos"),
     body: c(
-      "Pre-register, follow us, and invite every friend and organisation you can. Every heart that joins makes the moment bigger.",
-      "Preinscríbete, síguenos e invita a todas las amistades y organizaciones que puedas. Cada corazón que se suma hace el momento más grande.",
+      "Follow us, make your pledge, and invite every friend and organisation you can. Every heart that joins makes the season bigger.",
+      "Síguenos, haz tu promesa e invita a todas las amistades y organizaciones que puedas. Cada corazón que se suma hace la temporada más grande.",
     ),
     follow: c("Follow {h}", "Sigue a {h}"),
-    share: c("Share the invitation", "Comparte la invitación"),
+    share: c("Share this page", "Comparte esta página"),
     l1: c("Meditate for peace.", "Medita por la paz."),
     l2: c("Act with kindness.", "Actúa con bondad."),
     l3: c("Pass it forward.", "Pásalo pa'lante."),

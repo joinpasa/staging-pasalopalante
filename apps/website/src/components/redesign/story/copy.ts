@@ -194,7 +194,7 @@ export const storyCopy = {
         date: c("21 Dec", "21 dic"),
         t: c("United Nations World Meditation Day", "Día Mundial de la Meditación de las Naciones Unidas"),
         d: c("A shared pause for love and kindness, with our partner Heartfulness.", "Una pausa compartida por el amor y la bondad, con nuestro aliado Heartfulness."),
-        cta: c("Pre-register for 21 December", "Pre-regístrate para el 21 de diciembre"),
+        cta: c("Watch the replay", "Mira la repetición"),
       },
       {
         date: c("27 Jan", "27 ene"),

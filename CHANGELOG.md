@@ -8,6 +8,10 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ---
 
+## 2026-12-22 — sim1
+
+- **The website is back to normal after World Meditation Day, with the replay on it.** (Simone, 22 Dec.) The announcement bar at the top of the homepage, the live player, the countdown and every "Pre-register" button are gone. In their place, where the invitation stood on the homepage, there is now "Watch the replay of our global broadcast", in English and Spanish, and /meditation-day opens with a thank-you and the same replay. The video loads only when someone presses play, and it starts at 42:30, right after the meditation. On /meditation-day the times and the sign-up form are off the page; the five-minute pause, the pages about Heartfulness and HeartMath, and the InTruth part stay. The menu, the About page and the Get Involved page now point to the replay.
+
 ## 2026-12-20 — sim1
 
 - **The World Meditation Day live stream plays on the homepage and on /meditation-day.** (Simone, 20 Dec.) A "Watch live" player sits right under the hero on both pages. Until 10:25 AM Puerto Rico on 21 December it plays the Heartfulness live stream, then it switches by itself to our broadcast with Heartfulness, without a reload. It also shows the start times, a pre-register button (before our broadcast) and an "Open on YouTube" link, in English and Spanish. The player disappears once 22 December is over in Puerto Rico.

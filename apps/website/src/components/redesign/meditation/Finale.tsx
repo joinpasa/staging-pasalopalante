@@ -168,7 +168,8 @@ export default function Finale() {
           </ul>
         </div>
       </div>
-      <Thread order={9} band={band} loopAt={0.45} />
+      {/* (order 7 since 22 Dec: "when" and the form are off the page, so it follows on from InTruth) */}
+      <Thread order={7} band={band} loopAt={0.45} />
     </section>
   );
 }

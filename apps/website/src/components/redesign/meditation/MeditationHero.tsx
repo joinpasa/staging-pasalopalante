@@ -151,32 +151,34 @@ export default function MeditationHero() {
             </motion.ul>
 
             {/* the start time in India, New York and the UK, from EVENT_START */}
-            <motion.div {...fade(0.55)} className="mt-6">
-              <p className="sr-only">{m.hero.timesLabel}</p>
-              <ul className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-pkf-navy">
-                {HERO_ZONES.map((z, i) => (
-                  <li key={z.id} className="flex items-baseline gap-x-3">
-                    {i > 0 && (
-                      <span aria-hidden="true" className="text-pkf-navy/40">
-                        ·
+            {phase !== "ended" && phase !== "after" && (
+              <motion.div {...fade(0.55)} className="mt-6">
+                <p className="sr-only">{m.hero.timesLabel}</p>
+                <ul className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-pkf-navy">
+                  {HERO_ZONES.map((z, i) => (
+                    <li key={z.id} className="flex items-baseline gap-x-3">
+                      {i > 0 && (
+                        <span aria-hidden="true" className="text-pkf-navy/40">
+                          ·
+                        </span>
+                      )}
+                      <span className="whitespace-nowrap text-lg">
+                        <strong className="tabular font-extrabold">{tf.time(EVENT_START, z.id)}</strong> <span className="font-semibold">{es ? z.es : z.en}</span>
                       </span>
-                    )}
-                    <span className="whitespace-nowrap text-lg">
-                      <strong className="tabular font-extrabold">{tf.time(EVENT_START, z.id)}</strong> <span className="font-semibold">{es ? z.es : z.en}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              {phase === "before" && (
-                <p className="mt-1 text-base font-semibold text-pkf-navy">
-                  {m.hero.yourTime} <strong className="font-extrabold">{yourTime}</strong>
-                  <span aria-hidden="true"> · </span>
-                  <a href="#when" className="py-[13px] font-bold text-pkf-magenta underline underline-offset-2 hover:text-pkf-navy">
-                    {m.hero.otherZones}
-                  </a>
-                </p>
-              )}
-            </motion.div>
+                    </li>
+                  ))}
+                </ul>
+                {phase === "before" && (
+                  <p className="mt-1 text-base font-semibold text-pkf-navy">
+                    {m.hero.yourTime} <strong className="font-extrabold">{yourTime}</strong>
+                    <span aria-hidden="true"> · </span>
+                    <a href="#when" className="py-[13px] font-bold text-pkf-magenta underline underline-offset-2 hover:text-pkf-navy">
+                      {m.hero.otherZones}
+                    </a>
+                  </p>
+                )}
+              </motion.div>
+            )}
 
             {/* the teaser (Simone, 10 Dec): special guests are coming, nobody is named; pre-register to hear first */}
             {phase === "before" && (
@@ -189,7 +191,7 @@ export default function MeditationHero() {
             )}
 
             <motion.p {...fade(0.65)} className="mt-6 max-w-[40rem] font-semibold text-pkf-navy" style={{ fontSize: "clamp(1.1rem, 0.95rem + 0.5vw, 1.4rem)", lineHeight: 1.5 }}>
-              {phase === "before" ? m.hero.lede : phase === "live" ? m.hero.liveNow : phase === "after" ? m.hero.after : m.hero.ended}
+              {phase === "before" ? m.hero.lede : phase === "live" ? m.hero.liveNow : m.hero.ended}
             </motion.p>
 
             <motion.div {...fade(0.75)} className="mt-7 flex flex-col items-start gap-5 sm:flex-row sm:flex-wrap sm:items-end sm:gap-x-8">
@@ -200,7 +202,14 @@ export default function MeditationHero() {
                     <ArrowRight size={20} className="btn-arrow" aria-hidden="true" />
                   </a>
                 </Magnetic>
-              ) : null}
+              ) : (
+                <Magnetic>
+                  <a href="#watch-live" onClick={() => trackEvent("meditation_replay_click", { placement: "hero" })} className="btn-pkf btn-pkf--xl">
+                    {m.replay.cta}
+                    <ArrowRight size={20} className="btn-arrow" aria-hidden="true" />
+                  </a>
+                </Magnetic>
+              )}
               <div>
                 <p className="text-base font-extrabold text-pkf-navy">{m.hero.followLabel}</p>
                 <FollowChips placement="meditation_hero" className="mt-2" />

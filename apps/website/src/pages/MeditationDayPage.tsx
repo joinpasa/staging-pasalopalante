@@ -8,18 +8,13 @@ import { useScrollTriggerRefresh } from "@/components/home/motion";
 import { useMeditationCopy } from "@/components/redesign/meditation/copy";
 import { EVENT_END, EVENT_START, PAGE_URL } from "@/components/redesign/meditation/config";
 import MeditationHero from "@/components/redesign/meditation/MeditationHero";
-import LiveStream, { useLiveOnTop } from "@/components/redesign/meditation/LiveStream";
-import { WRAP } from "@/components/redesign/meditation/layout";
-import Broadcast from "@/components/redesign/meditation/Broadcast";
+import Replay from "@/components/redesign/meditation/Replay";
 import Welcome from "@/components/redesign/meditation/Welcome";
 import Heartfulness from "@/components/redesign/meditation/Heartfulness";
 import Coherence from "@/components/redesign/meditation/Coherence";
 import FivePause from "@/components/redesign/meditation/FivePause";
 import InTruthBlock from "@/components/redesign/meditation/InTruthBlock";
-import WhenBlock from "@/components/redesign/meditation/WhenBlock";
-import PreRegister from "@/components/redesign/meditation/PreRegister";
 import Finale from "@/components/redesign/meditation/Finale";
-import StickyRegister from "@/components/redesign/meditation/StickyRegister";
 import "@/components/redesign/meditation/meditation.css";
 
 /*
@@ -29,13 +24,15 @@ import "@/components/redesign/meditation/meditation.css";
  * everyone is welcome, the five-minute pause, Heartfulness, why a shared pause matters, IN TRUTH, when, the form and
  * the finale. One ribbon runs through all of them (Thread.tsx). Constants the team may change are in
  * components/redesign/meditation/config.ts.
+ *
+ * Since 22 Dec 2026 (Simone: "back to normal ... put a replay of the 21st") the day is over: the replay stands where the
+ * broadcast was announced, and the times, the sign-up form and its phone button (Broadcast, WhenBlock, PreRegister,
+ * StickyRegister) are off the page. Their files stay for next year.
  */
 export default function MeditationDayPage() {
   const m = useMeditationCopy();
   useScrollToHash();
   useScrollTriggerRefresh();
-  const liveOnTop = useLiveOnTop();
-  const live = <LiveStream placement={liveOnTop ? "meditation_page_top" : "meditation_page"} top={liveOnTop} topPad="pt-[96px] md:pt-[104px]" wrapClassName={WRAP} signupHref="#register" />;
 
   const schema = {
     "@context": "https://schema.org",
@@ -62,21 +59,16 @@ export default function MeditationDayPage() {
         <SEO title={m.seoTitle} description={m.seoDesc} path="/meditation-day" schema={schema} />
         <Navbar />
         <main className="md-page">
-          {liveOnTop && live}
           <MeditationHero />
-          {!liveOnTop && live}
-          <Broadcast />
+          <Replay />
           <Welcome />
           <FivePause />
           <Heartfulness />
           <Coherence />
           <InTruthBlock />
-          <WhenBlock />
-          <PreRegister />
           <Finale />
         </main>
         <Footer />
-        <StickyRegister />
         <ScrollToTop />
       </div>
     </SmoothScroll>

@@ -18,6 +18,13 @@ export const RECORDING_UNTIL = EVENT_END + 48 * 3600 * 1000;
 /** The official Heartfulness logo (downloaded from their asset server, used as is). */
 export const HEARTFULNESS_LOGO = "/partners/heartfulness-logo.svg";
 
+/**
+ * Our broadcast of 21 December 2026 on @passkindnessforward. The replay opens at 42:30, where the meditation has just
+ * ended and the words on kindness begin (the first part of the recording is waiting time and the evening before).
+ */
+export const REPLAY = { id: "ZqMITlgRJIM", start: 2550 } as const;
+export const REPLAY_URL = `https://www.youtube.com/watch?v=${REPLAY.id}&t=${REPLAY.start}s`;
+
 export const PAGE_URL = "https://passkindnessforward.com/meditation-day";
 export const ICS_URL = "/calendar/world-meditation-day-2026.ics";
 

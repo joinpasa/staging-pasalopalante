@@ -175,43 +175,17 @@ export const homeCopy = {
       },
     ],
   },
+  // World Meditation Day, 21 December 2026: the replay (22 Dec)
   meditation: {
-    barLabel: c("United Nations World Meditation Day announcement", "Anuncio del Día Mundial de la Meditación de las Naciones Unidas"),
-    barTitle: c("United Nations World Meditation Day, 21 December:", "Día Mundial de la Meditación de las Naciones Unidas, 21 dic:"),
-    barBody: c(
-      "a live global broadcast with Daaji and Heartfulness, and special guests from around the world to be revealed soon. Pre-register to hear first.",
-      "una transmisión global en vivo con Daaji y Heartfulness, y con invitados especiales de todo el mundo que revelaremos pronto. Preinscríbete para enterarte primero.",
-    ),
-    barClose: c("Hide this announcement", "Ocultar este anuncio"),
     eyebrow: c("United Nations World Meditation Day, 21 December", "Día Mundial de la Meditación de las Naciones Unidas, 21 de diciembre"),
-    month: c("December", "de diciembre"),
-    // Simone, 10 Dec: lead with universal, inclusive words (meditate, pray or sit in silence); times in India, EST and UK
-    line1: c("Meditate, pray or sit in silence", "Medita, ora o quédate en silencio"),
-    line2: c("with millions around the world", "con millones de personas en todo el mundo"),
-    when: c(
-      "Monday 21 December · 8:00 PM India (IST) · 9:30 AM New York (EST) · 2:30 PM UK",
-      "Lunes 21 de diciembre · 8:00 p. m. India (IST) · 9:30 a. m. Nueva York (EST) · 2:30 p. m. Reino Unido",
-    ),
+    line1: c("Watch the replay", "Mira la repetición"),
+    line2: c("of our global broadcast", "de nuestra transmisión global"),
     body: c(
-      "Join us for a guided heart-centred moment with Daaji and Heartfulness, live on YouTube: love for oneself, love for all living beings and love for planet Earth. Whatever you believe, you're welcome.",
-      "Acompáñanos en un momento guiado centrado en el corazón con Daaji y Heartfulness, en vivo por YouTube: amor por uno mismo, amor por todos los seres vivos y amor por el planeta Tierra. Creas en lo que creas, aquí hay un lugar para ti.",
+      "Pass Kindness Forward and Heartfulness came together, with Daaji, Chin Yao and guests from around the world. The replay opens right after the meditation, with their words on kindness.",
+      "Pass Kindness Forward y Heartfulness se unieron, con Daaji, Chin Yao e invitados de todo el mundo. La repetición empieza justo después de la meditación, con sus palabras sobre la bondad.",
     ),
-    // the teaser: guests are coming, nobody is named (Simone, 10 Dec)
-    guestsKicker: c("Special guests to be revealed", "Invitados especiales por revelar"),
-    guests: c(
-      "The global broadcast will bring together leaders from government and education, business leaders, community leaders, celebrities and scientists. We'll reveal who soon, and people who pre-register hear first.",
-      "La transmisión global reunirá a líderes de gobierno y de educación, líderes empresariales, líderes comunitarios, celebridades y científicos. Pronto revelaremos quiénes, y quienes se preinscriban se enterarán primero.",
-    ),
-    linkNote: c("Pre-register and we'll send you the livestream link and every update.", "Preinscríbete y te enviaremos el enlace de la transmisión y cada novedad."),
-    cta: c("Pre-register", "Pre-regístrate"),
-    daysToGo: c("{n} days to go", "Faltan {n} días"),
-    oneDay: c("Tomorrow", "Es mañana"),
-    breatheIn: c("Breathe in", "Inhala"),
-    breatheOut: c("Breathe out", "Exhala"),
-    note: c(
-      "United Nations World Meditation Day was proclaimed by the UN General Assembly.",
-      "El Día Mundial de la Meditación de las Naciones Unidas fue proclamado por la Asamblea General de la ONU.",
-    ),
+    youtube: c("Open on YouTube", "Abrir en YouTube"),
+    cta: c("See more from the day", "Ver más de ese día"),
   },
   live: {
     eyebrow: c("Live numbers", "En vivo"),

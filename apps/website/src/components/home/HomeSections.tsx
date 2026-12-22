@@ -1,6 +1,6 @@
 import WhyStory from "./WhyStory";
 import PledgeCounter from "./PledgeCounter";
-import { MeditationDayCta } from "./MeditationDay";
+import { MeditationReplay } from "./MeditationDay";
 import OurVideos from "./OurVideos";
 import RippleIdea from "./RippleIdea";
 import JoinSteps from "./JoinSteps";
@@ -21,7 +21,7 @@ if (import.meta.env.DEV && typeof window !== "undefined") (window as unknown as 
  * Everything below the hero, loaded as one chunk after the first paint (see pages/Index.tsx). Go-live order (9 Dec
  * 2026, Chin: "start with a why"; 10 Dec, Simone: the big pledge counter with the globe comes first): the pledge
  * counter, the why story (connected, the reasons, kindness, Puerto Rico, the world), World
- * Meditation Day, our films and posts (OurVideos, which replaced the world strip on 9 Dec), then "your turn": how to
+ * Meditation Day (the replay since 22 Dec), our films and posts (OurVideos, which replaced the world strip on 9 Dec), then "your turn": how to
  * join and the pledge form (follow and share first), four ways to take part, the live numbers, the ripple, proof, real stories, and the finale.
  *
  * Pinned sections are created in page order (the story first), which ScrollTrigger needs to place them right.
@@ -35,7 +35,7 @@ export default function HomeSections() {
           (Simone, 10 Dec 2026); the globe's own section further down is gone */}
       <PledgeCounter />
       <WhyStory />
-      <MeditationDayCta />
+      <MeditationReplay />
       <JoinSteps />
       <FourWays />
       <LiveNumbers />

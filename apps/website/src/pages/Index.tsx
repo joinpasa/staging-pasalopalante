@@ -4,8 +4,6 @@ import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
 import HomeHero from "@/components/home/HomeHero";
-import { MeditationBanner } from "@/components/home/MeditationDay";
-import LiveStream, { useLiveOnTop } from "@/components/redesign/meditation/LiveStream";
 import { SmoothScroll } from "@/lib/motion";
 
 // Below the fold: one lazy chunk (the pledge form, photo grids and motion), so the hero paints first.
@@ -43,16 +41,14 @@ function useSectionsAfterHeroPhoto(): boolean {
 }
 
 /**
- * Homepage, Dec 2026 redesign (local only; go-live round 9 Dec): the World Meditation Day bar, the hero, the "why"
- * story, World Meditation Day, how to join, four ways to take part, live numbers, the globe with the latest pledges,
+ * Homepage, Dec 2026 redesign (local only; go-live round 9 Dec): the hero, the "why"
+ * story, the World Meditation Day replay, how to join, four ways to take part, live numbers, the globe with the latest pledges,
  * the world strip, the idea, proof, real stories, one closing call to action. Anchors other pages link to are kept:
  * #join, #how-it-works, #get-involved-inline, #proof and #story. A #link is followed by the sections themselves
  * (useHomeScrollSync in HomeSections), once they have loaded and been measured.
  */
 const Index = () => {
   const sectionsReady = useSectionsAfterHeroPhoto();
-  const liveOnTop = useLiveOnTop();
-  const live = <LiveStream placement={liveOnTop ? "home_top" : "home"} top={liveOnTop} wrapClassName="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14" />;
   const placeholder = <div className="min-h-screen bg-pkf-sky-wash" />;
   return (
     <SmoothScroll>
@@ -63,14 +59,9 @@ const Index = () => {
           path="/"
         />
         <Navbar />
-        {/* the navbar is fixed (72 px); the World Meditation Day bar sits right under it, above the hero */}
+        {/* the navbar is fixed (72 px); the hero sits right under it */}
         <main className="pt-[72px]">
-          <MeditationBanner />
-          {/* World Meditation Day, 20 to 22 December: the live stream under the hero, or above it while we are live
-              (hides itself afterwards) */}
-          {liveOnTop && live}
           <HomeHero />
-          {!liveOnTop && live}
           {sectionsReady ? (
             <Suspense fallback={placeholder}>
               <HomeSections />
