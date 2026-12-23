@@ -98,7 +98,7 @@ export function MediaHero({ clippings }: { clippings: MediaItem[] }) {
           </motion.p>
           <motion.div {...fade(0.7)} className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
             <Magnetic>
-              <a href="mailto:info@passkindnessforward.com?subject=Press%20inquiry" className="btn-pkf text-base md:text-[1.05rem]">
+              <a href="mailto:pr.media@passkindnessforward.com?subject=Press%20inquiry" className="btn-pkf text-base md:text-[1.05rem]">
                 <Mail size={18} aria-hidden="true" />
                 {tx.pressInquiries}
               </a>
@@ -366,10 +366,10 @@ export function PressKit() {
               <div>
                 <dt className="text-sm font-bold">{m.emailLabel}</dt>
                 <dd>
-                  <a href="mailto:info@passkindnessforward.com?subject=Press%20inquiry" className="inline-flex items-center gap-2 text-lg font-extrabold underline decoration-2 underline-offset-4 [overflow-wrap:anywhere] md:text-xl">
+                  <a href="mailto:pr.media@passkindnessforward.com?subject=Press%20inquiry" className="inline-flex items-center gap-2 text-lg font-extrabold underline decoration-2 underline-offset-4 [overflow-wrap:anywhere] md:text-xl">
                     <Mail size={20} aria-hidden="true" className="shrink-0" />
                     <span>
-                      info@
+                      pr.media@
                       <wbr />
                       passkindnessforward.com
                     </span>

@@ -8,6 +8,10 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ---
 
+## 2026-12-23 — sim1
+
+- **Four new groups of press coverage on /media, and press emails now go to the press team.** (Argie asked, Simone approved, 23 Dec.) The Press inquiries button and the address in the press contact box on /media now open an email to pr.media@passkindnessforward.com; every other address on the site is unchanged. The December coverage from Argie's tracker is grouped under United Nations World Meditation Day, Heartfulness, Mohanji Foundation and Love Peace Harmony Foundation, each with its date. The articles themselves come from the media sheet; this change adds the dates and the card pictures (our own meditation photos and each partner's logo).
+
 ## 2026-12-22 — sim1
 
 - **A new founding partner logo for /partners: The Unity & Peace Synergy Circle of the Evolutionary Leaders.** (PSol asked, Simone approved, 22 Dec.) It is their own artwork, with only the empty white edge trimmed, hosted with the other partner logos. The name and link come from the partner sheet.

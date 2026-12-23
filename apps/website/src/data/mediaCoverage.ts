@@ -50,6 +50,10 @@ export interface MediaItem {
 // Event labels used by the fallback lists below. The live page reads the
 // same wording from the PKF_Media sheet's Event / Event ES columns.
 export const MEDIA_EVENTS = {
+  worldMeditationDay: { en: "United Nations World Meditation Day", es: "Día Mundial de la Meditación de las Naciones Unidas" },
+  heartfulness: { en: "Heartfulness joins", es: "Heartfulness se une" },
+  mohanji: { en: "Mohanji Foundation joins", es: "Mohanji Foundation se une" },
+  lovePeaceHarmony: { en: "Love Peace Harmony Foundation joins", es: "Love Peace Harmony Foundation se une" },
   pauseForLove: { en: "11/11: Pause for Love", es: "11/11: una pausa por amor" },
   yogaVidya: { en: "Yoga Vidya pledges 11 million acts", es: "Yoga Vidya promete 11 millones de actos" },
   laFashionCloset: { en: "LA Fashion Closet: kindness is fashionable", es: "LA Fashion Closet: la bondad está de moda" },
@@ -87,6 +91,26 @@ export const MEDIA_EVENT_INFO: Record<string, MediaEventInfo> = {
     short: { en: "Nov 2026 to Jan 2027", es: "Nov. 2026 a ene. 2027" },
     note: { en: "Announced in October 2026", es: "Anunciada en octubre de 2026" },
     season: true,
+    colour: "#00a3e0",
+  },
+  [MEDIA_EVENTS.worldMeditationDay.en]: {
+    when: { en: "21 December 2026", es: "21 de diciembre de 2026" },
+    short: { en: "21 Dec 2026", es: "21 dic. 2026" },
+    colour: "#f37023",
+  },
+  [MEDIA_EVENTS.heartfulness.en]: {
+    when: { en: "21 December 2026", es: "21 de diciembre de 2026" },
+    short: { en: "21 Dec 2026", es: "21 dic. 2026" },
+    colour: "#fdb813",
+  },
+  [MEDIA_EVENTS.mohanji.en]: {
+    when: { en: "21 December 2026", es: "21 de diciembre de 2026" },
+    short: { en: "21 Dec 2026", es: "21 dic. 2026" },
+    colour: "#39b54a",
+  },
+  [MEDIA_EVENTS.lovePeaceHarmony.en]: {
+    when: { en: "5 December 2026", es: "5 de diciembre de 2026" },
+    short: { en: "5 Dec 2026", es: "5 dic. 2026" },
     colour: "#00a3e0",
   },
   [MEDIA_EVENTS.pauseForLove.en]: {
