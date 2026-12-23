@@ -10,6 +10,7 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ## 2026-12-23 — sim1
 
+- **A page that can't load right after an update now tries again by itself.** (Simone, 23 Dec.) For a minute or two after an update the host can answer one of the site's new files with a web page, and a visitor who opened a page in that gap saw "Something went wrong" with a Reload button. Now the usual loading circle stays up and the page reloads by itself after 1, 3, 6, 10, 15 and 20 seconds, until it works. If the file is really missing it stops and shows the message as before. The same goes for the site's main script and stylesheet, and iPhones are covered too (Safari words this error differently).
 - **Four new groups of press coverage on /media, and press emails now go to the press team.** (Argie asked, Simone approved, 23 Dec.) The Press inquiries button and the address in the press contact box on /media, and the press line on /contact, now open an email to pr.media@passkindnessforward.com; every other address on the site is unchanged. The December coverage from Argie's tracker is grouped under United Nations World Meditation Day, Heartfulness, Mohanji Foundation and Love Peace Harmony Foundation, each with its date. The articles themselves come from the media sheet; this change adds the dates and the card pictures (our own meditation photos and each partner's logo).
 
 ## 2026-12-22 — sim1

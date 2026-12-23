@@ -20,6 +20,61 @@
         }
       })();
     </script>
+    <!-- For a minute or two after an update, the host can answer the site's own script or stylesheet with a web page.
+         The app then can't start and the logo would stay up for good (or the page has no styling), so try the page
+         again after 1, 3, 6, 10, 15 and 20 seconds, then stop. Once the app has started, ErrorBoundary.tsx
+         (packages/shared) does this for a page whose script can't load, and counts its tries under the same key.
+         Kept above the script and stylesheet tags on purpose. -->
+    <script>
+      (function () {
+        var KEY = "ppl-stale-chunk-tries";
+        var WAIT_SECONDS = [1, 3, 6, 10, 15, 20];
+        var retrying = false;
+        function tryAgainLater() {
+          if (retrying || navigator.onLine === false) return;
+          try {
+            var saved = JSON.parse(sessionStorage.getItem(KEY) || "{}");
+            var tries = Date.now() - Number(saved.at) < 300000 ? Number(saved.n) || 0 : 0;
+            if (tries >= WAIT_SECONDS.length) return;
+            sessionStorage.setItem(KEY, JSON.stringify({ n: tries + 1, at: Date.now() }));
+          } catch (e) {
+            return; // can't count the tries, so don't start
+          }
+          retrying = true;
+          setTimeout(function () {
+            location.reload();
+          }, WAIT_SECONDS[tries] * 1000);
+        }
+        function isOurs(el, tag) {
+          return !!el && el.tagName === tag && (el.src || el.href || "").indexOf(location.origin + "/assets/") === 0;
+        }
+        window.addEventListener(
+          "error",
+          function (event) {
+            if (!isOurs(event.target, "SCRIPT") && !isOurs(event.target, "LINK")) return;
+            if (event.target.tagName === "LINK" && event.target.rel !== "stylesheet") return;
+            // once the logo is gone the app has started, and looks after itself
+            if (document.readyState === "loading" || document.getElementById("boot-splash")) tryAgainLater();
+          },
+          true,
+        );
+        // Chrome says "loaded" for a stylesheet that was really a web page, and leaves it empty
+        // (on document: a "load" event never reaches window)
+        document.addEventListener(
+          "load",
+          function (event) {
+            var el = event.target;
+            if (!isOurs(el, "LINK") || el.rel !== "stylesheet") return;
+            try {
+              if (el.sheet && el.sheet.cssRules.length === 0) tryAgainLater();
+            } catch (e) {
+              /* can't look inside it: leave it */
+            }
+          },
+          true,
+        );
+      })();
+    </script>
     <title>Kindness Forward | Join 1 Billion Acts of Kindness – Global Kindness Season</title>
     <meta name="description" content="Kindness Forward is the global movement inspiring 1 billion acts of kindness during Global Kindness Season, Nov 1, 2026 – Jan 31, 2027. Make your pledge and log your first act." />
     <meta name="author" content="Te Amo PR" />

@@ -12,9 +12,11 @@ import { rememberArrival } from "./lib/attribution";
 rememberArrival();
 
 // A tab left open across a deploy asks for JS files that no longer exist.
-// Vite reports that here: reload once to pick up the new build.
-window.addEventListener("vite:preloadError", (event) => {
-  if (reloadOnceForStaleBuild(new Error("Failed to fetch dynamically imported module"))) event.preventDefault();
+// Vite reports that here: reload once to pick up the new build. The error is
+// left to reach whoever asked for the file: for a page that is ErrorBoundary,
+// which shows the loader meanwhile and keeps trying for a little while.
+window.addEventListener("vite:preloadError", () => {
+  reloadOnceForStaleBuild(new Error("Failed to fetch dynamically imported module"));
 });
 
 // Loads the visitor's language chunk before the app ever mounts, so the
