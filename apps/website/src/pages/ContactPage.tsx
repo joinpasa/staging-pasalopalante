@@ -29,13 +29,14 @@ const pct = (r: { x: number; y: number; w: number; h: number }) => ({
 });
 
 const EMAIL = "info@passkindnessforward.com";
+const PRESS_EMAIL = "pr.media@passkindnessforward.com";
 const PHONE = "(787) 705-0778";
 // where each topic goes: a form on the site, or an email with the subject line the team already uses (old contact copy)
-const TOPIC_TARGETS: Array<{ to: string } | { subject: string }> = [
+const TOPIC_TARGETS: Array<{ to: string } | { subject: string; email?: string }> = [
   { to: "/partners/apply" },
   { to: "/ambassadors/request" },
   { subject: "School Participation" },
-  { subject: "Press inquiry" },
+  { subject: "Press inquiry", email: PRESS_EMAIL },
   { subject: "Privacy Request" },
 ];
 
@@ -238,7 +239,7 @@ export default function ContactPage() {
                             {inner}
                           </Link>
                         ) : (
-                          <a href={`mailto:${EMAIL}?subject=${encodeURIComponent(target.subject)}`} className={cls}>
+                          <a href={`mailto:${target.email ?? EMAIL}?subject=${encodeURIComponent(target.subject)}`} className={cls}>
                             {inner}
                           </a>
                         )}
