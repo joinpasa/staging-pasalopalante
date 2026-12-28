@@ -275,6 +275,7 @@
   function eventOn(d) { var e = D.meta.events.filter(function (x) { return x.date === d; })[0]; return e ? e.short : null; }
   function eventInWeek(wk) { var e = D.meta.events.filter(function (x) { return x.date >= wk && x.date <= addDays(wk, 6); })[0]; return e ? e.short : null; }
   function accLabel(a) { return a.brand + ' on ' + a.platform; }
+  function accShort(a) { return (a.id.indexOf('pa-') === 0 ? 'P\u00e1salo ' : '') + a.platform; }   // fits beside a bar on a phone
   function socAccounts() { return D.social.accounts.filter(function (a) { return state.platform === 'All' || a.platform === state.platform; }); }
   function socWeeks(p) { var s = D.social; return s.weekly.filter(function (w) { return p === 'all' || w.wk >= s.launch_from; }); }
   function socKey(o, key) { if (!o) return 0; if (key === 'engagement') return o.likes + (o.comments || 0); return o[key] || 0; }
@@ -568,7 +569,7 @@
       cats.forEach(function (c, i) { if (c.parts[0].v > cats[bestI].parts[0].v) bestI = i; });
       summary = 'The strongest week on file began on ' + dayMonth(cats[bestI].d) + ', when posts were shown ' + fmt(cats[bestI].parts[0].v) + ' times.';
     }
-    var rows = acc.map(function (a) { return [accLabel(a), soc('impressions', p, [a])]; }).filter(function (r) { return r[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; });
+    var rows = acc.map(function (a) { return [accShort(a), soc('impressions', p, [a])]; }).filter(function (r) { return r[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; });
     var ytNote = acc.some(function (a) { return a.platform === 'YouTube'; }) ? ' YouTube views are counted on the Broadcasts and Reach tabs.' : '';
     el.innerHTML =
       '<div class="chips" role="group" aria-label="Platform">' + plats.map(function (x) { return '<button type="button" data-platform="' + x + '" aria-pressed="' + (x === state.platform) + '">' + (x === 'All' ? 'All platforms' : x) + '</button>'; }).join('') + '</div>' +
@@ -578,10 +579,17 @@
         '<div class="block"><h3>' + title + '</h3><div class="sub">' + sub + '</div>' + (legend ? '<div class="legend">' + legend + '</div>' : '') + '<div class="chart" id="so-cols"></div><p class="summary">' + summary + '</p></div>' +
       '</div>' +
       '<div class="tiles">' + tiles.join('') + '</div>' + '<div id="so-posts"></div>' +
-      (rows.length > 1 ? '<div class="cols c2"><div class="block"><h3>Where our posts were shown</h3><div class="sub">By account' + (p === 'all' ? '' : ',' + now) + '.</div>' + bars(rows) + '</div><div></div></div>' : '');
+      (rows.length > 1 ? '<div class="cols c2"><div class="block"><h3>Where our posts were shown</h3><div class="sub">By account' + (p === 'all' ? '' : ',' + now) + '.</div>' + bars(rows) + '</div>' + (followersBlock() || '<div></div>') + '</div>' : '');
     if (state.platform === 'All' || state.platform === D.posts.platform) postsSection($('so-posts'), 8, false);
     columns($('so-cols'), cats, { height: 235, summary: summary, directLabels: false, labelWidth: 58 });
     Array.prototype.forEach.call(el.querySelectorAll('[data-platform]'), function (b) { b.addEventListener('click', function () { state.platform = b.getAttribute('data-platform'); render(); var again = document.querySelector('[data-platform="' + state.platform + '"]'); if (again) again.focus(); }); });
+  }
+
+  function followersBlock() {          // totals read by hand, each with the day they were read
+    var f = D.social.followers; if (!f) return '';
+    var about = f.approx.length ? ' ' + D.social.accounts.filter(function (a) { return f.approx.indexOf(a.id) >= 0; }).map(accShort).join(' and ') + ' is rounded.' : '';
+    return '<div class="block"><h3>Followers on each account</h3><div class="sub">Read on ' + dayMonth(f.read) + '. One person can follow several accounts, so these are not added together.' + about + '</div>' +
+      bars(D.social.accounts.filter(function (a) { return f.accounts[a.id] != null; }).map(function (a) { return [accShort(a), f.accounts[a.id]]; }).sort(function (a, b) { return b[1] - a[1]; })) + '</div>';
   }
 
   /* ---------- Posts that are working ---------- */
