@@ -28,3 +28,10 @@
 # the team's private request form
 /requests
   X-Robots-Tag: noindex
+# the team's private numbers page (public/numbers): the figures come from a function that checks the link's key
+/numbers
+  X-Robots-Tag: noindex, nofollow
+/numbers/*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer

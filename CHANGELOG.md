@@ -10,6 +10,7 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ## 2026-12-28 — sim1
 
+- **A private page for the team at /numbers.** (Simone, 28 Dec.) It opens with a private link, or with the code typed in, and the browser remembers it. The page's files (`apps/website/public/numbers`) hold no figures: those, and the pictures and videos of our posts, come from the new `team-numbers` function once it has checked the code. It is linked from nowhere and kept out of search results. Close a link by setting `revoked_at` on its row in `team_numbers_keys`.
 - **Pages now ask the database only for the fields they show.** Four counters on the website, the app and the thank-you page count rows by id, and a migration sets which columns each kind of visitor can read, with tests. Nothing looks different on the site.
 - **Three new partner logos for /partners: CISE Malawi, Daughters of Africa Foundation and Luminara.** (Simone, 28 Dec.) Their own artwork, made small enough to load quickly and hosted with the other partner logos. They show once the logo links are in the partner sheet.
 
