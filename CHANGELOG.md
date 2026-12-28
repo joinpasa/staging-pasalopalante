@@ -8,6 +8,11 @@ Format per entry: **date — who asked for it — what changed, in plain terms.*
 
 ---
 
+## 2026-12-28 — sim1
+
+- **Pages now ask the database only for the fields they show.** Four counters on the website, the app and the thank-you page count rows by id, and a migration sets which columns each kind of visitor can read, with tests. Nothing looks different on the site.
+- **Three new partner logos for /partners: CISE Malawi, Daughters of Africa Foundation and Luminara.** (Simone, 28 Dec.) Their own artwork, made small enough to load quickly and hosted with the other partner logos. They show once the logo links are in the partner sheet.
+
 ## 2026-12-23 — sim1
 
 - **A page that can't load right after an update now tries again by itself.** (Simone, 23 Dec.) For a minute or two after an update the host can answer one of the site's new files with a web page, and a visitor who opened a page in that gap saw "Something went wrong" with a Reload button. Now the usual loading circle stays up and the page reloads by itself after 1, 3, 6, 10, 15 and 20 seconds, until it works. If the file is really missing it stops and shows the message as before. The same goes for the site's main script and stylesheet, and iPhones are covered too (Safari words this error differently).

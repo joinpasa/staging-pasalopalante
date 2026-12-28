@@ -54,7 +54,7 @@ export default function MyCommitment({ userId, email }: { userId: string; email:
 
     const { count } = await supabase
       .from("acts_of_kindness")
-      .select("*", { count: "exact", head: true })
+      .select("id", { count: "exact", head: true })
       .eq("user_id", userId)
       .eq("status", "published");
     setActsCount(count || 0);

@@ -153,7 +153,7 @@ const Navbar = () => {
     let cancelled = false;
     (async () => {
       const [{ count }, { data }] = await Promise.all([
-        supabase.from("acts_of_kindness").select("*", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "published"),
+        supabase.from("acts_of_kindness").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "published"),
         supabase.rpc("user_streak", { _user_id: user.id }),
       ]);
       if (!cancelled) setNavStats({ acts: count || 0, streak: data?.[0]?.current_streak ?? 0 });

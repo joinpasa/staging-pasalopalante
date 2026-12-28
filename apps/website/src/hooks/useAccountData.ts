@@ -266,7 +266,7 @@ export function useAccountCommitments(userId: string | undefined): Result<Accoun
         .order("created_at", { ascending: false });
       const { count } = await supabase
         .from("acts_of_kindness")
-        .select("*", { count: "exact", head: true })
+        .select("id", { count: "exact", head: true })
         .eq("user_id", userId!)
         .eq("status", "published");
       return { items: (data as AccountCommitments["items"]) || [], publishedActs: count || 0 };

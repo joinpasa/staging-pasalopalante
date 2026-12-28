@@ -39,7 +39,7 @@ const ThanksSummary = ({ userId, email }: { userId: string; email: string }) => 
           .maybeSingle(),
         supabase
           .from("acts_of_kindness")
-          .select("*", { count: "exact", head: true })
+          .select("id", { count: "exact", head: true })
           .eq("user_id", userId)
           .eq("status", "published"),
         supabase.rpc("user_streak", { _user_id: userId }),
