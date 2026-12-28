@@ -44,24 +44,6 @@ Deno.serve(async (req) => {
 
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-  // Tries are counted two ways, per address and all together, before the key is looked at. Both fail closed.
-  const ipMax = envInt("TEAM_NUMBERS_IP_MAX", 30) * rateLimitMultiplier();
-  const ipWindow = envInt("TEAM_NUMBERS_IP_WINDOW_SECONDS", 600);
-  const allMax = envInt("TEAM_NUMBERS_ALL_MAX", 2000);
-  const allWindow = 3600;
-  const limits = [
-    { bucket: "team-numbers:ip", key: rateLimitIpKey(getClientIp(req)), max: ipMax, window: ipWindow },
-    { bucket: "team-numbers:all", key: "all", max: allMax, window: allWindow },
-  ];
-  for (const l of limits) {
-    const r = await checkRateLimit(supabase, l.bucket, l.key, l.max, l.window);
-    if (r.error) {
-      console.error("team-numbers: rate limit check failed", r.error);
-      return json({ error: "Service temporarily unavailable" }, 503);
-    }
-    if (!r.allowed) return rateLimitedResponse(l.window, corsHeaders);
-  }
-
   let body: Record<string, unknown>;
   try {
     const text = await req.text();
@@ -75,36 +57,51 @@ Deno.serve(async (req) => {
 
   const key = typeof body.key === "string" ? body.key.trim() : "";
   if (key.length < 8 || key.length > 200) return json({ error: "bad_key" }, 401);
+  const action = typeof body.action === "string" ? body.action : "read";
   const hash = await sha256(key);
-  const { data: access, error: accessError } = await supabase
-    .from("team_numbers_keys")
-    .select("can_save, revoked_at")
-    .eq("key_hash", hash)
-    .maybeSingle();
+
+  // Tries are counted two ways, per address and all together, and both fail closed. The key and the figures are looked
+  // up at the same time so the page opens quickly, but nothing is answered from them until the limits have passed.
+  const ipMax = envInt("TEAM_NUMBERS_IP_MAX", 30) * rateLimitMultiplier();
+  const ipWindow = envInt("TEAM_NUMBERS_IP_WINDOW_SECONDS", 600);
+  const allMax = envInt("TEAM_NUMBERS_ALL_MAX", 2000);
+  const allWindow = 3600;
+  const [ip, all, found, figures] = await Promise.all([
+    checkRateLimit(supabase, "team-numbers:ip", rateLimitIpKey(getClientIp(req)), ipMax, ipWindow),
+    checkRateLimit(supabase, "team-numbers:all", "all", allMax, allWindow),
+    supabase.from("team_numbers_keys").select("can_save, revoked_at").eq("key_hash", hash).maybeSingle(),
+    action === "read" ? supabase.from("team_numbers").select("data, saved_at").eq("id", 1).maybeSingle() : null,
+  ]);
+  if (ip.error || all.error) {
+    console.error("team-numbers: rate limit check failed", ip.error ?? all.error);
+    return json({ error: "Service temporarily unavailable" }, 503);
+  }
+  if (!ip.allowed) return rateLimitedResponse(ipWindow, corsHeaders);
+  if (!all.allowed) return rateLimitedResponse(allWindow, corsHeaders);
+
+  const { data: access, error: accessError } = found;
   if (accessError) {
     console.error("team-numbers: key lookup failed", accessError);
     return json({ error: "Service temporarily unavailable" }, 503);
   }
   if (!access || access.revoked_at) return json({ error: "bad_key" }, 401);
 
-  const action = typeof body.action === "string" ? body.action : "read";
-
-  if (action === "read") {
-    const { data: row, error } = await supabase.from("team_numbers").select("data, saved_at").eq("id", 1).maybeSingle();
+  if (figures) {
+    const { data: row, error } = figures;
     if (error || !row) {
       if (error) console.error("team-numbers: read failed", error);
       return json({ error: "Could not read" }, error ? 500 : 404);
     }
-    const files: Record<string, string> = {};
     const names = filesIn(row.data);
-    if (names.length) {
-      const { data: signed, error: signError } = await supabase.storage.from(BUCKET).createSignedUrls(names, DAY_SECONDS);
-      // the figures still show without their pictures
-      if (signError) console.error("team-numbers: could not make picture links", signError);
-      for (const s of signed ?? []) if (s.path && s.signedUrl && !s.error) files[s.path] = s.signedUrl;
-    }
-    // when the link was last opened, so the team can see it is in use; never worth failing the read for
-    await supabase.from("team_numbers_keys").update({ last_used_at: new Date().toISOString() }).eq("key_hash", hash);
+    const [links] = await Promise.all([
+      names.length ? supabase.storage.from(BUCKET).createSignedUrls(names, DAY_SECONDS) : null,
+      // when the link was last opened, so the team can see it is in use; never worth failing the read for
+      supabase.from("team_numbers_keys").update({ last_used_at: new Date().toISOString() }).eq("key_hash", hash),
+    ]);
+    // the figures still show without their pictures
+    if (links?.error) console.error("team-numbers: could not make picture links", links.error);
+    const files: Record<string, string> = {};
+    for (const s of links?.data ?? []) if (s.path && s.signedUrl && !s.error) files[s.path] = s.signedUrl;
     return json({ data: row.data, saved_at: row.saved_at, files });
   }
 
