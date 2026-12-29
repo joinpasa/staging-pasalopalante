@@ -12,6 +12,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { DONATE_URL } from "../src/lib/donate";
 
 const SITE = "https://pasalopalante.com";
 const DIST = resolve("dist");
@@ -202,7 +203,7 @@ const routes: Route[] = [
       <p>Pásalo Pa'lante is a sister initiative of Te Amo PR, an IRS-recognized 501(c)(3) nonprofit organization based in Puerto Rico (EIN 66-0975633). Donations connected to Pásalo Pa'lante support Te Amo PR's mission-related work, including kindness campaigns, community activations, school and youth engagement, volunteer coordination, ambassador support, storytelling, outreach, and movement infrastructure.</p>
       <p>Te Amo PR is the legal nonprofit organization associated with Pásalo Pa'lante. Donations may be tax-deductible to the extent allowed by law.</p>
       <h2>Donation Options</h2>
-      <p><a href="https://www.paypal.com/ncp/payment/LQT3G3GLS8SWS" rel="noopener noreferrer" style="display:inline-block;background:#c45a3b;color:#fff;padding:0.75rem 1.5rem;border-radius:0.5rem;text-decoration:none;font-weight:600">Donate Securely Through Te Amo PR</a></p>
+      <p><a href="${DONATE_URL}" rel="noopener noreferrer" style="display:inline-block;background:#c45a3b;color:#fff;padding:0.75rem 1.5rem;border-radius:0.5rem;text-decoration:none;font-weight:600">Donate Securely Through Te Amo PR</a></p>
       <p>Secure transaction processed by PayPal; we never see or store your card details.</p>
       <h3>Other ways to give</h3>
       <ul>

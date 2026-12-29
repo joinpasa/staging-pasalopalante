@@ -8,6 +8,7 @@ import {
 } from "@shared/components/ui/dialog";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import AmbassadorForm from "@/components/AmbassadorForm";
+import { DONATE_URL } from "@/lib/donate";
 
 import build1 from "@/assets/getinvolved-build-1.jpg";
 import build2 from "@/assets/getinvolved-build-2.jpg";
@@ -55,7 +56,7 @@ const DonateDialog = ({ open, onOpenChange }: { open: boolean; onOpenChange: (v:
         <p>Thank you for your interest in donating to Te Amo PR (operating as Cities of Love PR, and previously PR I Love You).</p>
         <p>To make your donation, please click the Donate button:</p>
         <div className="flex justify-center py-2">
-          <a href="https://www.paypal.com/ncp/payment/LQT3G3GLS8SWS" target="_blank" rel="noopener noreferrer" className="btn-primary inline-block px-8 py-3 text-center">Donate Now</a>
+          <a href={DONATE_URL} target="_blank" rel="noopener noreferrer" className="btn-primary inline-block px-8 py-3 text-center">Donate Now</a>
         </div>
         <p>For checks, wire transfers, ACH deposits, money orders or other alternative methods, please write to us at:{" "}
           <a href="mailto:info@passkindnessforward.com" className="text-warm-sky font-medium underline">info@passkindnessforward.com</a>
@@ -88,7 +89,7 @@ const GetInvolved = () => {
       images: [fund1, fund2, fund3],
       heading: t.getInvolved.fundHeading,
       body: t.getInvolved.fundBody,
-      ctas: [{ label: t.getInvolved.fundCta, href: "https://www.paypal.com/ncp/payment/LQT3G3GLS8SWS", onClick: undefined }],
+      ctas: [{ label: t.getInvolved.fundCta, href: DONATE_URL, onClick: undefined }],
       highlighted: true,
       interval: 8000,
       desktopOrder: "md:order-2",

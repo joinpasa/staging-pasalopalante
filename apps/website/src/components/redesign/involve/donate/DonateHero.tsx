@@ -2,8 +2,7 @@ import { ArrowUpRight, Lock } from "lucide-react";
 import { FadeUp, Magnetic, RiseHeadline } from "@/components/home/motion";
 import { useInvolveCopy } from "../copy";
 import { WrappedPhoto } from "../ui";
-
-export const PAYPAL_URL = "https://www.paypal.com/ncp/payment/LQT3G3GLS8SWS";
+import { DONATE_URL } from "@/lib/donate";
 
 /**
  * Donate hero, on white: a warm two-weight headline, one paragraph (who receives the gift and that it is
@@ -35,7 +34,7 @@ export default function DonateHero() {
           </FadeUp>
           <FadeUp delay={0.6} className="mt-9">
             <Magnetic>
-              <a href={PAYPAL_URL} target="_blank" rel="noopener noreferrer" className="inv-btn-navy">
+              <a href={DONATE_URL} target="_blank" rel="noopener noreferrer" className="inv-btn-navy">
                 {c.cta}
                 <ArrowUpRight size={20} className="btn-arrow" aria-hidden="true" />
               </a>

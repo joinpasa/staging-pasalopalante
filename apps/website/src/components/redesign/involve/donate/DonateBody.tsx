@@ -7,7 +7,7 @@ import { loop, pt } from "@/lib/ribbon";
 import { EASE } from "@/lib/motion";
 import { FadeUp, Magnetic, RiseHeadline } from "@/components/home/motion";
 import { useInvolveCopy } from "../copy";
-import { PAYPAL_URL } from "./DonateHero";
+import { DONATE_URL } from "@/lib/donate";
 
 const EMAIL = "info@passkindnessforward.com";
 const PHONE = "(787) 705-0778";
@@ -56,7 +56,7 @@ export function Impact() {
         <FadeUp className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
           <p className="text-xl font-bold">{t.donate.note}</p>
           <a
-            href={PAYPAL_URL}
+            href={DONATE_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-[44px] items-center gap-2 text-lg font-850 underline decoration-pkf-sky decoration-[3px] underline-offset-[6px] hover:decoration-pkf-navy"
@@ -107,7 +107,7 @@ export function Ways() {
             <p className="mt-3 text-lg font-medium leading-relaxed">{c.onlineBody}</p>
             <div className="mt-7">
               <Magnetic>
-                <a href={PAYPAL_URL} target="_blank" rel="noopener noreferrer" className="inv-btn-navy">
+                <a href={DONATE_URL} target="_blank" rel="noopener noreferrer" className="inv-btn-navy">
                   {c.cta}
                   <ArrowUpRight size={20} className="btn-arrow" aria-hidden="true" />
                 </a>

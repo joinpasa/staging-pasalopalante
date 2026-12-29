@@ -2,6 +2,7 @@ import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import community6 from "@/assets/community-6.jpg";
+import { DONATE_URL } from "@/lib/donate";
 
 const DonateStrip = () => {
   const ref = useRef(null);
@@ -83,7 +84,7 @@ const DonateStrip = () => {
           >
             <div className="flex justify-center">
               <a
-                href="https://www.paypal.com/ncp/payment/LQT3G3GLS8SWS"
+                href={DONATE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary"
