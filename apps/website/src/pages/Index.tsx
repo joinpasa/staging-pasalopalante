@@ -54,8 +54,8 @@ const Index = () => {
     <SmoothScroll>
       <div className="min-h-screen bg-white">
         <SEO
-          title="Kindness Forward — Sparking 1 Billion Acts of Kindness Worldwide"
-          description="Join Pásalo Pa'lante, a global kindness movement by Te Amo PR. Commit, share, and ripple 1 billion acts of kindness from Nov 1 to Jan 31."
+          title="Kindness Forward | A little kindness can change your day"
+          description="A small act of kindness can change your day, and someone else's. Find today's kind idea, and pledge by January 31 to help inspire 1 billion acts of kindness."
           path="/"
         />
         <Navbar />

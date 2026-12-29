@@ -115,7 +115,7 @@ const en = {
   journeyBody: "The order we ask everyone to follow.",
   journey: [
     { title: "Join the movement", body: "You're in. Welcome." },
-    { title: "Follow and share", body: "Follow our three accounts and share what we post." },
+    { title: "Follow and share", body: "Get your daily dose of kindness, and send it to someone who needs a little hope." },
     { title: "Register your pledge", body: "Choose how many acts of kindness you'll do this season." },
     { title: "Amplify", body: "Invite people with your link and introduce us to people who can help it spread." },
   ],
@@ -346,7 +346,7 @@ const es: AccountCopy = {
   journeyBody: "El orden que pedimos a todo el mundo.",
   journey: [
     { title: "Únete al movimiento", body: "Ya estás dentro. Te damos la bienvenida." },
-    { title: "Sigue y comparte", body: "Sigue nuestras tres cuentas y comparte lo que publicamos." },
+    { title: "Sigue y comparte", body: "Recibe tu dosis diaria de bondad y envíasela a alguien que necesite un poco de esperanza." },
     { title: "Registra tu compromiso", body: "Elige cuántos actos de bondad harás esta temporada." },
     { title: "Amplifica", body: "Invita a otras personas con tu enlace y preséntanos a quien pueda ayudar a que llegue más lejos." },
   ],

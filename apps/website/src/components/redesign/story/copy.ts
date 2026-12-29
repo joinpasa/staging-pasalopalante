@@ -125,8 +125,8 @@ export const storyCopy = {
     stepsTitle: c("Four ways to start today", "Cuatro formas de empezar hoy"),
     steps: [
       { t: c("Join the movement", "Únete al movimiento"), b: c("Read how it works and sign up in a minute.", "Lee cómo funciona y únete en un minuto.") },
-      { t: c("Follow and share", "Sigue y comparte"), b: c("Follow our three accounts and share what we post.", "Sigue nuestras tres cuentas y comparte lo que publicamos.") },
-      { t: c("Register your pledge", "Registra tu promesa"), b: c("Say how many acts of kindness you will do this season.", "Di cuántos actos de bondad harás esta temporada.") },
+      { t: c("Follow and share", "Sigue y comparte"), b: c("Get your daily dose of kindness, and send it to someone who needs a little hope.", "Recibe tu dosis diaria de bondad y envíasela a alguien que necesite un poco de esperanza.") },
+      { t: c("Register your pledge", "Registra tu promesa"), b: c("Choose one, two or three kind acts a day. A kind word counts, and so does listening.", "Elige uno, dos o tres actos de bondad al día. Una palabra amable cuenta, y escuchar también.") },
       { t: c("Amplify it", "Amplifícalo"), b: c("Bring your school, company, city or community through the four ways to take part.", "Trae a tu escuela, empresa, ciudad o comunidad con las cuatro formas de participar.") },
     ],
     moreLinks: c("More ways in", "Más formas de participar"),

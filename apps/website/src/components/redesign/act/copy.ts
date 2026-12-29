@@ -25,8 +25,8 @@ export const actCopy = {
     line1: c("Make your", "Haz tu"),
     giant: c("pledge", "promesa"),
     lede: c(
-      "Join us in sparking 1 billion acts of kindness. Three quick steps, about a minute, and your name joins the wave.",
-      "Únete para encender mil millones de actos de bondad. Tres pasos rápidos, como un minuto, y tu nombre se suma a la ola.",
+      "Someone near you could have a better day because of you. It takes three quick steps, about a minute, and no money at all.",
+      "Alguien cerca de ti podría tener un mejor día gracias a ti. Son tres pasos rápidos, como un minuto, y no necesitas dinero.",
     ),
     photoAlt: c("A woman laughing as she carries a bowl of food to share", "Una mujer riendo mientras lleva un plato de comida para compartir"),
     shareInstead: c("Rather tell us about something kind you did?", "¿Prefieres contarnos algo bueno que hiciste?"),
@@ -159,8 +159,8 @@ export const actCopy = {
     next: c("Your next step", "Tu próximo paso"),
     nextTitle: c("Pledge an act of kindness", "Promete un acto de bondad"),
     nextBody: c(
-      "Commit to one act of kindness, or many, during Global Kindness Season. Every pledge counts toward the 1 billion goal.",
-      "Comprométete con un acto de bondad, o con muchos, durante Global Kindness Season. Cada promesa cuenta para la meta de mil millones.",
+      "One kind act can make someone's day, and it can lift yours too. Choose one, or many, for this Global Kindness Season.",
+      "Un acto de bondad puede alegrarle el día a alguien, y a ti también. Elige uno, o muchos, para esta Global Kindness Season.",
     ),
     orShare: c("Or share your own act of kindness", "O comparte tu propio acto de bondad"),
     shareCta: c("Share an act now", "Comparte un acto ahora"),

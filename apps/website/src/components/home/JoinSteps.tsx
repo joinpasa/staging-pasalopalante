@@ -12,6 +12,7 @@ import DownloadAppButton from "@/components/DownloadAppButton";
 import hands from "@/assets/home/hands-card.webp";
 import handsCut from "@/assets/home/hands-card-cut.webp";
 import { useHomeCopy } from "./copy";
+import { seasonDaysLeft } from "./data";
 import { FadeUp, FieldWipe, RiseHeadline, useScrubEach } from "./motion";
 import { HANDLES } from "./socials";
 import { ThreadPiece } from "./thread";
@@ -227,7 +228,7 @@ export default function JoinSteps() {
               <span className="hl-light block">{c.formLine1}</span>
               <span className="hl-heavy block">{c.formLine2}</span>
             </h2>
-            <p className="mt-5 max-w-[40ch] text-lg font-semibold leading-snug text-pkf-navy md:text-xl">{c.formBody}</p>
+            <p className="mt-5 max-w-[40ch] text-lg font-semibold leading-snug text-pkf-navy md:text-xl">{seasonDaysLeft() > 0 ? c.formBody : c.formBodyAfter}</p>
 
             <PledgeCounter className="mt-8 border-y-2 border-pkf-navy py-6" />
 

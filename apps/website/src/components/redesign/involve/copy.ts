@@ -80,8 +80,8 @@ export const involveCopy = {
     ],
     followBody: c("Follow and share what we post:", "Sigue y comparte lo que publicamos:"),
     pledgeBody: c(
-      "Say how many acts of kindness you will do this season. It takes a minute.",
-      "Di cuántos actos de bondad harás esta temporada. Toma un minuto.",
+      "Choose one, two or three kind acts a day. A kind word counts, and so does listening.",
+      "Elige uno, dos o tres actos de bondad al día. Una palabra amable cuenta, y escuchar también.",
     ),
     pledgeCta: c("Make your pledge", "Haz tu promesa"),
     amplifyBody: c("Pick the way that fits you best, at the top of this page.", "Escoge la forma que mejor te va, arriba en esta página."),

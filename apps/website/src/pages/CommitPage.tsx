@@ -104,8 +104,8 @@ export default function CommitPage() {
   return (
     <div className="min-h-screen bg-white">
       <SEO
-        title="Commit to Kindness — Join the Kindness Forward Wave"
-        description="Pledge an act of kindness and join thousands creating ripples worldwide. Choose your role: Mover, Ambassador, or Leader."
+        title="Make your kindness pledge | Kindness Forward"
+        description="Someone near you could have a better day because of you. Pledge your kind acts in about a minute, on your own or with a whole group."
         path="/commit"
       />
       <Navbar />
