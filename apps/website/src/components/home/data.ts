@@ -120,6 +120,26 @@ export function seasonDaysLeft(now = new Date()) {
   return Math.ceil((SEASON_END.getTime() - from.getTime()) / 86_400_000);
 }
 
+/**
+ * What a pledge comes to at one, two or three acts a day from today to the end of the season, counting today: 34, 68
+ * and 102 on 29 December, 33, 66 and 99 the day after. Null once the season is over.
+ */
+export function dailyPledges(now = new Date()): { perDay: number; total: number }[] | null {
+  const days = seasonDaysLeft(now);
+  return days > 0 ? [1, 2, 3].map((perDay) => ({ perDay, total: perDay * days })) : null;
+}
+
+/** Whole days since the season began (0 on 1 November), Puerto Rico time: picks the idea of the day. */
+export function seasonDay(now = new Date()) {
+  return Math.floor((now.getTime() - SEASON_START.getTime()) / 86_400_000);
+}
+
+/**
+ * The figures as last checked (29 December 2026). They hold the counters' places until the live read arrives, or if it
+ * can't be reached, so a visitor never meets a row of zeros.
+ */
+export const LAST_KNOWN = { acts: 183_404_664, countries: 90, partners: 162 };
+
 /** How far through the season we are, 0 to 1. */
 export function seasonProgress(now = new Date()) {
   const total = SEASON_END.getTime() - SEASON_START.getTime();

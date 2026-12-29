@@ -285,8 +285,16 @@ export const storyCopy = {
       "This is a sample of our 2025 coverage, not a complete record. Other clips, reposts and international pickup are not included.",
       "Esta es una muestra de nuestra cobertura de 2025, no un registro completo. No se incluyen otros clips, publicaciones compartidas ni medios internacionales.",
     ),
-    showAllPosts: c("Show all {n} posts", "Ver las {n} publicaciones"),
     // 9 Dec 2026: coverage grouped by event again, with chapter openers and dates (as on the old site)
+    // 30 Dec 2026 (Argie): rows that slide, interviews played here, and the season's stories by country
+    slideBack: c("Back", "Atrás"),
+    slideOn: c("More", "Más"),
+    playIt: c("Play", "Reproducir"),
+    interviewsTitle: c("Interviews by country", "Entrevistas por país"),
+    byCountry: c("By country", "Por país"),
+    allCountries: c("All countries", "Todos los países"),
+    otherCountries: c("Other outlets", "Otros medios"),
+    seeAllFrom: c("See all {n} from {country}", "Ver las {n} de {country}"),
     eventsTitle: c("Coverage by event", "Cobertura por evento"),
     allEvents: c("All the coverage", "Toda la cobertura"),
     seasonTag: c("This season", "Esta temporada"),

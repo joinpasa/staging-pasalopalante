@@ -59,7 +59,7 @@ export const MEDIA_EVENTS = {
   laFashionCloset: { en: "LA Fashion Closet: kindness is fashionable", es: "LA Fashion Closet: la bondad está de moda" },
   shrm: { en: "SHRM workplace kindness challenge", es: "Reto de bondad en el trabajo con SHRM" },
   seasonLaunch: { en: "Global Kindness Season launch", es: "Lanzamiento de la Temporada Global de la Bondad" },
-  jaNetwork: { en: "JA network joins", es: "La red de JA se une" },
+  truenessProject: { en: "The Trueness Project joins", es: "The Trueness Project se une" },
   laTribune: { en: "Los Angeles Tribune, media partner", es: "Los Angeles Tribune, aliado de medios" },
   record2025: { en: "Pásalo Pa'lante 2025 world record", es: "Récord mundial de Pásalo Pa'lante 2025" },
 } satisfies Record<string, LocalizedText>;
@@ -133,10 +133,9 @@ export const MEDIA_EVENT_INFO: Record<string, MediaEventInfo> = {
     short: { en: "31 Oct 2026", es: "31 oct. 2026" },
     colour: "#00a3e0",
   },
-  // OneJA's page carries no date of its own, only the season it joins
-  [MEDIA_EVENTS.jaNetwork.en]: {
-    when: { en: "Global Kindness Season 2026", es: "Global Kindness Season 2026" },
-    short: { en: "2026", es: "2026" },
+  [MEDIA_EVENTS.truenessProject.en]: {
+    when: { en: "8 September 2026", es: "8 de septiembre de 2026" },
+    short: { en: "8 Sep 2026", es: "8 sept. 2026" },
     colour: "#fdb813",
   },
   [MEDIA_EVENTS.laTribune.en]: {
@@ -309,14 +308,6 @@ export const articles: MediaItem[] = [
     type: "article",
     imageUrl: "https://img.einpresswire.com/medium/1238938/pass-kindness-forward-2.jpeg",
     event: MEDIA_EVENTS.shrm,
-  },
-  {
-    outlet: "OneJA",
-    title: "Pass Kindness Forward 2026",
-    url: "https://www.oneja.org/pass-kindness-forward",
-    type: "article",
-    imageUrl: "https://images.squarespace-cdn.com/content/v1/591a776237c581efdb725344/f76fa003-caf1-44dd-b46d-0866841a2fef/Pass+Kindness+Foward+Social+Media+Graphics-03.png",
-    event: MEDIA_EVENTS.jaNetwork,
   },
   {
     outlet: "Entertainment Daily Puerto Rico",

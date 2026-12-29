@@ -7,7 +7,7 @@ import { usePartnerDirectory } from "@/hooks/usePartnerDirectory";
 import { normalizeCountry } from "@/lib/countryNames";
 import RollingNumber from "@/components/brand/RollingNumber";
 import { useHomeCopy } from "./copy";
-import { seasonDaysLeft, seasonProgress, useCountryCounts, usePledgeTotal } from "./data";
+import { LAST_KNOWN, seasonDaysLeft, seasonProgress, useCountryCounts, usePledgeTotal } from "./data";
 import { RiseHeadline, useScrubEach } from "./motion";
 import "./home-golive.css";
 import { ThreadPiece } from "./thread";
@@ -82,12 +82,12 @@ export default function LiveNumbers() {
         <ul ref={listRef} className="mt-10 grid grid-cols-2 gap-3 md:mt-14 md:gap-4 lg:grid-cols-12">
           {/* (10 Dec 2026: the big pledge tile moved up to the pledge counter after the hero, so it isn't shown twice) */}
           <Tile i={1} className="bg-pkf-sky" link={{ to: "/map", label: c.mapLink }}>
-            <RollingNumber value={countries} locale={locale} placeholder="00" className={big} />
+            <RollingNumber value={countries} locale={locale} placeholder={String(LAST_KNOWN.countries)} className={big} />
             <p className="mt-2 text-base font-extrabold leading-tight sm:text-lg">{c.countries}</p>
           </Tile>
 
           <Tile i={2} className="border-[3px] border-pkf-navy bg-white" link={{ to: "/partners", label: c.partnersLink }}>
-            <RollingNumber value={partners?.length} locale={locale} placeholder="000" className={big} />
+            <RollingNumber value={partners?.length} locale={locale} placeholder={String(LAST_KNOWN.partners)} className={big} />
             <p className="mt-2 text-base font-extrabold leading-tight sm:text-lg">{c.partners}</p>
           </Tile>
 

@@ -1,19 +1,20 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Instagram } from "lucide-react";
+import { ArrowDown, ArrowRight, Instagram } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { smoothScrollTo } from "@shared/lib/smoothScrollTo";
 import { usePartnerDirectory } from "@/hooks/usePartnerDirectory";
 import { EASE } from "@/lib/motion";
 import { useHomeCopy } from "./copy";
-import { usePledgeTotal } from "./data";
+import { LAST_KNOWN, seasonDaysLeft, usePledgeTotal } from "./data";
 import { orderedPartnerLogos } from "./partners";
 import { Magnetic } from "./motion";
 import { HANDLES } from "./socials";
 import Marquee from "@/components/brand/Marquee";
 import RollingNumber from "@/components/brand/RollingNumber";
 import { ThreadPiece } from "./thread";
+import TodayKindness from "./TodayKindness";
 
 /*
  * The hero, 10 Dec 2026 (sixth version). Simone: "the kids aren't really in white background ... find something else
@@ -147,7 +148,7 @@ export default function HomeHero() {
             >
               <span className="hero-live inline-block h-2 w-2 shrink-0 rounded-full bg-pkf-magenta" aria-hidden="true" />
               <span className="sr-only">{c.live}:</span>
-              <RollingNumber value={pledged} locale={locale} placeholder="39,000,000" className="font-extrabold tabular-nums" />
+              <RollingNumber value={pledged} locale={locale} placeholder={LAST_KNOWN.acts.toLocaleString(locale)} className="font-extrabold tabular-nums" />
               <span>{c.counterShort}</span>
             </motion.p>
 
@@ -169,10 +170,11 @@ export default function HomeHero() {
               className="mt-4 max-w-[34rem] text-base font-medium leading-relaxed text-pkf-navy/85 md:mt-6 md:text-xl md:leading-relaxed lg:mt-0 lg:max-w-none lg:text-lg lg:leading-relaxed"
               {...rise(0.3)}
             >
-              {c.body}
+              {seasonDaysLeft() > 0 ? c.body : c.bodyAfter}
             </motion.p>
 
-            <motion.div data-hero-cta="" className="mt-6 w-full sm:w-auto md:mt-8 lg:mt-6" {...rise(0.4)}>
+            {/* two ways in (30 Dec 2026): the pledge, and today's idea a little further down the page */}
+            <motion.div data-hero-cta="" className="mt-6 flex w-full flex-col items-center gap-1.5 sm:w-auto md:mt-8 lg:mt-5 lg:items-start" {...rise(0.4)}>
               <Magnetic className="w-full sm:w-auto">
                 <button
                   type="button"
@@ -183,6 +185,14 @@ export default function HomeHero() {
                   <ArrowRight size={22} className="btn-arrow" aria-hidden="true" />
                 </button>
               </Magnetic>
+              <button
+                type="button"
+                onClick={() => smoothScrollTo("today")}
+                className="group inline-flex min-h-[44px] items-center gap-2 px-1 text-base font-extrabold text-pkf-navy transition-colors hover:text-pkf-magenta md:text-lg"
+              >
+                <span className="underline decoration-pkf-gold decoration-[3px] underline-offset-[6px] group-hover:decoration-pkf-magenta">{c.ctaToday}</span>
+                <ArrowDown size={19} className="shrink-0" aria-hidden="true" />
+              </button>
             </motion.div>
 
             {/* the second call to action: follow the three accounts (Simone, 9 Dec) */}
@@ -219,6 +229,8 @@ export default function HomeHero() {
         className="relative z-[2] pb-8 pt-44 md:pb-10 md:pt-52 lg:pt-60"
         {...(reduce ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.9, delay: 0.9 } })}
       >
+        {/* today's idea, above the partners (30 Dec 2026) */}
+        <TodayKindness className="mb-14 md:mb-16" />
         <p className="px-5 text-center text-sm font-extrabold text-pkf-navy md:text-base">{c.partnersLabel}</p>
         {/* the logos load lazily and slide, so the background ribbon keeps clear of the whole row rather than
             showing behind it as a stripe */}

@@ -11,7 +11,7 @@ import { normalizeCountry } from "@/lib/countryNames";
 import LiveGlobe from "./LiveGlobe";
 import LatestPledges, { type GlobePulse } from "./LatestPledges";
 import { useHomeCopy } from "./copy";
-import { useCountryCounts, usePledgeTotal } from "./data";
+import { LAST_KNOWN, useCountryCounts, usePledgeTotal } from "./data";
 import { Magnetic } from "./motion";
 import { ThreadPiece } from "./thread";
 
@@ -91,7 +91,7 @@ export default function PledgeCounter() {
             <RollingNumber
               value={total}
               locale={locale}
-              placeholder="000,000,000"
+              placeholder={LAST_KNOWN.acts.toLocaleString(locale)}
               className="count-num giant block text-[clamp(3rem,0.4rem+10.5vw,9.5rem)] lg:text-[clamp(4rem,1rem+5.4vw,7.6rem)]"
             />
             <span className="mt-2 block text-2xl font-extrabold leading-tight md:text-3xl">{c.label}</span>
@@ -192,7 +192,7 @@ export default function PledgeCounter() {
             )}
           </div>
           <div className="mx-auto mt-2 flex max-w-[560px] items-end justify-center gap-3 text-center lg:justify-start lg:text-left">
-            <RollingNumber value={countries} locale={locale} placeholder="00" className="giant text-[clamp(3rem,2rem+3vw,4.6rem)]" />
+            <RollingNumber value={countries} locale={locale} placeholder={String(LAST_KNOWN.countries)} className="giant text-[clamp(3rem,2rem+3vw,4.6rem)]" />
             <p className="max-w-[16ch] pb-2 text-start text-lg font-extrabold leading-tight md:text-xl">{c.countries}</p>
           </div>
           <p className="mx-auto mt-2 max-w-[560px] text-center text-base font-semibold leading-snug lg:text-left">{c.globeHint}</p>

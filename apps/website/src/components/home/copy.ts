@@ -15,14 +15,20 @@ const c = (en: string, es: string): Copy => ({ en, es });
 export const homeCopy = {
   hero: {
     eyebrow: c("Global Kindness Season, 1 November to 31 January", "Global Kindness Season, del 1 de noviembre al 31 de enero"),
-    // Simone, 10 Dec: "a good fishhook that makes people pledge" instead of "Join us in sparking ..."
-    line1: c("One kind act from you", "Un acto de bondad tuyo"),
-    tag: c("can start a wave", "puede empezar una ola"),
-    line2: c("around the world", "que recorra el mundo"),
-    cta: c("Make your pledge", "Haz tu promesa"),
+    // 30 Dec 2026: the season's main message, with its date and two buttons
+    line1: c("A little kindness can change your day.", "Un poco de bondad puede cambiar tu día."),
+    tag: c("Together,", "Juntos,"),
+    line2: c("we can change the world.", "podemos cambiar el mundo."),
+    cta: c("Take the Kindness Pledge", "Haz la Promesa de Bondad"),
+    ctaToday: c("Get Today's Dose of Kindness", "Recibe tu dosis de bondad de hoy"),
     body: c(
-      "Pledge your acts of kindness in a minute, pass the card to three people and watch it spread, all the way to one billion. It began in Puerto Rico with more than 1.1 million pledges, recognised by Official World Record.",
-      "Promete tus actos de bondad en un minuto, pasa la tarjeta a tres personas y mira cómo se expande, hasta llegar a mil millones. Empezó en Puerto Rico con más de 1.1 millones de promesas, reconocidas por Official World Record.",
+      "Join us by January 31 to inspire one billion acts of kindness. Do one kind act today, pledge what you can, and pass kindness forward.",
+      "Únete hasta el 31 de enero para inspirar mil millones de actos de bondad. Haz un acto de bondad hoy, promete lo que puedas y pásalo pa'lante.",
+    ),
+    // once the season is over (from 1 February, Puerto Rico time) the date drops out by itself
+    bodyAfter: c(
+      "Do one kind act today, pledge what you can, and pass kindness forward.",
+      "Haz un acto de bondad hoy, promete lo que puedas y pásalo pa'lante.",
     ),
     wall: c("Wall of Kindness", "Muro de la Bondad"),
     // the small row under the pledge button (Simone, 9 Dec: "our main CTA is pledge and socials")
@@ -43,6 +49,18 @@ export const homeCopy = {
     photo: c(
       "Children from different backgrounds stand arm in arm on a sunny lawn, smiling",
       "Niñas y niños de distintos orígenes, abrazados por los hombros en un jardín soleado, sonríen",
+    ),
+  },
+  // Today's dose of kindness: one small idea a day, in the hero above the partner logos (TodayKindness.tsx)
+  today: {
+    eyebrow: c("Today's dose of kindness", "Tu dosis de bondad de hoy"),
+    note: c("You never need an account to do an act of kindness.", "Nunca necesitas una cuenta para hacer un acto de bondad."),
+    share: c("Pass this idea on", "Pasa esta idea"),
+    copied: c("Copied, ready to paste to a friend", "Copiado, listo para enviárselo a alguien"),
+    more: c("More kind ideas", "Más ideas de bondad"),
+    everyDay: c(
+      "Kindness is for every day. Let's make this season the moment the world gets started.",
+      "La bondad es para todos los días. Hagamos de esta temporada el momento en que el mundo empieza.",
     ),
   },
   // The big, gamified pledge counter right after the partner logos, with the interactive globe (Simone, 10 Dec: "a big

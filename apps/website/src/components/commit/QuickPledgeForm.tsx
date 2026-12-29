@@ -33,10 +33,12 @@ import { submitPPLForm } from "@shared/lib/pplForm";
 import { getAuthErrorMessage } from "@shared/lib/authErrors";
 import { arrival } from "@/lib/attribution";
 import { trackEvent } from "@/lib/analytics";
+import { dailyPledges } from "@/components/home/data";
 
 type HelpRole = "do_acts" | "champion" | "ambassador" | "civic" | "volunteer";
 
-const PLEDGE_PRESETS = [100, 200, 500, 1000];
+/** once the season is over there are no days left to count, so plain amounts are offered instead */
+const AFTER_SEASON = [30, 60, 90];
 
 // Quick, single-step pledge form — the homepage's primary CTA target. Unlike
 // CommitFlow (the full /commit page: Individual/Group tabs, org fields), this
@@ -54,8 +56,11 @@ export default function QuickPledgeForm() {
   const [country, setCountry] = useState("");
   const [countryOpen, setCountryOpen] = useState(false);
   const [helpRole, setHelpRole] = useState<HelpRole | "">("");
-  const [pledgeCount, setPledgeCount] = useState(200);
-  const [pledgeText, setPledgeText] = useState("200");
+  // one, two or three acts a day until 31 January, worked out from today's date in Puerto Rico (30 Dec 2026)
+  const [daily] = useState(() => dailyPledges());
+  const presets = daily ?? AFTER_SEASON.map((total) => ({ perDay: 0, total }));
+  const [pledgeCount, setPledgeCount] = useState(presets[1].total);
+  const [pledgeText, setPledgeText] = useState(String(presets[1].total));
   const setPledge = (n: number) => {
     setPledgeCount(n);
     setPledgeText(String(n));
@@ -255,10 +260,11 @@ export default function QuickPledgeForm() {
           {t.commit.pledgeLabel}
         </Label>
         <div className="flex flex-wrap gap-2">
-          {PLEDGE_PRESETS.map((n) => (
+          {presets.map(({ perDay, total: n }) => (
             <button
               type="button"
               key={n}
+              aria-pressed={pledgeCount === n}
               onClick={() => setPledge(n)}
               className={`px-4 py-2 rounded-full border text-sm font-medium transition-colors ${
                 pledgeCount === n
@@ -267,6 +273,7 @@ export default function QuickPledgeForm() {
               }`}
             >
               {n}
+              {perDay > 0 && <span className="ms-1.5 font-semibold">({t.commit.pledgePerDay.replace("{n}", String(perDay))})</span>}
             </button>
           ))}
           <Input

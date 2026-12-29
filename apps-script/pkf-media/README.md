@@ -69,6 +69,15 @@ into the sheet, keep the sheet's existing secret line.
 
 ## Column layout (must match `COLS` in Code.gs)
 
+**Interviews by country** (30 Dec 2026): a video plays on `/media` under its country when its row has Section
+`Videos`, Type `youtube`, Event `Interviews: Philippines` and Event ES `Entrevistas: Filipinas` (or any other
+country, written the same way). Outlet is the station, Note is the person interviewed. Shorts and full-length
+videos both work; swap the URL when a longer version is uploaded.
+
+Articles in the "Global Kindness Season launch" event are grouped by the outlet's country, from the list in
+`apps/website/src/data/outletCountries.ts`. A new outlet needs one line there; until then it shows under
+"Other outlets".
+
 | Col | Field | Notes |
 |---|---|---|
 | A | ID | Auto-generated, e.g. `ART-011` |

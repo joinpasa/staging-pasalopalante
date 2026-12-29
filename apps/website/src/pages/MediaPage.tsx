@@ -29,6 +29,10 @@ import { useScrollTriggerRefresh } from "@/components/home/motion";
 import { useStoryCopy, type StoryCopy } from "@/components/redesign/story/copy";
 import { FIELD } from "@/components/redesign/story/ui";
 import { MediaClose, MediaHero, MediaLogos, MediaNumbers, PressKit } from "@/components/redesign/story/media/MediaParts";
+import CardSlider from "@/components/redesign/story/media/CardSlider";
+import Interviews from "@/components/redesign/story/media/Interviews";
+import { COUNTRIES, outletCountry, type CountryKey } from "@/data/outletCountries";
+import { extractYouTubeId, interviewCountry } from "@/lib/youtube";
 
 // /media: 2025 Pásalo Pa'lante press coverage. Shown on both
 // pasalopalante.com and passkindnessforward.com (shared build — see
@@ -176,15 +180,6 @@ function PressCard({ item, colour, className = "" }: { item: MediaItem; colour: 
       </div>
     </a>
   );
-}
-
-function extractYouTubeId(url: string): string | null {
-  const patterns = [/youtube\.com\/watch\?v=([^&]+)/, /youtube\.com\/live\/([^?&]+)/, /youtu\.be\/([^?&]+)/];
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match) return match[1];
-  }
-  return null;
 }
 
 /**
@@ -502,13 +497,15 @@ function SocialPanel({ item, info, colour, fill = false }: { item: MediaItem; in
 
 /**
  * Loads a post's official embed only when its card comes near the screen, so fifteen social posts don't load fifteen
- * players up front. The embed shows at its own full height (never cropped). Until it has rendered, or if an ad blocker
+ * players up front. The embed shows whole, scaled down when it is taller than its frame (never cropped). Until it has rendered, or if an ad blocker
  * or a removed post stops it, the bright panel shows instead, so a card is never an empty box.
  */
 function LazyEmbed({ item, placeholder, onReady }: { item: MediaItem; placeholder: ReactNode; onReady: (ready: boolean) => void }) {
   const holder = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   const [ready, setReady] = useState(false);
+  // how much the post is scaled down so the whole of it fits the card's frame (30 Dec 2026: smaller previews, uncropped)
+  const [fit, setFit] = useState({ scale: 1, height: 0 });
   useEffect(() => {
     const el = holder.current;
     if (!el) return;
@@ -535,7 +532,13 @@ function LazyEmbed({ item, placeholder, onReady }: { item: MediaItem; placeholde
     // post won't load, so this is re-checked rather than latched
     const check = () => {
       const frame = el.querySelector("iframe");
-      setReady(!!frame && frame.getBoundingClientRect().height > 80);
+      const ok = !!frame && frame.offsetHeight > 80;
+      setReady(ok);
+      if (!ok) return;
+      const room = el.parentElement?.clientHeight ?? 0;
+      const height = el.offsetHeight;
+      const scale = room > 0 && height > room ? room / height : 1;
+      setFit((f) => (Math.abs(f.scale - scale) < 0.005 && Math.abs(f.height - height) < 2 ? f : { scale, height }));
     };
     const mo = new MutationObserver(check);
     mo.observe(el, { childList: true, subtree: true, attributes: true });
@@ -550,11 +553,12 @@ function LazyEmbed({ item, placeholder, onReady }: { item: MediaItem; placeholde
   useEffect(() => onReady(ready), [ready, onReady]);
 
   return (
-    <div className="relative">
+    <div className={`relative flex h-full justify-center overflow-hidden ${ready && fit.scale === 1 ? "items-center" : "items-start"}`}>
       {!ready && <div className="absolute inset-0 z-0">{placeholder}</div>}
       <div
         ref={holder}
-        className={`relative z-10 flex w-full justify-center ${ready ? "py-3" : "pointer-events-none min-h-[14rem] items-center opacity-0 md:min-h-[16rem]"}`}
+        className={`relative z-10 flex w-full shrink-0 origin-top justify-center ${ready ? "py-2" : "pointer-events-none min-h-[14rem] items-center opacity-0"}`}
+        style={ready ? { transform: `scale(${fit.scale})` } : undefined}
       >
         {near && <EmbedBody item={item} />}
       </div>
@@ -565,11 +569,11 @@ function LazyEmbed({ item, placeholder, onReady }: { item: MediaItem; placeholde
 /**
  * Social coverage as previews of the posts themselves (Argie, 3 Dec 2026: "put the preview of each coverage, not
  * just socmed icon and link so it will be more enticing"). A row's own Image URL (a screenshot the team adds in the
- * PKF_Media sheet, or one we keep in data/socialThumbs.ts) shows first, whole; otherwise the platform's official embed at
- * its full height; otherwise a bright panel with the account's name. Under it: the name (when the panel doesn't already
- * show it), the kind of post with its platform named once ("Reel on Facebook"), and "Watch it" or "Read it". A row
+ * PKF_Media sheet, or one we keep in data/socialThumbs.ts) shows first, whole; otherwise the platform's official embed,
+ * scaled to fit the frame whole; otherwise a bright panel with the account's name. Under it: the name (when the panel
+ * doesn't already show it), the kind of post with its platform named once ("Reel on Facebook"), and "Watch it" or "Read it". A row
  * whose outlet only says "Facebook post" is named by its headline or event, or as "A post about Pásalo Pa'lante" (Simone,
- * 9 Dec). The cards sit in columns (masonry) so different heights never leave gaps or get cut.
+ * 9 Dec). Since 30 Dec the cards slide in one row (Argie), every preview in a frame of the same height, always whole.
  */
 function SocialPreviewCard({ item, index = 0 }: CardProps) {
   const { lang } = useLanguage();
@@ -583,19 +587,23 @@ function SocialPreviewCard({ item, index = 0 }: CardProps) {
   const panelShown = mode === "panel" || (mode === "embed" && !embedReady);
 
   return (
-    <article className="mb-5 flex break-inside-avoid flex-col overflow-hidden rounded-[6px] bg-white shadow-[0_0_0_1px_#dcecf5,0_20px_40px_-32px_rgba(14,35,75,0.5)]">
+    <article className="flex h-full flex-col overflow-hidden rounded-[6px] bg-white shadow-[0_0_0_1px_#dcecf5,0_20px_40px_-32px_rgba(14,35,75,0.5)]">
       {/* shown whole at its own shape (Simone, 3 Dec: "make sure the thumbnail and the cards show properly and not cut off") */}
       {mode === "thumb" && (
-        <a href={item.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} className="block overflow-hidden bg-pkf-sky-wash">
-          <img src={thumb} alt={`${info.headline}, ${info.line}`} loading="lazy" className="block h-auto w-full" />
+        <a href={item.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} className={`block shrink-0 overflow-hidden bg-pkf-sky-wash ${SOCIAL_FRAME}`}>
+          <img src={thumb} alt={`${info.headline}, ${info.line}`} loading="lazy" className="block h-full w-full object-contain" />
         </a>
       )}
       {mode === "embed" && (
-        <div className="bg-pkf-sky-wash">
+        <div className={`shrink-0 bg-pkf-sky-wash ${SOCIAL_FRAME}`}>
           <LazyEmbed item={item} onReady={setEmbedReady} placeholder={<SocialPanel item={item} info={info} colour={colour} fill />} />
         </div>
       )}
-      {mode === "panel" && <SocialPanel item={item} info={info} colour={colour} />}
+      {mode === "panel" && (
+        <div className={`shrink-0 ${SOCIAL_FRAME}`}>
+          <SocialPanel item={item} info={info} colour={colour} fill />
+        </div>
+      )}
 
       <div className="flex items-center justify-between gap-3 px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-3">
@@ -603,7 +611,7 @@ function SocialPreviewCard({ item, index = 0 }: CardProps) {
             <Icon size={17} />
           </span>
           <div className="min-w-0">
-            {!panelShown && <p className="truncate text-base font-extrabold leading-tight text-pkf-navy">{info.headline}</p>}
+            {!panelShown && <p className="line-clamp-2 text-base font-extrabold leading-tight text-pkf-navy">{info.headline}</p>}
             <p className="text-base font-bold leading-tight text-pkf-navy/80">{info.line}</p>
           </div>
         </div>
@@ -740,6 +748,24 @@ interface CoverageGroup {
   /** Global Kindness Season: shown first, as the big top banner */
   season: boolean;
   colour: string;
+}
+
+/** The season's stories from one country (or "Other outlets"). */
+interface CountryGroup {
+  key: CountryKey | "other";
+  label: string;
+  items: MediaItem[];
+}
+/** Puerto Rico first, then the countries with the most stories; outlets we have no country for go last. */
+function byCountry(items: MediaItem[], lang: string, other: string): CountryGroup[] {
+  const map = new Map<CountryGroup["key"], CountryGroup>();
+  for (const item of items) {
+    const key = outletCountry(item.url) ?? "other";
+    if (!map.has(key)) map.set(key, { key, label: key === "other" ? other : lang === "es" ? COUNTRIES[key].es : COUNTRIES[key].en, items: [] });
+    map.get(key)!.items.push(item);
+  }
+  const rank = (g: CountryGroup) => (g.key === "pr" ? 1e6 : g.key === "other" ? -1 : g.items.length);
+  return [...map.values()].sort((a, b) => rank(b) - rank(a));
 }
 
 const MORE_KEY = "__more";
@@ -885,6 +911,8 @@ function NewsCoverage({ items }: { items: MediaItem[] }) {
   const m = useStoryCopy().media;
   const reduce = useReducedMotion();
   const [active, setActive] = useState(ALL_KEY);
+  // the season's chapter can be narrowed to one country (null: all of them, each under its own heading)
+  const [country, setCountry] = useState<CountryGroup["key"] | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const chipsRef = useRef<HTMLDivElement>(null);
@@ -930,8 +958,9 @@ function NewsCoverage({ items }: { items: MediaItem[] }) {
   }, [current, reduce]);
 
   /** Show one event (or all) and bring the start of the stories into view if it has scrolled away. */
-  const pick = (key: string) => {
+  const pick = (key: string, from: CountryGroup["key"] | null = null) => {
     setActive(key);
+    setCountry(from);
     requestAnimationFrame(() => {
       const list = listRef.current;
       if (!list) return;
@@ -1056,9 +1085,68 @@ function NewsCoverage({ items }: { items: MediaItem[] }) {
           {visible.map((g) => {
             const preview = showTabs && showAll;
             const list = preview ? g.items.slice(0, PREVIEW_HIDE.length) : g.items;
+            // Global Kindness Season goes by country (Argie, 30 Dec 2026); the other events stay as one list
+            const countries = g.season ? byCountry(g.items, lang, m.otherCountries) : [];
+            const chosen = preview ? undefined : countries.find((x) => x.key === country);
+            const chips = countries.length > 1 && (
+              <div className="mt-5" role="group" aria-label={m.byCountry}>
+                <p className="mb-2.5 text-base font-extrabold text-pkf-navy">{m.byCountry}</p>
+                <div className="flex flex-wrap gap-2">
+                  {[...(preview ? [] : [{ key: null, label: m.allCountries, items: g.items }]), ...countries].map((x) => {
+                    const on = !preview && (chosen?.key ?? null) === x.key;
+                    return (
+                      <button
+                        key={x.key ?? "all"}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => pick(g.key, x.key)}
+                        className={`inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border-2 px-3.5 text-base font-extrabold transition-colors duration-200 ${
+                          on ? "border-pkf-navy bg-pkf-navy text-white" : "border-pkf-navy/20 bg-white text-pkf-navy hover:border-pkf-navy"
+                        }`}
+                      >
+                        {x.label}
+                        <span className={`tabular rounded-[3px] px-1.5 py-0.5 text-sm ${on ? "bg-white text-pkf-navy" : "bg-pkf-sky-wash text-pkf-navy"}`}>{x.items.length}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+            if (!preview && countries.length > 1) {
+              return (
+                <section key={g.key} aria-label={g.label}>
+                  <EventOpener group={g} count={count(g.items.length)} />
+                  {chips}
+                  {(chosen ? [chosen] : countries).map((x) => (
+                    <section key={x.key} aria-label={x.label} className="mt-10">
+                      <h4 className="mb-5 flex items-baseline gap-3 border-b-2 border-pkf-navy/10 pb-3 text-xl font-extrabold text-pkf-navy md:text-2xl">
+                        {x.label}
+                        <span className="text-base font-bold text-pkf-navy/80">{count(x.items.length)}</span>
+                      </h4>
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-3">
+                        {(chosen ? x.items : x.items.slice(0, 3)).map((item, i) => (
+                          <PressCard key={`${item.url}-${i}`} item={item} colour={g.colour} />
+                        ))}
+                      </div>
+                      {!chosen && x.items.length > 3 && (
+                        <button
+                          type="button"
+                          onClick={() => pick(g.key, x.key)}
+                          className="mt-5 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] border-2 border-pkf-navy px-5 text-base font-extrabold text-pkf-navy transition-colors duration-200 hover:bg-pkf-navy hover:text-white"
+                        >
+                          {m.seeAllFrom.replace("{n}", String(x.items.length)).replace("{country}", x.label)}
+                          <ArrowRight size={18} aria-hidden="true" />
+                        </button>
+                      )}
+                    </section>
+                  ))}
+                </section>
+              );
+            }
             return (
               <section key={g.key} aria-label={g.label}>
                 <EventOpener group={g} count={count(g.items.length)} />
+                {chips}
                 <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-3">
                   {list.map((item, i) => (
                     <PressCard key={`${item.url}-${i}`} item={item} colour={g.colour} className={preview ? PREVIEW_HIDE[i] : ""} />
@@ -1123,31 +1211,32 @@ function pickClippings(items: MediaItem[]): MediaItem[] {
   return out;
 }
 
-/*
- * Social coverage, in at most two columns: Instagram embeds are at least 326px wide and Facebook ones 340px, so three
- * columns would clip them. On a phone the first few posts show and the rest wait behind a button, so the page doesn't
- * turn into a long run of embeds (Simone, 4 Dec: nothing should feel clunky on mobile).
- */
-const SOCIAL_ON_PHONE = 4;
-function SocialCoverage({ items, heading, moreLabel }: { items: MediaItem[]; heading: string; moreLabel: string }) {
-  const [all, setAll] = useState(false);
+/** Every social preview's frame, so the cards of the row line up. */
+const SOCIAL_FRAME = "h-[27rem]";
+
+/** Videos and podcasts, sliding sideways; three to a view on a computer. */
+function VideoSlider({ items, heading }: { items: MediaItem[]; heading: string }) {
+  if (items.length === 0) return null;
+  return (
+    <div id="videos" className="mb-16 scroll-mt-28">
+      <CardSlider heading={<CoverageHead colour="#f37023">{heading}</CoverageHead>} label={heading} itemClassName="w-[min(82vw,24rem)] lg:w-[calc((100%-2.5rem)/3)]">
+        {items.map((item, i) => (
+          <RichEmbedCard key={`${item.url}-${i}`} item={item} index={i} />
+        ))}
+      </CardSlider>
+    </div>
+  );
+}
+
+/** Social coverage, sliding sideways. The cards are at least as wide as the platforms' own players (326 to 340 px). */
+function SocialCoverage({ items, heading }: { items: MediaItem[]; heading: string }) {
   return (
     <div id="social" className="mb-16 scroll-mt-28">
-      <CoverageHead colour="#39b54a">{heading}</CoverageHead>
-      <div className="columns-1 gap-5 lg:columns-2">
+      <CardSlider heading={<CoverageHead colour="#39b54a">{heading}</CoverageHead>} label={heading} itemClassName="w-[min(88vw,22.5rem)]">
         {items.map((item, i) => (
-          <div key={`${item.url}-${i}`} className={!all && i >= SOCIAL_ON_PHONE ? "hidden md:block" : undefined}>
-            <SocialPreviewCard item={item} index={i} />
-          </div>
+          <SocialPreviewCard key={`${item.url}-${i}`} item={item} index={i} />
         ))}
-      </div>
-      {!all && items.length > SOCIAL_ON_PHONE && (
-        <div className="md:hidden">
-          <button type="button" onClick={() => setAll(true)} className="btn-pkf-line min-h-[44px] w-full justify-center text-base">
-            {moreLabel.replace("{n}", String(items.length))}
-          </button>
-        </div>
-      )}
+      </CardSlider>
     </div>
   );
 }
@@ -1172,7 +1261,9 @@ export default function MediaPage() {
     broadcastOutlets,
     otherOutletsReached,
   } = live ?? staticMediaCoverage;
-  const placementCount = digitalNews.length + videoAndPodcast.length + socialCoverage.length;
+  // interviews have their own part, and don't count towards the 2025 campaign's placements below
+  const videos = useMemo(() => videoAndPodcast.filter((i) => !interviewCountry(i)), [videoAndPodcast]);
+  const placementCount = digitalNews.length + videos.length + socialCoverage.length;
   const newsItems = useMemo(() => [...articles, ...digitalNews], [articles, digitalNews]);
   const clippings = useMemo(() => pickClippings([...staticMediaCoverage.digitalNews, ...staticMediaCoverage.articles]), []);
 
@@ -1199,10 +1290,9 @@ export default function MediaPage() {
               <Section id="featured" eyebrow={tx.featured} items={featured} CardComponent={RichEmbedCard} columns={2} colour="#fdb813" />
               {/* Articles and Digital Press together, grouped by event. */}
               <NewsCoverage items={newsItems} />
-              <Section id="videos" eyebrow={tx.videoPodcast} items={videoAndPodcast} CardComponent={RichEmbedCard} columns={2} colour="#f37023" />
-              {socialCoverage.length > 0 && (
-                <SocialCoverage items={socialCoverage} heading={tx.socialMediaCoverage} moreLabel={s.media.showAllPosts} />
-              )}
+              <Interviews items={videoAndPodcast} />
+              <VideoSlider items={videos} heading={tx.videoPodcast} />
+              {socialCoverage.length > 0 && <SocialCoverage items={socialCoverage} heading={tx.socialMediaCoverage} />}
             </div>
           </section>
 
