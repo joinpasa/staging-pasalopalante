@@ -125,47 +125,25 @@ function PartnerTile({ partner, index, featured = false }: { partner: PartnerEnt
 
 type Tab = "all" | PartnerGroupKey;
 
-/** How many partners a group shows before "and many more": the sample fills whole rows at every width. */
-const SAMPLE = 9;
-// 5 on phones (one per row), 8 at three columns, 7 at four, 9 at five; the "and many more" card always ends the row
-function sampleClass(i: number) {
-  if (i < 5) return "";
-  if (i < 7) return "hidden sm:block";
-  if (i === 7) return "hidden sm:block lg:hidden xl:block";
-  return "hidden xl:block";
-}
-
 const GRID = "grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5";
-
-/** "See the full list" only at the widths where the sample above hides someone. */
-function seeAllClass(n: number) {
-  return [n > 5 ? "inline-flex" : "hidden", n > 8 ? "sm:inline-flex" : "sm:hidden", n > 7 ? "lg:inline-flex" : "lg:hidden", n > 9 ? "xl:inline-flex" : "xl:hidden"].join(" ");
-}
 
 /**
  * One partner group: its name on a tag bar in the group's colour, one line about who is in it, the major partners
- * first, then a sample of the rest, and always "and many more" at the end, with the full list and a way to join.
+ * first, then everyone else, and always "and many more to come" at the end, with a way to join.
  */
 function GroupBlock({
   k,
   partners,
-  sample,
   first,
-  onSeeAll,
 }: {
   k: PartnerGroupKey;
   partners: PartnerEntry[];
-  sample: boolean;
   first: boolean;
-  onSeeAll: () => void;
 }) {
   const c = useInvolveCopy().partners;
   const g = c.groups[k];
   const style = GROUP_STYLE[k];
-  const shown = sample ? partners.slice(0, SAMPLE) : partners;
-  const more = partners.slice(SAMPLE).filter(hasLogo);
-  const canSeeAll = sample && partners.length > 5;
-  const seeAll = seeAllClass(partners.length);
+  const more = partners.slice(9).filter(hasLogo); // three of these logos fan out on the "and many more to come" card
 
   return (
     <div className={first ? "" : "mt-16 md:mt-24"} aria-labelledby={`group-${k}`}>
@@ -178,16 +156,10 @@ function GroupBlock({
           </h3>
           <p className="mt-3 text-lg font-semibold leading-snug">{g.blurb}</p>
         </div>
-        {canSeeAll && (
-          <button type="button" onClick={onSeeAll} className={`link-draw ${seeAll} min-h-[44px] shrink-0 items-center gap-1.5 self-start text-[0.98rem] md:self-auto`}>
-            {c.seeFullList}
-            <ArrowRight size={16} aria-hidden="true" />
-          </button>
-        )}
       </div>
       <ul className={GRID}>
-        {shown.map((p, i) => (
-          <li key={p.id} className={sample ? sampleClass(i) : ""}>
+        {partners.map((p, i) => (
+          <li key={p.id}>
             <PartnerTile partner={p} index={i} />
           </li>
         ))}
@@ -197,14 +169,9 @@ function GroupBlock({
             color={style.color}
             ink={style.ink}
             logos={more}
-            title={sample ? c.manyMore : c.manyMoreToCome}
+            title={c.manyMoreToCome}
             body={c.manyMoreBody}
           >
-            {canSeeAll && (
-              <button type="button" onClick={onSeeAll} className={`${manyMoreLink(style.ink)} ${seeAll}`}>
-                {c.seeFullList}
-              </button>
-            )}
             <Link to={style.join} className={manyMoreLink(style.ink)}>
               {c.joinThem}
               <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
@@ -218,8 +185,8 @@ function GroupBlock({
 
 /**
  * The partner directory, grouped by type (Chin, 8 Dec 2026): Education, nonprofits and faith communities, companies,
- * media and municipalities. Each group leads with its major partners (partnerGroups.ts), shows a sample and ends with
- * "and many more"; "See the full list" or a group button opens the whole group. Search still looks through everyone.
+ * media and municipalities. Each group leads with its major partners (partnerGroups.ts) and lists everyone in it; "All"
+ * shows every group in full, and a group button shows just that group. Search looks through everyone.
  * A featured row shows when the sheet marks partners as featured. The search bar and group buttons stick to the top.
  */
 export default function Directory({ entries, isLoading }: { entries: PartnerEntry[] | undefined; isLoading: boolean }) {
@@ -380,7 +347,7 @@ export default function Directory({ entries, isLoading }: { entries: PartnerEntr
           )
         ) : (
           visible.map((g, i) => (
-            <GroupBlock key={g.key} k={g.key} partners={g.partners} sample={tab === "all"} first={i === 0} onSeeAll={() => pick(g.key)} />
+            <GroupBlock key={g.key} k={g.key} partners={g.partners} first={i === 0} />
           ))
         )}
       </div>

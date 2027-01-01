@@ -293,7 +293,6 @@ export const involveCopy = {
     manyMore: c("and many more", "y muchos más"),
     manyMoreToCome: c("and many more to come", "y muchos más por venir"),
     manyMoreBody: c("The list keeps growing, and there is room for you.", "La lista sigue creciendo, y hay espacio para ti."),
-    seeFullList: c("See the full list", "Ver la lista completa"),
     joinThem: c("Join them", "Súmate"),
     joinEyebrow: c("Become a partner", "Hazte aliado"),
     join1: c("Become part of", "Forma parte de"),
