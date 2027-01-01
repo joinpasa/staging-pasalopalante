@@ -1,6 +1,7 @@
 import { Instagram, Facebook, Linkedin, Twitter, Youtube } from "lucide-react";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { useUI } from "@shared/contexts/UIContext";
+import { FooterLogos } from "@/components/SiteLogos";
 
 const TikTokIcon = ({ size = 18 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -67,17 +68,7 @@ const Footer = () => {
               className="inline-flex items-center gap-3"
               aria-label="Back to top"
             >
-              <img
-                src="/logo-PKF-horizontal-color.png"
-                srcSet="/logo-PKF-horizontal-color.png 1x, /logo-PKF-horizontal-color@2x.png 2x"
-                alt="Kindness Forward"
-                width={274}
-                height={80}
-                className="h-11 w-auto"
-                loading="lazy"
-              />
-              <span className="h-8 w-px bg-pkf-navy/20" aria-hidden="true" />
-              <img src="/logo-PPL.png" alt="Pásalo Pa'lante" width={940} height={474} className="h-8 w-auto" loading="lazy" />
+              <FooterLogos />
             </a>
             <p className="mt-5 max-w-md text-base leading-relaxed text-pkf-navy">
               {t.footer.brand}{" "}

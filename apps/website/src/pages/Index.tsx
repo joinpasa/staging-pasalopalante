@@ -5,6 +5,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
 import HomeHero from "@/components/home/HomeHero";
 import { SmoothScroll } from "@/lib/motion";
+import { useLanguage } from "@shared/contexts/LanguageContext";
 
 // Below the fold: one lazy chunk (the pledge form, photo grids and motion), so the hero paints first.
 const loadSections = () => import("@/components/home/HomeSections");
@@ -49,13 +50,18 @@ function useSectionsAfterHeroPhoto(): boolean {
  */
 const Index = () => {
   const sectionsReady = useSectionsAfterHeroPhoto();
+  const es = useLanguage().lang === "es";
   const placeholder = <div className="min-h-screen bg-pkf-sky-wash" />;
   return (
     <SmoothScroll>
       <div className="min-h-screen bg-white">
         <SEO
-          title="Kindness Forward | A little kindness can change your day"
-          description="A small act of kindness can change your day, and someone else's. Find today's kind idea, and pledge by January 31 to help inspire 1 billion acts of kindness."
+          title={es ? "Pásalo Pa'lante | Un poco de bondad puede cambiar tu día" : "Kindness Forward | A little kindness can change your day"}
+          description={
+            es
+              ? "Un pequeño acto de bondad puede cambiar tu día y el de alguien más. Encuentra la idea de hoy y haz tu promesa hasta el 31 de enero para inspirar mil millones de actos de bondad."
+              : "A small act of kindness can change your day, and someone else's. Find today's kind idea, and pledge by January 31 to help inspire 1 billion acts of kindness."
+          }
           path="/"
         />
         <Navbar />

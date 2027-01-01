@@ -1,5 +1,7 @@
 import { Facebook, Instagram, Link2, Linkedin, MessageCircle, Twitter } from "lucide-react";
 import { toast } from "sonner";
+import { useLanguage } from "@shared/contexts/LanguageContext";
+import { homeLink } from "@shared/lib/siteHome";
 import { useActCopy } from "./copy";
 
 /** The three accounts, in the team's order (11 Dec): @passkindnessforward, @joinpasa, @te.amo_pr. */
@@ -28,8 +30,10 @@ export function FollowHandles({ className = "" }: { className?: string }) {
  * "Tag 3 friends": plain share links (they only open each network's own share window, nothing is sent from here)
  * and a copy-link button. The link is the pledge page, so the friends land where they can pledge too.
  */
-export function TagThree({ url = "https://pasalopalante.com/commit", className = "" }: { url?: string; className?: string }) {
+export function TagThree({ url: given, className = "" }: { url?: string; className?: string }) {
   const ac = useActCopy();
+  const { lang } = useLanguage();
+  const url = given ?? homeLink("/commit", lang);
   const text = ac.sent.tagText;
   const enc = encodeURIComponent;
   const links = [

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { isSatelliteDomain } from "@shared/lib/canonicalDomain";
+import { useLanguage } from "@shared/contexts/LanguageContext";
 
 // Sign-in and account pages are the website's own auth surface (separate
 // from the installable app under /app/*, which CanonicalAppDomainGate in
@@ -16,6 +17,7 @@ const ACCOUNT_ROUTE_PREFIXES = ["/auth", "/account"];
 
 export default function CanonicalDomainGate() {
   const { pathname, search } = useLocation();
+  const { lang } = useLanguage();
 
   useEffect(() => {
     if (!isSatelliteDomain()) return;
@@ -23,8 +25,11 @@ export default function CanonicalDomainGate() {
       (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
     );
     if (!onAccountRoute) return;
-    window.location.replace(`https://pasalopalante.com${pathname}${search}`);
-  }, [pathname, search]);
+    // the other address opens in Spanish by itself: carry the language the visitor is reading
+    const query = new URLSearchParams(search);
+    if (!query.has("lang")) query.set("lang", lang);
+    window.location.replace(`https://pasalopalante.com${pathname}?${query}`);
+  }, [pathname, search, lang]);
 
   return null;
 }

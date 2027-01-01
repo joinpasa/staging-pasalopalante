@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import MinimalFooter from "@/components/MinimalFooter";
 import SEO from "@/components/SEO";
+import { HeaderLogos } from "@/components/SiteLogos";
 import ShareActFlow from "@shared/components/share/ShareActFlow";
 import { useLanguage } from "@shared/contexts/LanguageContext";
 import { useUI } from "@shared/contexts/UIContext";
@@ -62,14 +63,7 @@ function Inner() {
       <section className="act-split__panel">
         <div className="mx-auto max-w-[620px]">
           <Link to="/" className="mb-10 inline-flex min-h-[44px] items-center gap-4" aria-label={ac.share.home}>
-            <img
-              src="/logo-PKF-horizontal-color.png"
-              srcSet="/logo-PKF-horizontal-color.png 1x, /logo-PKF-horizontal-color@2x.png 2x"
-              alt="Kindness Forward"
-              className="h-9 w-auto"
-            />
-            <span className="h-8 w-px bg-pkf-hair" aria-hidden="true" />
-            <img src="/logo-PPL.png" alt="Pásalo Pa'lante" width={940} height={474} className="h-8 w-auto" />
+            <HeaderLogos />
           </Link>
 
           {curated ? (

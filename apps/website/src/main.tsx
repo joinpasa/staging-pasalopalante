@@ -3,9 +3,10 @@ import App from "./App.tsx";
 import "./fonts/fonts.css";
 import "@shared/styles/index.css";
 import "./styles/brand.css";
-import { detectLanguage } from "@shared/contexts/LanguageContext";
+import { detectLanguage, setSiteLanguage } from "@shared/contexts/LanguageContext";
 import { loadTranslations } from "@shared/i18n/translations";
 import { reloadOnceForStaleBuild } from "@shared/components/ErrorBoundary";
+import { siteHome } from "@shared/lib/siteHome";
 import { rememberArrival } from "./lib/attribution";
 
 // which link or site brought this visit, for the pledge it may lead to
@@ -18,6 +19,9 @@ rememberArrival();
 window.addEventListener("vite:preloadError", () => {
   reloadOnceForStaleBuild(new Error("Failed to fetch dynamically imported module"));
 });
+
+// pasalopalante.com opens in Spanish and passkindnessforward.com in English, unless the visitor chose a language
+setSiteLanguage(siteHome()?.lang ?? null);
 
 // Loads the visitor's language chunk before the app ever mounts, so the
 // first real paint is already in the right language - no flash of English

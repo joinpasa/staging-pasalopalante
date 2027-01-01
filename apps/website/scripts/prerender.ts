@@ -14,7 +14,6 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { DONATE_URL } from "../src/lib/donate";
 
-const SITE = "https://pasalopalante.com";
 const DIST = resolve("dist");
 const SHELL_PATH = resolve(DIST, "index.html");
 
@@ -483,7 +482,9 @@ function escapeHtml(s: string): string {
 }
 
 function renderShell(route: Route): string {
-  const url = `${route.siteUrl ?? SITE}${route.path}`;
+  // Both addresses serve this file, each in its own language, so only a page with one fixed home names it here;
+  // the rest get their canonical and og:url from components/SEO.tsx, which knows which address it is on.
+  const url = route.siteUrl ? `${route.siteUrl}${route.path}` : null;
   const escTitle = escapeHtml(route.title);
   const escDesc = escapeHtml(route.description);
 
@@ -506,10 +507,6 @@ function renderShell(route: Route): string {
     `<meta property="og:description" content="${escDesc}" />`
   );
   html = html.replace(
-    /<meta\s+property="og:url"[^>]*>/,
-    `<meta property="og:url" content="${url}" />`
-  );
-  html = html.replace(
     /<meta\s+name="twitter:title"[^>]*>/,
     `<meta name="twitter:title" content="${escTitle}" />`
   );
@@ -518,11 +515,8 @@ function renderShell(route: Route): string {
     `<meta name="twitter:description" content="${escDesc}" />`
   );
 
-  // Inject/replace canonical
-  if (/<link\s+rel="canonical"[^>]*>/.test(html)) {
-    html = html.replace(/<link\s+rel="canonical"[^>]*>/, `<link rel="canonical" href="${url}" />`);
-  } else {
-    html = html.replace(/<\/head>/, `    <link rel="canonical" href="${url}" />\n  </head>`);
+  if (url) {
+    html = html.replace(/<\/head>/, `    <link rel="canonical" href="${url}" />\n    <meta property="og:url" content="${url}" />\n  </head>`);
   }
 
   // JSON-LD structured data (FAQPage, Organization, etc.) — baked into the

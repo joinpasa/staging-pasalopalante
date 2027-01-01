@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { setNoIndex } from "@/hooks/useNoIndex";
+import { KF_HOME, PASALO_HOME, siteHome } from "@shared/lib/siteHome";
 
 interface SEOProps {
   title: string;
@@ -10,7 +11,8 @@ interface SEOProps {
    * Canonical origin override — e.g. a page that should always declare
    * itself canonical to https://passkindnessforward.com regardless of
    * which domain actually served the bytes (both domains serve the same
-   * static build; see canonicalDomain.ts). Defaults to pasalopalante.com.
+   * static build; see canonicalDomain.ts). Defaults to the address the
+   * visitor is on: each one is the home of its own language (siteHome.ts).
    */
   siteUrl?: string;
   /** One or more JSON-LD objects (e.g. FAQPage, Organization) to embed. */
@@ -43,8 +45,22 @@ function setLink(rel: string, href: string) {
   el.setAttribute("href", href);
 }
 
+/** Tells search engines that the two addresses are the same page in two languages. */
+function setLanguageLinks(path: string | null) {
+  document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
+  if (path === null) return;
+  for (const [hreflang, origin] of [["es", PASALO_HOME.origin], ["en", KF_HOME.origin], ["x-default", KF_HOME.origin]]) {
+    const el = document.createElement("link");
+    el.rel = "alternate";
+    el.hreflang = hreflang;
+    el.href = `${origin}${path}`;
+    document.head.appendChild(el);
+  }
+}
+
 export default function SEO({ title, description, path, image, siteUrl, schema, noindex = false }: SEOProps) {
-  const origin = siteUrl ?? SITE_URL;
+  const origin = siteUrl ?? siteHome()?.origin ?? SITE_URL;
+  const languagePath = siteUrl || noindex ? null : path;
   const url = `${origin}${path}`;
   const img = image ?? DEFAULT_IMAGE;
 
@@ -52,6 +68,7 @@ export default function SEO({ title, description, path, image, siteUrl, schema, 
     document.title = title;
     setMeta("name", "description", description);
     setLink("canonical", url);
+    setLanguageLinks(languagePath);
     setMeta("property", "og:title", title);
     setMeta("property", "og:description", description);
     setMeta("property", "og:url", url);
@@ -73,7 +90,7 @@ export default function SEO({ title, description, path, image, siteUrl, schema, 
     } else if (script) {
       script.remove();
     }
-  }, [title, description, url, img, schema, noindex]);
+  }, [title, description, url, img, schema, noindex, languagePath]);
 
   return null;
 }

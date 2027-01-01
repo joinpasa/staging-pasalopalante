@@ -163,7 +163,8 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://pasalopalante.com/" />
+    <!-- No og:url or canonical here: this file serves both addresses, and each page names its own (components/SEO.tsx).
+         A fixed one would send people who open a shared passkindnessforward.com link to pasalopalante.com. -->
     <meta property="og:title" content="Kindness Forward | A little kindness can change your day" />
     <meta property="og:description" content="A small act of kindness can change your day, and someone else's. Find today's kind idea, and pledge by January 31 to help inspire 1 billion acts of kindness." />
     <meta property="og:image" content="https://pasalopalante.com/social-share-kf.webp?v=2" />
@@ -288,8 +289,11 @@
   <body>
     <div id="root">
       <div id="boot-splash" aria-hidden="true">
-        <img src="/logo-PPL.png" alt="" />
+        <img alt="" />
       </div>
+      <script>
+        document.querySelector("#boot-splash img").src = /(^|\.)passkindnessforward\.com$/.test(location.hostname) ? "/logo-PKF-horizontal-color@2x.png" : "/logo-PPL.png";
+      </script>
       <!-- Crawler-readable fallback content for clients that don't run JS.
            Real browsers never render <noscript> contents, so this never
            flashes on screen - the boot-splash above covers that gap instead. -->

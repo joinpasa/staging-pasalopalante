@@ -11,6 +11,8 @@ import LanguageMenu from "@/components/home/LanguageMenu";
 import { useHomeCopy } from "@/components/home/copy";
 import { supabase } from "@shared/integrations/supabase/client";
 import { isSatelliteDomain } from "@shared/lib/canonicalDomain";
+import { siteHome } from "@shared/lib/siteHome";
+import { HeaderLogos } from "@/components/SiteLogos";
 import { EASE } from "@/lib/motion";
 
 const SCROLL_THRESHOLD = 24;
@@ -191,17 +193,8 @@ const Navbar = () => {
       style={{ top: "var(--install-ribbon-h, 0px)" }}
     >
       <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-5 md:px-10 lg:px-14">
-        <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="Kindness Forward, home">
-          <img
-            src="/logo-PKF-horizontal-color.png"
-            srcSet="/logo-PKF-horizontal-color.png 1x, /logo-PKF-horizontal-color@2x.png 2x"
-            alt="Kindness Forward"
-            width={274}
-            height={80}
-            className="h-9 w-auto md:h-10"
-          />
-          <span className="h-7 w-px bg-pkf-hair" aria-hidden="true" />
-          <img src="/logo-PPL.png" alt="Pásalo Pa'lante" width={940} height={474} className="h-7 w-auto md:h-8" />
+        <Link to="/" className="flex shrink-0 items-center gap-3" aria-label={`${siteHome()?.id === "pasalo" ? "Pásalo Pa'lante" : "Kindness Forward"}, ${lang === "es" ? "inicio" : "home"}`}>
+          <HeaderLogos />
         </Link>
 
         <div className="hidden items-center gap-3 whitespace-nowrap xl:flex">

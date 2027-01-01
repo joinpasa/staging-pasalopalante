@@ -15,9 +15,16 @@ const SUPPORTED = LANGUAGES.map((l) => l.code);
 const isSupported = (value: string): value is Language =>
   (SUPPORTED as string[]).includes(value);
 
+let siteLanguage: Language | null = null;
+
+/** The language a site opens in when the visitor has not chosen one (see lib/siteHome.ts). Set it before mounting. */
+export function setSiteLanguage(lang: Language | null) {
+  siteLanguage = lang;
+}
+
 /**
- * A language named in the link (?lang=es) wins, then the saved choice; otherwise fall back to the browser's preferred
- * language. Exported so main.tsx can preload this language's translations
+ * A language named in the link (?lang=es) wins, then the saved choice, then the site's own language if it has one;
+ * otherwise fall back to the browser's preferred language. Exported so main.tsx can preload this language's translations
  * before the app ever mounts - see loadTranslations in i18n/translations.ts.
  */
 export function detectLanguage(): Language {
@@ -40,6 +47,8 @@ export function detectLanguage(): Language {
   } catch {
     /* storage blocked — fall through to detection */
   }
+
+  if (siteLanguage) return siteLanguage;
 
   const candidates = [
     ...(navigator.languages ?? []),
