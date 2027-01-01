@@ -1,8 +1,26 @@
 /* Kindness Forward in numbers: reads data.json and draws every tab. No libraries. */
 (function () {
   'use strict';
-  var C = { navy: '#0e234b', sky: '#00a3e0', gold: '#fdb813', orange: '#f37023', magenta: '#d81b60', rule: '#d9dee7', quiet: '#b9c1cf', ink2: '#47536b' };
-  var TABS = [['overview', 'Overview'], ['pledges', 'Pledges'], ['signups', 'Sign-ups'], ['website', 'Website'], ['broadcasts', 'Broadcasts'], ['social', 'Social'], ['reach', 'Reach'], ['email', 'Email and press']];
+  var C = { navy: '#0e234b', sky: '#00a3e0', gold: '#fdb813', orange: '#f37023', magenta: '#d81b60', rule: '#d9dee7', quiet: '#b9c1cf', ink2: '#47536b', main: '#d81b60', soft: '#efa4bf', wash: '#fbe3ec', pale: '#dbe1ea' };
+  /* One colour, one meaning: gold is what to do, magenta is people, sky is our channels, orange is the total reach, green is growth. */
+  var TABS = [['overview', 'Overview'], ['pledges', 'Pledges'], ['signups', 'Sign-ups'], ['website', 'Website'], ['social', 'Social'], ['broadcasts', 'Broadcasts'], ['email', 'Email and press'], ['reach', 'Reach']];
+  var AREA = { overview: 'home', pledges: 'people', signups: 'people', website: 'channels', social: 'channels', broadcasts: 'channels', email: 'channels', reach: 'reach' };
+  var GROUPS = { pledges: 'People', website: 'Our channels', reach: 'All together' };   // the heading that comes before this tab
+  var INTRO = { overview: 'How the movement is growing, and what to do this week.', pledges: 'Who is pledging kindness, and where they are.', signups: 'Ambassadors, organisations and new accounts.',
+    website: 'Visits to our two websites.', social: 'How far our posts travel.', broadcasts: '11.11 and the 21 December live. Each keeps its own day.', email: 'Our newsletters, our lists and our press page.', reach: 'Every view and impression in one place, from the start to today.' };
+  var FIXED = { broadcasts: 1, reach: 1 };                                             // tabs the period buttons do not change
+  var HUES = { home: ['#d81b60', '#efa4bf', '#fbe3ec'], people: ['#d81b60', '#efa4bf', '#fbe3ec'], channels: ['#00a3e0', '#99daf3', '#dff3fb'], reach: ['#f37023', '#f9b791', '#fdeadf'] };
+  var ICONS = {
+    overview: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    pledges: '<path d="M12 20.5 4.6 13a4.9 4.9 0 0 1 0-7 5 5 0 0 1 7 0l.4.5.4-.5a5 5 0 0 1 7 0 4.9 4.9 0 0 1 0 7z"/>',
+    signups: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+    website: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>',
+    social: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+    broadcasts: '<path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.1 19.1 19"/><circle cx="12" cy="12" r="2"/>',
+    email: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-9 5.7a1.9 1.9 0 0 1-2 0L2 7"/>',
+    reach: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>'
+  };
+  function icon(name) { return '<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>'; }
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var D, state = { tab: 'overview', period: 'm', platform: 'All' };
   var $ = function (id) { return document.getElementById(id); };
@@ -29,7 +47,7 @@
   function plural(n, one, many) { return fmt(n) + ' ' + (n === 1 ? one : many); }
   function addDays(s, n) { return new Date(ms(s) + n * 864e5).toISOString().slice(0, 10); }
 
-  var ARROW = '<svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><path d="M6.5 1 12.5 12H.5z" fill="' + C.navy + '"/></svg>';
+  var ARROW = '<svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><path d="M6.5 1 12.5 12H.5z" fill="currentColor"/></svg>';
 
   /* ---------- periods: all words come from the dates ---------- */
   var PREV = { d1: 'pd1', w7: 'p7', m: 'pm', launch: 'before' };
@@ -74,7 +92,7 @@
     if (cur > prev) {
       var counts = p === 'd1' || cur < 20 || prev < 20 || Math.round((cur - prev) / prev * 100) < 1;   // never "+0%"
       var amount = counts ? '+' + fmt(cur - prev) : '+' + Math.round((cur - prev) / prev * 100) + '%';
-      return '<div class="growth' + (o.small ? ' small' : '') + '">' + ARROW + '<span><b>' + amount + '</b> from ' + f(prev) + ' in ' + words + '</span></div>';
+      return '<div class="growth' + (o.small ? ' small' : '') + '"><b class="pill">' + ARROW + amount + '</b> <span>from ' + f(prev) + ' in ' + words + '</span></div>';
     }
     return '<div class="cmp' + (o.small ? ' small' : '') + '">' + cap1(f(prev)) + ' in ' + words + eventNote(cb, pb) + '.</div>';
   }
@@ -87,25 +105,51 @@
   }
   function cap1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function mark(kind) { var t = { measured: 'Measured by us', partner: 'Reported by a partner', potential: 'Potential audience' }[kind]; return '<span class="mark ' + kind + '" role="img" aria-label="' + t + '" title="' + t + '"></span>'; }
+  function note(about, text) {        // the small "i": hover, tap or keyboard shows the explanation
+    return text ? '<button type="button" class="i" data-note="' + esc(text) + '" aria-label="' + esc('About this number: ' + about + '. ' + text) + '"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.2v4.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="4.7" r="1.05" fill="currentColor"/></svg></button>' : '';
+  }
   function tile(o) {
-    return '<div class="tile">' +
-      '<div class="tile-label">' + mark(o.mark || 'measured') + '<span>' + esc(o.label) + '</span></div>' +
-      '<div class="tile-num">' + (o.approx ? '<span class="about">about</span>' : '') + o.value + '</div>' +
-      (o.added || '') + (o.cmp || '') + (o.cap ? '<div class="cap">' + o.cap + '</div>' : '') + '</div>';
+    return '<div class="tile' + (o.go ? ' goes' : '') + '">' +
+      '<div class="tile-label">' + (o.mark && o.mark !== 'measured' ? mark(o.mark) : '') +
+        (o.go ? '<button type="button" class="tile-go" data-open="' + o.go + '">' + esc(o.label) + '</button>' : '<span>' + esc(o.label) + '</span>') + note(o.label, o.cap) + '</div>' +
+      '<div class="tile-row"><div class="tile-num">' + (o.approx ? '<span class="about">about</span>' : '') + o.value + '</div>' + (o.spark || '') + '</div>' +
+      (o.added || '') + (o.cmp || (o.when ? '<div class="line">' + cap1(o.when === 'all' ? 'all time' : nowPhrase(o.when)) + '</div>' : '')) + (o.line ? '<div class="line">' + o.line + '</div>' : '') + '</div>';
   }
   function lead(o) {
-    return '<div class="lead block"><div class="lead-label">' + esc(o.label) + '</div>' +
-      '<div class="lead-num' + (o.approx ? ' has-about' : '') + '">' + (o.approx ? '<span class="about">about</span>' : '') + o.value + '</div>' +
-      (o.added || '') + (o.cmp || '') + (o.cap ? '<div class="cap">' + o.cap + '</div>' : '') + '</div>';
+    var side = (o.added || '') + (o.cmp || '') + (o.line ? '<div class="line">' + o.line + '</div>' : '');
+    return '<div class="lead"><div class="lead-label"><span>' + esc(o.label) + '</span>' + note(o.label, o.cap) + '</div>' +
+      '<div class="lead-row"><div class="lead-num' + (o.approx ? ' has-about' : '') + '">' + (o.approx ? '<span class="about">about</span>' : '') + o.value + '</div>' + (side ? '<div class="lead-side">' + side + '</div>' : '') + '</div></div>';
   }
+  function tiles4(list, cls) { return '<div class="tiles' + (cls ? ' ' + cls : '') + '" style="--n:' + list.length + '">' + list.join('') + '</div>'; }
+  /* the big card of a tab: the number, then its chart */
+  function main(leadHTML, o) {
+    return heroOpen() + '<section class="card main">' + leadHTML + '<div class="block">' +
+      '<div class="chart-head"><h3>' + o.title + (o.note ? note(o.title, o.note) : '') + '</h3>' + (o.sub ? '<div class="sub">' + o.sub + '</div>' : '') + (o.legend ? '<div class="legend">' + o.legend + '</div>' : '') + '</div>' +
+      (o.chart ? '<div class="chart" id="' + o.chart + '"></div>' : '') + (o.body || '') + (o.summary ? '<p class="summary">' + o.summary + '</p>' : '') + '</div></section>' + ideasBox() + '</div>';
+  }
+  function card(title, sub, body, explain) { return '<section class="card"><h3>' + title + (explain ? note(title, explain) : '') + '</h3>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + body + '</section>'; }
+  /* ranked rows: the bar sits behind the name, the numbers line up on the right */
   function bars(rows, color, quietName) {
     if (!rows.length) return '<p class="cap">Nothing to show for this period.</p>';
     var max = Math.max.apply(null, rows.map(function (r) { return r[1]; })) || 1;
     return '<div class="bars">' + rows.map(function (r) {
-      return '<div class="bar-row"><span class="name" title="' + esc(r[0]) + '">' + esc(r[0]) + '</span><span class="bar-track">' +
-        '<span class="bar-fill" style="width:' + Math.max(1, Math.round(r[1] / max * 78)) + '%;background:' + (r[0] === quietName ? C.quiet : color || C.navy) + '"></span>' +
-        '<span class="bar-val">' + fmt(r[1]) + '</span></span></div>';
+      return '<div class="bar-row"><span class="bar-fill" style="width:' + Math.max(1, Math.round(r[1] / max * 1000) / 10) + '%;background:' + (r[0] === quietName ? '#e9edf3' : color || C.wash) + '"></span>' +
+        '<span class="name">' + esc(r[0]) + '</span><span class="bar-val">' + (r[2] || fmt(r[1])) + '</span>' + (r[3] ? note(r[0], r[3]) : '') + '</div>';
     }).join('') + '</div>';
+  }
+  /* a few small columns beside a number: the last full weeks, oldest first */
+  function spark(vals, color, what) {
+    if (!vals || vals.length < 4) return '';
+    var max = Math.max.apply(null, vals) || 1, n = vals.length, w = 6, g = 3, W = n * (w + g) - g, H = 36;
+    return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(what) + '">' + vals.map(function (v, i) {
+      var h = Math.max(2, v / max * H); return '<rect x="' + i * (w + g) + '" y="' + (H - h).toFixed(1) + '" width="' + w + '" height="' + h.toFixed(1) + '" rx="1.5" fill="' + color + '"' + (i < n - 1 ? ' opacity=".38"' : '') + '/>';
+    }).join('') + '</svg>';
+  }
+  /* weeks that end on a Sunday we have figures for; rows = [{d, v}] by day */
+  function byWeek(rows, n) {
+    var sum = {}, count = {};
+    rows.forEach(function (x) { var wk = addDays(x.d, -((new Date(ms(x.d)).getUTCDay() + 6) % 7)); sum[wk] = (sum[wk] || 0) + x.v; count[wk] = (count[wk] || 0) + 1; });
+    return Object.keys(sum).sort().filter(function (k) { return count[k] === 7; }).slice(-n).map(function (k) { return sum[k]; });
   }
 
   /* ---------- tooltip ---------- */
@@ -184,7 +228,7 @@
     if (o.zero) ticks = niceTicks(top, 3).filter(function (t) { return t > 0 && t <= top; });
     else { st = niceTicks(vmax - vmin, 3)[1] || 1; for (tv = Math.ceil(base / st) * st; tv <= top; tv += st) if (o.flat || Y(tv) < Y(pts[0].v) - thick - 14) ticks.push(tv); }
     ticks.forEach(function (t) {
-      svg.appendChild(S('line', { x1: mL, x2: W - mR + 20, y1: Y(t), y2: Y(t), stroke: C.rule, 'stroke-width': 1 }));
+      svg.appendChild(S('line', { x1: mL, x2: W - mR + 20, y1: Y(t), y2: Y(t), stroke: '#e8ecf2', 'stroke-width': 1 }));
       svg.appendChild(o.flat ? S('text', { x: mL - 6, y: Y(t) + 4, 'text-anchor': 'end' }, fmt(t)) : S('text', { x: mL, y: Y(t) - 5 }, fmt(t)));
     });
     // x labels
@@ -201,7 +245,7 @@
       svg.appendChild(S('text', { x: xx, y: mT - 18, 'text-anchor': xx > W - mR - 40 ? 'end' : 'middle', 'class': 'strong' }, mk.short));
     });
     var xy = pts.map(function (p) { return [X(ms(p.d)), Y(p.v)]; });
-    svg.appendChild(S('path', { d: (o.flat ? 'M' + xy.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join('L') : monoPath(xy)), fill: 'none', stroke: o.color || C.navy, 'stroke-width': thick, 'stroke-linecap': 'butt', 'stroke-linejoin': 'round' }));
+    svg.appendChild(S('path', { d: (o.flat ? 'M' + xy.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join('L') : monoPath(xy)), fill: 'none', stroke: o.color || C.main, 'stroke-width': thick, 'stroke-linecap': 'butt', 'stroke-linejoin': 'round' }));
     // ribbon tail: a small notch cut into the start of the line
     if (!o.flat) { var s = xy[0], ang = Math.atan2(xy[1][1] - s[1], xy[1][0] - s[0]) * 180 / Math.PI;
     svg.appendChild(S('path', { d: 'M-2,' + (-thick / 2 - 2) + 'L' + (thick * 0.55) + ',0L-2,' + (thick / 2 + 2) + 'L' + (-thick) + ',' + (thick / 2 + 2) + 'L' + (-thick) + ',' + (-thick / 2 - 2) + 'Z', fill: '#fff', transform: 'translate(' + s[0].toFixed(1) + ',' + s[1].toFixed(1) + ') rotate(' + ang.toFixed(1) + ')' })); }
@@ -234,7 +278,7 @@
     var Y = function (v) { return mT + (1 - v / top) * (H - mT - mB); };
     var svg = S('svg', { viewBox: '0 0 ' + W + ' ' + H, height: H, role: 'img', 'aria-label': o.summary });
     ticks.forEach(function (t) {
-      svg.appendChild(S('line', { x1: mL, x2: W - mR, y1: Y(t), y2: Y(t), stroke: t === 0 ? C.navy : C.rule, 'stroke-width': t === 0 ? 1.5 : 1 }));
+      svg.appendChild(S('line', { x1: mL, x2: W - mR, y1: Y(t), y2: Y(t), stroke: t === 0 ? C.quiet : '#e8ecf2', 'stroke-width': 1 }));
       if (t > 0) svg.appendChild(S('text', { x: mL - 6, y: Y(t) + 4, 'text-anchor': 'end' }, short(t)));
     });
     var band = (W - mL - mR) / cats.length, bw = Math.min(o.maxBar || 46, band * (o.grouped ? 0.8 : 0.72));
@@ -246,14 +290,14 @@
         var w1 = bw / c.parts.length;
         c.parts.forEach(function (p, j) {
           var h = Y(0) - Y(p.v);
-          g.appendChild(S('rect', { x: cx - bw / 2 + j * w1 + 1, y: Y(p.v), width: w1 - 2, height: Math.max(h, 0), fill: p.color }));
+          g.appendChild(S('rect', { x: cx - bw / 2 + j * w1 + 1, y: Y(p.v), width: w1 - 2, height: Math.max(h, 0), fill: p.color, rx: 1.5 }));
           g.appendChild(S('text', { x: cx - bw / 2 + (j + 0.5) * w1, y: Y(p.v) - 6, 'text-anchor': 'middle', 'class': 'strong' }, (p.approx ? 'about ' : '') + fmt(p.v)));
         });
       } else {
         c.parts.forEach(function (p) {
           var h = Y(0) - Y(p.v); if (h <= 0) return;
           yy -= h;
-          g.appendChild(S('rect', { x: cx - bw / 2, y: yy, width: bw, height: Math.max(h - (yy + h < Y(0) - 0.5 ? 1 : 0), 0.5), fill: c.dim ? C.quiet : p.color }));
+          g.appendChild(S('rect', { x: cx - bw / 2, y: yy, width: bw, height: Math.max(h - (yy + h < Y(0) - 0.5 ? 1 : 0), 0.5), fill: c.dim ? C.pale : p.color, rx: 1.5 }));
         });
         if (o.directLabels && tot[i] > 0) g.appendChild(S('text', { x: cx, y: yy - 5, 'text-anchor': 'middle', 'class': 'strong' }, fmt(tot[i])));
       }
@@ -309,15 +353,16 @@
     return a && b ? cmp(a[key], b[key], p, { small: small, cb: [a.from, a.to], pb: [b.from, b.to], fmt: aboutFmt(b) }) : '';
   }
   function webBehind() { return D.web.mode === 'daily' && D.web.behind ? 'Website figures run through ' + dayMonth(D.web.through) + '.' : ''; }
-  /* colours for a run of days: this period navy, the comparison sky, the rest grey */
+  /* colours for a run of days: this period in the tab's colour, the comparison in a lighter step of it, the rest grey */
   function dayColor(d, p) {
     var a = per(p), b = PREV[p] ? per(PREV[p]) : null;
-    if (p === 'm' || p === 'launch' || p === 'all') return C.navy;
-    return inRange(d, a[0], a[1]) ? C.navy : b && inRange(d, b[0], b[1]) ? C.sky : C.quiet;
+    if (p === 'm' || p === 'launch' || p === 'all') return C.main;
+    return inRange(d, a[0], a[1]) ? C.main : b && inRange(d, b[0], b[1]) ? C.soft : C.pale;
   }
   function dayLegend(p) {
-    if (p === 'd1') return '<span><i class="sw" style="background:' + C.navy + '"></i>Yesterday</span><span><i class="sw" style="background:' + C.sky + '"></i>The day before</span><span><i class="sw" style="background:' + C.quiet + '"></i>Earlier days</span>';
-    if (p === 'w7') return '<span><i class="sw" style="background:' + C.navy + '"></i>Last 7 days</span><span><i class="sw" style="background:' + C.sky + '"></i>The 7 days before</span>';
+    var key = function (c, t) { return '<span><i class="sw" style="background:' + c + '"></i>' + t + '</span>'; };
+    if (p === 'd1') return key(C.main, 'Yesterday') + key(C.soft, 'The day before') + key(C.pale, 'Earlier days');
+    if (p === 'w7') return key(C.main, 'Last 7 days') + key(C.soft, 'The 7 days before');
     return '';
   }
   function chartFrom(p) { return p === 'd1' || p === 'w7' ? per('p7')[0] : per(p)[0]; }
@@ -326,32 +371,31 @@
   /* ---------- the week's recommendations (focus.json, written by hand each Monday) ---------- */
   function focusWeek() { return 'Week of ' + range(D.focus.week, D.focus.to); }
   function ideaHTML(it, n) {
-    return '<li class="idea">' + (n ? '<span class="idea-n" aria-hidden="true">' + n + '</span>' : '') +
-      '<h4>' + esc(it.title) + '</h4><p class="idea-when">' + esc(it.when) + '</p><p>' + esc(it.do) + '</p>' +
-      (it.say ? '<p class="idea-say"><span>' + esc(it.say[0]) + '</span>' + esc(it.say[1]) + '</p>' : '') +
-      '<p class="idea-why"><b>Why:</b> ' + esc(it.why) + '</p></li>';
+    return '<li class="idea"><details><summary>' + (n ? '<span class="idea-n" aria-hidden="true">' + n + '</span>' : '') +
+      '<span class="idea-head"><b>' + esc(it.title) + '</b><span class="idea-meta"><span class="tag">' + esc(it.kind) + '</span><span class="idea-when">' + esc(it.when) + '</span></span></span>' +
+      '<svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>' +
+      '<div class="idea-body"><p>' + esc(it.do) + '</p>' + (it.say ? '<p class="idea-say"><span>' + esc(it.say[0]) + '</span>' + esc(it.say[1]) + '</p>' : '') +
+      '<p class="idea-why"><b>Why:</b> ' + esc(it.why) + '</p></div></details></li>';
   }
-  function focusHTML() {
+  function focusBox(title, list, numbered) {
+    return '<aside class="focus" aria-labelledby="focus-h"><div class="focus-top"><h3 id="focus-h">' + title + '</h3><p>' + focusWeek() + '</p></div>' +
+      '<' + (numbered ? 'ol' : 'ul') + ' class="ideas">' + list.map(function (it, i) { return ideaHTML(it, numbered ? i + 1 : 0); }).join('') + '</' + (numbered ? 'ol' : 'ul') + '>' +
+      '<p class="focus-foot">Tap an idea for the how and the why.</p></aside>';
+  }
+  /* front page: one more idea for each area, and the dates ahead */
+  function moreIdeas() {
     if (!D.focus) return '';
     var f = D.focus;
-    return '<section class="focus" aria-labelledby="focus-h"><div class="focus-top"><h3 id="focus-h">What to focus on</h3><p>' + focusWeek() + '</p></div>' +
-      '<ol class="ideas three">' + f.priorities.map(function (it, i) { return ideaHTML(it, i + 1); }).join('') + '</ol>' +
-      '<div class="focus-more"><div><h4>One more idea for each area</h4><ul class="focus-links">' + TABS.filter(function (t) { return f.tabs[t[0]]; }).map(function (t) {
+    return '<div class="cols c21"><section class="card"><h3>One more idea for each area</h3><ul class="focus-links">' + TABS.filter(function (t) { return f.tabs[t[0]]; }).map(function (t) {
         var it = f.tabs[t[0]].filter(function (x) { return x.front; })[0] || f.tabs[t[0]][0];
-        return '<li><button type="button" data-goto="' + t[0] + '"><b>' + esc(t[1]) + '</b><span>' + esc(it.title) + '</span></button></li>';
-      }).join('') + '</ul></div>' +
-      (f.dates && f.dates.length ? '<div><h4>Dates to get ready for</h4><ul class="focus-dates">' + f.dates.map(function (x) { return '<li><b>' + esc(x.day) + '</b><span>' + esc(x.what) + '</span></li>'; }).join('') + '</ul></div>' : '') +
-      '</div></section>';
+        return '<li><button type="button" data-goto="' + t[0] + '"><span class="chip ' + AREA[t[0]] + '">' + icon(t[0]) + '</span><span class="fl-t"><b>' + esc(it.title) + '</b><small>' + esc(t[1]) + ', ' + esc(it.when.charAt(0).toLowerCase() === it.when.charAt(0) || /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February)/.test(it.when) ? it.when : it.when.charAt(0).toLowerCase() + it.when.slice(1)) + '</small></span></button></li>';
+      }).join('') + '</ul><button type="button" class="text-btn show-all">Show all the areas</button></section>' +
+      (f.dates && f.dates.length ? '<section class="card"><h3>Dates to get ready for</h3><ul class="focus-dates">' + f.dates.map(function (x) { return '<li><b>' + esc(x.day) + '</b><span>' + esc(x.what) + '</span></li>'; }).join('') + '</ul></section>' : '') + '</div>';
   }
-  /* On every other tab the ideas come right after the headline figures, before the detail. */
-  function addIdeas(body) {
-    var list = D.focus && D.focus.tabs[state.tab];
-    if (!list) return;
-    var box = T('section', 'focus'), at = body.querySelector('.tiles') || body.querySelector('.hero');
-    box.innerHTML = '<div class="focus-top"><h3>Ideas for the week</h3><p>' + focusWeek() + '</p></div><ul class="ideas ' + (list.length === 4 ? 'four' : 'three') + '">' + list.map(function (it) { return ideaHTML(it); }).join('') + '</ul>';
-    while (at && at.parentNode !== body) at = at.parentNode;
-    if (at) body.insertBefore(box, at.nextSibling); else body.appendChild(box);
-  }
+  /* The ideas sit in the same place on every tab: beside the big number. */
+  function ideasFor() { return !D.focus ? null : state.tab === 'overview' ? D.focus.priorities : D.focus.tabs[state.tab]; }
+  function heroOpen() { return '<div class="hero' + (ideasFor() ? ' with-ideas' : '') + '">'; }
+  function ideasBox() { var l = ideasFor(), home = state.tab === 'overview'; return l ? focusBox(home ? 'What to focus on' : 'Ideas for the week', l, home) : ''; }
 
   /* ---------- Overview ---------- */
   function growing() {
@@ -379,13 +423,12 @@
     list.sort(function (x, y) { return (y.own - x.own) || y.r - x.r; });
     list.slice(0, 4).forEach(function (x) {
       var ab = x.approx ? 'about ' : '';
-      out.push(x.subject(ab + fmt(x.cur)) + ' ' + nowPhrase(x.p) + (x.p === 'd1'
-        ? ', up from ' + fmt(x.prev) + ' ' + prevPhrase(x.p) + '.'
-        : ', ' + Math.round((x.cur - x.prev) / x.prev * 100) + '% more than the ' + ab + fmt(x.prev) + ' in ' + prevPhrase(x.p) + '.'));
+      out.push({ up: x.p === 'd1' ? '+' + fmt(x.cur - x.prev) : '+' + Math.round((x.cur - x.prev) / x.prev * 100) + '%',
+        text: x.subject(ab + fmt(x.cur)) + ' ' + nowPhrase(x.p) + '.', from: cap1(ab) + fmt(x.prev) + ' in ' + prevPhrase(x.p) + '.' });
     });
     if (!out.length && p !== 'all') {
       var w = W(p);
-      out.push(cap1(nowPhrase(p)) + ' we added ' + plural(w.new_pledgers, 'person or organisation who pledged', 'people and organisations who pledged') + ', ' + plural(w.stories, 'kindness story', 'kindness stories') + ' and ' + plural(soc('new_followers', p) || 0, 'new follower', 'new followers') + '.');
+      out.push({ text: cap1(nowPhrase(p)) + ' we added ' + plural(w.new_pledgers, 'person or organisation who pledged', 'people and organisations who pledged') + ', ' + plural(w.stories, 'kindness story', 'kindness stories') + ' and ' + plural(soc('new_followers', p) || 0, 'new follower', 'new followers') + '.' });
     }
     return out;
   }
@@ -419,42 +462,39 @@
     return out;
   }
   function overview(el) {
-    var p = P(), w = W(p), q = Wq(p), all = W('all'), m = D.meta, tiles = [];
+    var p = P(), w = W(p), q = Wq(p), all = W('all'), m = D.meta, people = [], channels = [], sq = PREV[p], yt = D.social.youtube, su = D.signups, MG = HUES.people[0], SK = HUES.channels[0];
     var c = function (key) { return q ? cmp(w[key], q[key], p, { small: true }) : ''; };
-    tiles.push(tile({ label: 'Acts of kindness pledged', value: bigHTML(all.acts_total),
+    var weekly = function (key) { return D.social.weekly.slice(-8).map(function (x) { var v = 0; D.social.accounts.forEach(function (a) { v += socKey(x.accounts[a.id], key); }); return v; }); };
+    people.push(tile({ go: 'pledges', label: 'Acts of kindness pledged', value: bigHTML(all.acts_total), line: 'All time',
       cap: 'All time. Individuals ' + fmt(all.acts_individuals) + ', institutions ' + big(all.acts_institutions) + '.' }));
-    tiles.push(tile({ label: 'Countries and territories', value: fmt(all.countries), added: added(w.new_countries, p, { small: true, none: 'No new countries' }), cmp: c('new_countries'),
+    people.push(tile({ go: 'pledges', label: 'Countries and territories', value: fmt(all.countries), added: added(w.new_countries, p, { small: true, none: 'No new countries' }), cmp: c('new_countries'),
       cap: 'With at least one pledge. The plus counts first pledges from a country.' }));
+    people.push(tile({ go: 'signups', label: 'Ambassadors', value: fmt(su.totals.ambassadors), added: added(signupSum('amb', p), p, { small: true, none: 'No new ambassadors' }), cmp: signupCmp('amb', p, true), cap: 'From ' + fmt(su.countries) + ' countries and territories.' }));
+    people.push(tile({ go: 'signups', label: 'Partners on our website', value: fmt(su.site.all), line: fmt(su.site.orgs) + ' organisations and ' + fmt(su.site.towns) + ' towns', cap: 'Everyone approved for the partner page today.' }));
     if (D.web.mode === 'daily') {
       var wa = D.web.windows.all, wp = webWin(p);
-      tiles.push(tile({ label: 'Website visits', value: fmt(wa.visits), approx: wa.approx, added: wp ? added(wp.visits, p, { small: true, approx: wp.approx, b: [wp.from, wp.to], none: 'No visits' }) : '', cmp: webCmp('visits', p, true),
-        cap: 'Since ' + dayMonth(wa.from) + ', on both websites. ' + webBehind() }));
-    } else tiles.push(tile({ label: 'Website visits', value: fmt(D.web.all.visits), approx: true, cap: cap1(range(D.web.all.from, D.web.all.to)) + '. Website figures run through ' + dayMonth(D.web.through) + '.' }));
-    var sq = PREV[p];
-    tiles.push(tile({ label: 'Times our posts were shown', value: fmt(soc('impressions', 'all')), added: added(soc('impressions', p), p, { small: true, none: 'No posts shown' }), cmp: sq ? cmp(soc('impressions', p), soc('impressions', sq), p, { small: true }) : '',
-      cap: 'On social media, since ' + dayMonth(D.social.weekly[0].wk) + '.' }));
-    tiles.push(tile({ label: 'New followers', value: fmt(soc('new_followers', 'all')), added: added(soc('new_followers', p), p, { small: true, none: 'No new followers' }), cmp: sq ? cmp(soc('new_followers', p), soc('new_followers', sq), p, { small: true }) : '',
-      cap: 'Gained across our social accounts since ' + dayMonth(D.social.weekly[0].wk) + '.' }));
-    var yt = D.social.youtube, su = D.signups;
-    tiles.push(tile({ label: 'YouTube views', value: fmt(yt.latest.views), cmp: ytGrowth(true), cap: 'All time, on our Kindness Forward channel. Read on ' + dayMonth(yt.latest.date) + '.' }));
-    tiles.push(tile({ label: 'Ambassadors', value: fmt(su.totals.ambassadors), added: added(signupSum('amb', p), p, { small: true, none: 'No new ambassadors' }), cmp: signupCmp('amb', p, true), cap: 'From ' + fmt(su.countries) + ' countries and territories.' }));
-    tiles.push(tile({ label: 'Partners on our website', value: fmt(su.site.all), cap: fmt(su.site.orgs) + ' organisations and ' + fmt(su.site.towns) + ' towns, on the partner page today.' }));
+      channels.push(tile({ go: 'website', label: 'Website visits', value: fmt(wa.visits), approx: wa.approx, added: wp ? added(wp.visits, p, { small: true, approx: wp.approx, b: [wp.from, wp.to], none: 'No visits' }) : '', cmp: webCmp('visits', p, true),
+        spark: spark(byWeek(D.web.days.map(function (x) { return { d: x.d, v: x.visits }; }), 8), SK, 'Website visits in each of the latest full weeks'), cap: 'Since ' + dayMonth(wa.from) + ', on both websites. ' + webBehind() }));
+    } else channels.push(tile({ go: 'website', label: 'Website visits', value: fmt(D.web.all.visits), approx: true, cap: cap1(range(D.web.all.from, D.web.all.to)) + '. Website figures run through ' + dayMonth(D.web.through) + '.' }));
+    channels.push(tile({ go: 'social', label: 'Times our posts were shown', value: fmt(soc('impressions', 'all')), added: added(soc('impressions', p), p, { small: true, none: 'No posts shown' }), cmp: sq ? cmp(soc('impressions', p), soc('impressions', sq), p, { small: true }) : '',
+      spark: spark(weekly('impressions'), SK, 'Times our posts were shown in each of the latest weeks'), cap: 'On social media, since ' + dayMonth(D.social.weekly[0].wk) + '. One person can see a post several times.' }));
+    channels.push(tile({ go: 'social', label: 'New followers', value: fmt(soc('new_followers', 'all')), added: added(soc('new_followers', p), p, { small: true, none: 'No new followers' }), cmp: sq ? cmp(soc('new_followers', p), soc('new_followers', sq), p, { small: true }) : '',
+      spark: spark(weekly('new_followers'), SK, 'New followers in each of the latest weeks'), cap: 'Gained across our social accounts since ' + dayMonth(D.social.weekly[0].wk) + '.' }));
+    channels.push(tile({ go: 'youtube', label: 'YouTube views', value: fmt(yt.latest.views), cmp: ytGrowth(true), cap: 'All time, on our Kindness Forward channel. Read on ' + dayMonth(yt.latest.date) + '.' }));
     var pts = pledgeSeries(), first = pts[0], last = pts[pts.length - 1], g = growing();
     var summary = 'Pledges registered, running total: from ' + fmt(first.v) + ' on ' + dayMonth(first.d) + ' to ' + fmt(last.v) + ' on ' + dayMonth(last.d) + '.';
+    var group = function (cls, title, list) { return '<section class="card group ' + cls + '"><h3>' + title + '</h3>' + tiles4(list, 'two') + '</section>'; };
     el.innerHTML =
-      '<div class="hero">' +
-        lead({ label: 'People and organisations who have pledged', value: fmt(all.pledgers), added: added(w.new_pledgers, p, { none: 'No new pledges' }), cmp: q ? cmp(w.new_pledgers, q.new_pledgers, p) : '',
-          cap: plural(all.individuals, 'individual', 'individuals') + ' and ' + plural(all.institutions, 'institution', 'institutions') + ', in ' + plural(all.pledge_entries, 'pledge', 'pledges') + '. Some pledged more than once.' }) +
-        '<div class="block"><h3>Pledges registered, running total</h3><div class="sub">' + (p === 'all' ? 'All time, through ' + dayMonth(m.through) : chartWords(p)) + '. Each pledge is one entry on our website.</div>' +
-        '<div class="chart" id="ov-ribbon"></div><p class="summary">' + summary + '</p></div>' +
-      '</div>' +
-      focusHTML() +
-      '<div class="tiles four">' + tiles.join('') + '</div>' +
-      '<div class="moved"><h3>What is growing</h3>' + (g.length ? '<div class="moved-cols n' + Math.min(g.length, 4) + '">' + g.map(function (s) { return '<p>' + esc(s) + '</p>'; }).join('') + '</div>' : '') +
-      '<p class="moved-note">This box lists what rose. Every comparison, higher or lower, is on the tabs.</p></div>' +
-      '<div id="ov-posts"></div>';
+      main(lead({ label: 'People and organisations who have pledged', value: fmt(all.pledgers), added: added(w.new_pledgers, p, { none: 'No new pledges' }), cmp: q ? cmp(w.new_pledgers, q.new_pledgers, p) : '',
+          line: fmt(all.individuals) + ' people and ' + fmt(all.institutions) + ' institutions', cap: 'They made ' + plural(all.pledge_entries, 'pledge', 'pledges') + '. Some pledged more than once.' }),
+        { title: 'Pledges, running total', sub: p === 'all' ? 'All time, through ' + dayMonth(m.through) : chartWords(p), note: 'Each pledge is one entry on our website. ' + summary, chart: 'ov-ribbon' }) +
+      '<div class="cols c2 even">' + group('people', 'People', people) + group('channels', 'Our channels', channels) + '</div>' +
+      '<div id="ov-posts"></div>' +
+      moreIdeas() +
+      (g.length ? '<section class="card moved"><h3>What is growing' + note('What is growing', 'This box lists what rose. Every comparison, higher or lower, is on the tabs.') + '</h3><div class="moved-cols n' + Math.min(g.length, 4) + '">' + g.map(function (x) {
+        return '<div>' + (x.up ? '<div class="up">' + x.up + '</div>' : '') + '<p>' + esc(x.text) + '</p>' + (x.from ? '<p class="from">' + esc(x.from) + '</p>' : '') + '</div>'; }).join('') + '</div></section>' : '');
     postsSection($('ov-posts'), 4, true);
-    ribbon($('ov-ribbon'), pts, { height: 262, zero: p === 'all', markers: m.events, endLabel: fmt(last.v), summary: summary, xLabels: xLabelsFor(pts) });
+    ribbon($('ov-ribbon'), pts, { height: 236, zero: p === 'all', markers: m.events, endLabel: fmt(last.v), summary: summary, xLabels: xLabelsFor(pts) });
   }
 
   /* ---------- Pledges ---------- */
@@ -462,18 +502,17 @@
     var w = W(), q = Wq(), p = P(), pl = D.pledges, m = D.meta, now = nowPhrase(p);
     var c = function (key, small) { return q ? cmp(w[key], q[key], p, { small: small }) : ''; };
     var instP = p === 'all' || p === 'launch' ? p : 'launch', typeP = pl.institution_types[p] ? p : 'launch', ctryP = pl.countries_top[p] ? p : 'w7';
-    var inWords = p === 'all' ? '' : ' ' + now;
     var tiles = [
-      tile({ label: 'Institutions that pledged' + inWords, value: fmt(w.institutions), cmp: c('institutions', true), cap: 'Organisations, companies, schools and towns, counted once each.' }),
-      tile({ label: 'Acts pledged by individuals' + inWords, value: fmt(w.acts_individuals), cmp: c('acts_individuals', true), cap: 'The numbers individuals promised, added together.' }),
-      tile({ label: 'Acts pledged by institutions', value: bigHTML(W(instP).acts_institutions), cap: (instP === 'launch' ? 'Since ' + launchWords() + '. ' : 'All time. ') + (instP !== p ? 'Institutions pledge in large single entries, so this is shown for the whole season.' : 'The numbers institutions promised, added together.') }),
-      tile({ label: 'Countries and territories' + inWords, value: fmt(w.countries), cmp: c('countries', true), cap: 'With at least one pledge ' + now + '.' }),
-      tile({ label: 'Kindness stories shared' + inWords, value: fmt(w.stories), cmp: c('stories', true), cap: 'Stories people posted on our website.' })
+      tile({ when: p, label: 'Institutions that pledged', value: fmt(w.institutions), cmp: c('institutions', true), cap: 'Organisations, companies, schools and towns, counted once each.' }),
+      tile({ when: p, label: 'Acts pledged by individuals', value: fmt(w.acts_individuals), cmp: c('acts_individuals', true), cap: 'The numbers individuals promised, added together.' }),
+      tile({ label: 'Acts pledged by institutions', value: bigHTML(W(instP).acts_institutions), line: instP === 'launch' ? 'Since ' + launchWords() : 'All time', cap: (instP === 'launch' ? 'Since ' + launchWords() + '. ' : 'All time. ') + (instP !== p ? 'Institutions pledge in large single entries, so this is shown for the whole season.' : 'The numbers institutions promised, added together.') }),
+      tile({ when: p, label: 'Countries and territories', value: fmt(w.countries), cmp: c('countries', true), cap: 'With at least one pledge ' + now + '.' }),
+      tile({ when: p, label: 'Kindness stories shared', value: fmt(w.stories), cmp: c('stories', true), cap: 'Stories people posted on our website.' })
     ];
     var chartTitle, chartSub, legend, summary, cats;
     if (p === 'd1' || p === 'w7' || p === 'm') {
       var from = chartFrom(p);
-      chartTitle = 'Pledges each day'; chartSub = chartWords(p) + '.'; legend = dayLegend(p);
+      chartTitle = 'Pledges each day'; chartSub = chartWords(p); legend = dayLegend(p);
       cats = pl.daily.filter(function (x) { return x.d >= from; }).map(function (x) {
         var n = x.ind + x.org;
         return { label: dayMon(x.d), parts: [{ v: n, color: dayColor(x.d, p) }], marker: eventOn(x.d), tip: '<b>' + dayMonth(x.d) + '</b>' + plural(n, 'pledge', 'pledges') };
@@ -482,9 +521,9 @@
     } else {
       var weeks = pl.weekly.filter(function (x) { return p === 'all' || addDays(x.wk, 6) >= m.launch; });
       chartTitle = 'Pledges each week'; chartSub = (p === 'all' ? 'Since the first pledge in ' + monthName(pl.first_pledge_day) + ' ' + pl.first_pledge_day.slice(0, 4) : 'Since the week of ' + launchWords()) + '. Weeks run Monday to Sunday.';
-      legend = '<span><i class="sw" style="background:' + C.navy + '"></i>Individuals</span><span><i class="sw" style="background:' + C.orange + '"></i>Institutions</span>';
+      legend = '<span><i class="sw" style="background:' + C.main + '"></i>Individuals</span><span><i class="sw" style="background:' + C.navy + '"></i>Institutions</span>';
       cats = weeks.map(function (x) {
-        return { label: dayMon(x.wk), parts: [{ v: x.ind, color: C.navy }, { v: x.org, color: C.orange }], marker: eventInWeek(x.wk),
+        return { label: dayMon(x.wk), parts: [{ v: x.ind, color: C.main }, { v: x.org, color: C.navy }], marker: eventInWeek(x.wk),
           tip: '<b>Week of ' + dayMonth(x.wk) + (x.partial ? ', so far' : '') + '</b>' + plural(x.ind, 'pledge', 'pledges') + ' from individuals<br>' + fmt(x.org) + ' from institutions' };
       });
       var bestW = weeks.reduce(function (a, x) { return x.ind + x.org > a.ind + a.org ? x : a; });
@@ -494,15 +533,13 @@
     var types = pl.institution_types[typeP] || {}, tn = { company: 'Companies', faith: 'Faith groups', municipality: 'Towns and cities', nonprofit: 'Nonprofits', school: 'Schools', other: 'Other', 'not given': 'Type not given' };
     var trows = Object.keys(types).map(function (k) { return [tn[k] || cap1(k), types[k]]; }).sort(function (a, b) { return (a[0] === 'Type not given') - (b[0] === 'Type not given') || b[1] - a[1]; });
     el.innerHTML =
-      '<div class="hero">' +
-        lead({ label: p === 'all' ? 'Individuals who have pledged' : 'Individuals who pledged ' + now, value: fmt(w.individuals), cmp: c('individuals'),
-          cap: 'Each person is counted once. Together with institutions they made ' + plural(w.pledge_entries, 'pledge', 'pledges') + ' ' + now + '.' }) +
-        '<div class="block"><h3>' + chartTitle + '</h3><div class="sub">' + chartSub + '</div>' + (legend ? '<div class="legend">' + legend + '</div>' : '') + '<div class="chart" id="pl-cols"></div><p class="summary">' + summary + '</p></div>' +
-      '</div>' +
-      '<div class="tiles">' + tiles.join('') + '</div>' +
+      main(lead({ label: p === 'all' ? 'Individuals who have pledged' : 'Individuals who pledged ' + now, value: fmt(w.individuals), cmp: c('individuals'), line: plural(w.pledge_entries, 'pledge', 'pledges') + ' with institutions',
+          cap: 'Each person is counted once. Together with institutions they made ' + plural(w.pledge_entries, 'pledge', 'pledges') + ' ' + now + '.' }),
+        { title: chartTitle, sub: chartSub, legend: legend, chart: 'pl-cols', summary: summary }) +
+      tiles4(tiles) +
       '<div class="cols c2">' +
-        '<div class="block"><h3>Where pledges come from</h3><div class="sub">The ten countries and territories with the most pledges ' + nowPhrase(ctryP) + '.</div>' + bars(cp.map(function (r) { return [r.country, r.pledges]; })) + '</div>' +
-        '<div class="block"><h3>Kinds of institution</h3><div class="sub">' + (typeP === 'all' ? 'All institutions that have pledged.' : 'Institutions that pledged ' + nowPhrase(typeP) + '.') + '</div>' + bars(trows, C.orange, 'Type not given') + '</div>' +
+        card('Where pledges come from', 'The ten countries and territories with the most pledges ' + nowPhrase(ctryP) + '.', bars(cp.map(function (r) { return [r.country, r.pledges]; }))) +
+        card('Kinds of institution', typeP === 'all' ? 'All institutions that have pledged.' : 'Institutions that pledged ' + nowPhrase(typeP) + '.', bars(trows, '#dfe4ee', 'Type not given')) +
       '</div>';
     columns($('pl-cols'), cats, { height: 235, summary: summary, directLabels: cats.length <= 16, labelWidth: 58 });
   }
@@ -520,15 +557,15 @@
     var hub = t.hub_orgs + t.hub_ambassadors, cats, title, sub, summary, key = function (x) { return x.amb + x.org; };
     var tiles = [
       tile({ label: 'Organisations that pledged', value: fmt(t.orgs), added: added(signupSum('org', p), p, { small: true, none: 'No new organisations' }), cmp: signupCmp('org', p, true), cap: 'Counted once each, on the day of their first pledge.' }),
-      tile({ label: 'Partners on our website', value: fmt(su.site.all), cap: fmt(su.site.orgs) + ' organisations and ' + fmt(su.site.towns) + ' towns, on the partner page today.' }),
+      tile({ label: 'Partners on our website', value: fmt(su.site.all), line: fmt(su.site.orgs) + ' organisations and ' + fmt(su.site.towns) + ' towns', cap: 'Everyone approved for the partner page today.' }),
       tile({ label: 'Partners Hub accounts', value: fmt(hub), added: added(signupSum('hub', p), p, { small: true, none: 'No new accounts' }), cap: fmt(t.hub_orgs) + ' organisations and ' + fmt(t.hub_ambassadors) + ' ambassadors. ' + fmt(t.hub_signed_in) + ' have signed in.' }),
       tile({ label: 'Accounts on our website', value: fmt(acc.all.accounts), added: added(acc[p].accounts, p, { small: true, none: 'No new accounts' }), cmp: Wq(p) ? cmp(acc[p].accounts, Wq(p).accounts, p, { small: true }) : '', cap: 'People who created an account with us.' })
     ];
     var tipOf = function (head, x) { return '<b>' + head + '</b>' + plural(x.amb, 'ambassador', 'ambassadors') + '<br>' + plural(x.org, 'organisation', 'organisations'); };
-    var parts = function (x) { return [{ v: x.amb, color: C.navy }, { v: x.org, color: C.orange }]; };
+    var parts = function (x) { return [{ v: x.amb, color: C.main }, { v: x.org, color: C.navy }]; };
     if (p === 'd1' || p === 'w7' || p === 'm') {
       var from = chartFrom(p), days = su.daily.filter(function (x) { return x.d >= from; });
-      title = 'New sign-ups each day'; sub = chartWords(p) + '.';
+      title = 'New sign-ups each day'; sub = chartWords(p);
       cats = days.map(function (x) { return { label: dayMon(x.d), parts: parts(x), marker: eventOn(x.d), tip: tipOf(dayMonth(x.d), x) }; });
       var bd = days.reduce(function (a, x) { return key(x) > key(a) ? x : a; });
       summary = key(bd) ? 'The busiest of these days was ' + dayMonth(bd.d) + ', with ' + plural(key(bd), 'sign-up', 'sign-ups') + '.' : 'No sign-ups on these days.';
@@ -546,18 +583,16 @@
       summary = 'The busiest week began on ' + dayMonth(bw.wk) + ', with ' + plural(key(bw), 'sign-up', 'sign-ups') + '.';
     }
     el.innerHTML =
-      '<div class="hero">' +
-        lead({ label: 'Ambassadors', value: fmt(t.ambassadors), added: added(signupSum('amb', p), p, { none: 'No new ambassadors' }), cmp: signupCmp('amb', p),
-          cap: 'From ' + fmt(su.countries) + ' countries and territories. ' + fmt(t.ambassadors_copied) + ' of them were already on our list when it moved to the website on 4 November, so they are in the total and not in any day or month.' }) +
-        '<div class="block"><h3>' + title + '</h3><div class="sub">' + sub + '</div><div class="legend"><span><i class="sw" style="background:' + C.navy + '"></i>Ambassadors</span><span><i class="sw" style="background:' + C.orange + '"></i>Organisations that pledged</span></div><div class="chart" id="su-cols"></div><p class="summary">' + summary + '</p></div>' +
-      '</div>' +
-      '<div class="tiles">' + tiles.join('') + '</div>' +
+      main(lead({ label: 'Ambassadors', value: fmt(t.ambassadors), added: added(signupSum('amb', p), p, { none: 'No new ambassadors' }), cmp: signupCmp('amb', p), line: 'From ' + fmt(su.countries) + ' countries and territories',
+          cap: fmt(t.ambassadors_copied) + ' of them were already on our list when it moved to the website on 4 November, so they are in the total and not in any day or month.' }),
+        { title: title, sub: sub, legend: '<span><i class="sw" style="background:' + C.main + '"></i>Ambassadors</span><span><i class="sw" style="background:' + C.navy + '"></i>Organisations that pledged</span>', chart: 'su-cols', summary: summary }) +
+      tiles4(tiles) +
       '<div class="cols c2">' +
-        '<div class="block"><h3>Where our ambassadors are</h3><div class="sub">The ten countries and territories with the most ambassadors, all time.</div>' + bars(su.places) + '</div>' +
-        '<div class="block"><h3>Why the totals differ</h3><div class="sub">Each list answers its own question.</div><ul class="plain-list">' +
+        card('Where our ambassadors are', 'The ten countries and territories with the most ambassadors, all time.', bars(su.places)) +
+        card('Why the totals differ', 'Each list answers its own question.', '<ul class="plain-list">' +
           '<li><b>Partners on our website: ' + fmt(su.site.all) + '</b><span>Everyone approved for the partner page. It includes the ' + fmt(su.site.towns) + ' towns of Puerto Rico and partners our team added.</span></li>' +
           '<li><b>Organisations that pledged: ' + fmt(t.orgs) + '</b><span>Those that filled in the pledge form on our website themselves.</span></li>' +
-          '<li><b>Partners Hub accounts: ' + fmt(hub) + '</b><span>Those with their own page for posts, kits and ideas.</span></li></ul></div>' +
+          '<li><b>Partners Hub accounts: ' + fmt(hub) + '</b><span>Those with their own page for posts, kits and ideas.</span></li></ul>') +
       '</div>';
     columns($('su-cols'), cats, { height: 235, summary: summary, directLabels: cats.length <= 16, labelWidth: 58 });
   }
@@ -566,17 +601,14 @@
   function website(el) {
     var w = D.web, p = P(), m = D.meta, tiles = [];
     var conv = function (pl, vis) { return (Math.round(1000 * pl / vis) / 10).toLocaleString('en-GB') + '%'; };
-    var foot = '<p class="cap" style="margin-top:24px;max-width:90ch">A visit is counted each time someone arrives from elsewhere or directly. It counts visits, not unique people.</p>';
     if (w.mode === 'monthly') {
       var months = w.months, summary = months.map(function (x) { return monthName(x.month) + ': about ' + fmt(x.views) + ' page views and ' + fmt(x.visits) + ' visits'; }).join('. ') + '.';
       months.forEach(function (x) { tiles.push(tile({ label: 'Visits in ' + monthName(x.month), value: fmt(x.visits), approx: true, cap: 'With about ' + fmt(x.views) + ' page views.' })); });
-      el.innerHTML = '<div class="hero">' + lead({ label: 'Page views in ' + monthName(w.all.from) + ' and ' + monthName(w.all.to), value: fmt(w.all.views), approx: true,
-        cap: 'Website figures run through ' + fullDate(w.through) + ' and are read month by month for now, so the period control does not change them.' }) +
-        '<div class="block"><h3>Page views and visits by month</h3><div class="sub">Both websites together. Counted in real browsers, so close estimates.</div>' +
-        '<div class="legend"><span><i class="sw" style="background:' + C.navy + '"></i>Page views</span><span><i class="sw" style="background:' + C.orange + '"></i>Visits</span></div>' +
-        '<div class="chart" id="web-chart"></div><p class="summary">' + summary + '</p></div></div><div class="tiles">' + tiles.join('') + '</div>' + foot;
+      el.innerHTML = main(lead({ label: 'Page views in ' + monthName(w.all.from) + ' and ' + monthName(w.all.to), value: fmt(w.all.views), approx: true,
+          cap: 'Website figures run through ' + fullDate(w.through) + ' and are read month by month for now, so the period control does not change them.' }),
+        { title: 'Page views and visits by month', sub: 'Both websites together', note: 'Counted in real browsers, so close estimates.', legend: '<span><i class="sw" style="background:' + C.main + '"></i>Page views</span><span><i class="sw" style="background:' + C.navy + '"></i>Visits</span>', chart: 'web-chart', summary: summary }) + tiles4(tiles);
       columns($('web-chart'), months.map(function (x) {
-        return { label: monthName(x.month) + ' ' + x.month.slice(0, 4), parts: [{ v: x.views, color: C.navy, approx: true }, { v: x.visits, color: C.orange, approx: true }],
+        return { label: monthName(x.month) + ' ' + x.month.slice(0, 4), parts: [{ v: x.views, color: C.main, approx: true }, { v: x.visits, color: C.navy, approx: true }],
           tip: '<b>' + monthName(x.month) + '</b>About ' + fmt(x.views) + ' page views<br>About ' + fmt(x.visits) + ' visits' };
       }), { height: 262, grouped: true, maxBar: 220, summary: summary, labelWidth: 120 });
       return;
@@ -585,20 +617,19 @@
     var fromDay = p === 'd1' || p === 'w7' ? w.windows.p7.from : win.from;
     var days = w.days.filter(function (x) { return x.d >= fromDay; });
     var ab = function (x) { return x.approx ? 'about ' : ''; };
-    tiles.push(tile({ label: 'Visits ' + now, value: fmt(win.visits), approx: win.approx, cmp: webCmp('visits', p, true), cap: 'Times someone arrived on either website.' }));
-    if (p === 'launch') tiles.push(tile({ label: 'Page views ' + nowPhrase('w7', [w7.from, w7.to]), value: fmt(w7.views), approx: w7.approx, cmp: webCmp('views', 'w7', true), cap: cap1(range(w7.from, w7.to)) + '.' }));
-    else tiles.push(tile({ label: 'Page views since ' + launchWords(), value: fmt(lw.views), approx: lw.approx, cap: cap1(range(lw.from, lw.to)) + '.' }));
-    if (win.pledges != null && win.visits) tiles.push(tile({ label: 'Visits that became a pledge', value: conv(win.pledges, win.visits), approx: win.approx, cap: plural(win.pledges, 'pledge', 'pledges') + ' from ' + ab(win) + fmt(win.visits) + ' visits ' + now + '.' }));
-    tiles.push(tile({ label: 'Busiest day', value: dayMonth(w.busiest.date), cap: cap1(ab(w.busiest) + fmt(w.busiest.visits)) + ' visits and ' + fmt(w.busiest.views) + ' page views.' }));
+    tiles.push(tile({ when: p, label: 'Visits', value: fmt(win.visits), approx: win.approx, cmp: webCmp('visits', p, true), cap: 'Times someone arrived on either website, from elsewhere or directly. It counts visits, not unique people.' }));
+    if (p === 'launch') tiles.push(tile({ label: 'Page views ' + nowPhrase('w7', [w7.from, w7.to]), value: fmt(w7.views), approx: w7.approx, cmp: webCmp('views', 'w7', true), line: cap1(range(w7.from, w7.to)) }));
+    else tiles.push(tile({ label: 'Page views since ' + launchWords(), value: fmt(lw.views), approx: lw.approx, line: cap1(range(lw.from, lw.to)) }));
+    if (win.pledges != null && win.visits) tiles.push(tile({ label: 'Visits that became a pledge', value: conv(win.pledges, win.visits), approx: win.approx, line: plural(win.pledges, 'pledge', 'pledges') + ' from ' + ab(win) + fmt(win.visits) + ' visits', cap: 'Pledges made ' + now + ', as a share of the visits ' + now + '.' }));
+    tiles.push(tile({ label: 'Busiest day', value: dayMonth(w.busiest.date), line: cap1(ab(w.busiest) + fmt(w.busiest.visits)) + ' visits', cap: fmt(w.busiest.views) + ' page views that day. All time, leaving out days that look automated.' }));
     var pts = days.map(function (x) { return { d: x.d, v: x.visits, tip: '<b>' + dayMon(x.d) + '</b>' + fmt(x.visits) + ' visits<br>' + fmt(x.views) + ' page views' }; });
     var top = days.reduce(function (a, x) { return w.automated_days.indexOf(x.d) < 0 && x.visits > a.visits ? x : a; }, { visits: -1 });
     var sum2 = 'Daily visits from ' + dayMonth(pts[0].d) + ' to ' + dayMonth(pts[pts.length - 1].d) + '. The busiest of these days was ' + dayMonth(top.d) + ' with ' + (top.d < w.exact_from ? 'about ' : '') + fmt(top.visits) + ' visits.';
     var auto = w.automated_days.filter(function (x) { return x >= pts[0].d; }).map(function (x) { return ' The peak on ' + dayMonth(x) + ' looks automated.'; }).join('');
-    el.innerHTML = '<div class="hero">' +
-      lead({ label: 'Page views ' + now, value: fmt(win.views), approx: win.approx, cmp: webCmp('views', p),
-        cap: cap1(range(win.from, win.to)) + '. Pages opened in real browsers on both websites. ' + webBehind() }) +
-      '<div class="block"><h3>Visits each day</h3><div class="sub">Both websites together. ' + (p === 'd1' || p === 'w7' ? 'The last 14 days on file.' : cap1(range(pts[0].d, pts[pts.length - 1].d)) + '.') + auto + '</div><div class="chart" id="web-chart"></div><p class="summary">' + sum2 + '</p></div></div>' +
-      '<div class="tiles">' + tiles.join('') + '</div>' + foot;
+    el.innerHTML = main(lead({ label: 'Page views ' + now, value: fmt(win.views), approx: win.approx, cmp: webCmp('views', p), line: webBehind() || cap1(range(win.from, win.to)),
+        cap: cap1(range(win.from, win.to)) + '. Pages opened in real browsers on both websites. ' + webBehind() }),
+      { title: 'Visits each day', sub: 'Both websites, ' + (p === 'd1' || p === 'w7' ? 'the last 14 days on file' : range(pts[0].d, pts[pts.length - 1].d)), chart: 'web-chart', summary: 'The busiest of these days was ' + dayMonth(top.d) + ', with ' + (top.d < w.exact_from ? 'about ' : '') + fmt(top.visits) + ' visits.' + auto }) +
+      tiles4(tiles);
     ribbon($('web-chart'), pts, { height: 262, zero: true, thick: 5, flat: true, markers: m.events, endLabel: fmt(pts[pts.length - 1].v), summary: sum2, xLabels: xLabelsFor(pts) });
   }
 
@@ -611,17 +642,16 @@
     var b = D.broadcasts;
     var col = function (e) {
       var pd = e.pledge_day, lead0 = e.figures[0], rest = e.figures.slice(1);
-      var rows = rest.map(function (f) { return '<div class="fig"><div class="fl">' + esc(f.label) + '<small>' + esc(f.what) + '</small></div><div class="fv">' + figVal(f) + '</div></div>'; });
-      rows.push('<div class="fig"><div class="fl">Pledges that day<small>' + plural(pd.individuals, 'individual', 'individuals') + ' and ' + plural(pd.institutions, 'institution', 'institutions') + ' from ' + plural(pd.countries, 'country or territory', 'countries and territories') + '. Puerto Rico day.</small></div><div class="fv">' + fmt(pd.pledge_entries) + '</div></div>');
-      return '<section class="block"><h2>' + esc(e.name) + '</h2><div class="when">' + fullDate(e.date) + '</div>' +
-        '<div class="tile-label" style="margin-top:14px">' + mark('measured') + '<span>' + esc(lead0.label) + '</span></div>' +
-        '<div class="lead-num" style="font-size:clamp(52px,6vw,84px)">' + fmt(lead0.value) + '</div>' +
-        '<div class="cap" style="margin:0 0 14px">' + esc(lead0.what) + '.</div>' + rows.join('') + '</section>';
+      var row = function (label, what, val) { return '<div class="fig"><div class="fl"><span>' + esc(label) + '</span>' + note(label, what) + '</div><div class="fv">' + val + '</div></div>'; };
+      var rows = rest.map(function (f) { return row(f.label, f.what + (/[.]$/.test(f.what) ? '' : '.'), figVal(f)); });
+      rows.push(row('Pledges that day', plural(pd.individuals, 'individual', 'individuals') + ' and ' + plural(pd.institutions, 'institution', 'institutions') + ' from ' + plural(pd.countries, 'country or territory', 'countries and territories') + '. Puerto Rico day.', fmt(pd.pledge_entries)));
+      return '<section class="card event"><h3>' + esc(e.name) + '</h3><div class="sub">' + fullDate(e.date) + '</div>' +
+        '<div class="lead-label"><span>' + esc(lead0.label) + '</span>' + note(lead0.label, lead0.what + '.') + '</div>' +
+        '<div class="lead-num mid">' + fmt(lead0.value) + '</div>' + rows.join('') + '</section>';
     };
-    el.innerHTML = '<p class="eyebrow" style="margin-bottom:18px">Each broadcast keeps its own day, so the period control does not change this tab.</p>' +
-      '<div class="duo">' + b.events.map(col).join('') + '</div>' +
-      '<div class="partner-box"><h3>' + mark('partner') + '<span>Reported by partners</span></h3><div class="sub">Views counted on a partner\u2019s own channel. They sit beside our numbers and are never added to them.</div>' +
-      '<div class="duo tight">' + b.partners.map(function (f) { return '<div class="fig"><div class="fl">' + esc(f.label) + '<small>' + esc(f.what) + (/[.]$/.test(f.what) ? '' : '.') + ' Read ' + dayMonth(f.read) + '.</small></div><div class="fv">' + fmt(f.value) + ' <small style="margin:0 0 0 4px">views</small></div></div>'; }).join('') + '</div></div>';
+    el.innerHTML = heroOpen() + '<div class="stack"><div class="duo">' + b.events.map(col).join('') + '</div>' +
+      '<section class="card partner-box"><h3>' + mark('partner') + '<span>Reported by partners</span></h3><div class="sub">Views on a partner\u2019s own channel, never added to ours.</div>' +
+      '<div class="duo tight">' + b.partners.map(function (f) { return '<div class="fig"><div class="fl"><span>' + esc(f.label) + '</span>' + note(f.label, f.what + (/[.]$/.test(f.what) ? '' : '.') + ' Read ' + dayMonth(f.read) + '.') + '</div><div class="fv">' + fmt(f.value) + ' <small>views</small></div></div>'; }).join('') + '</div></section></div>' + ideasBox() + '</div>';
   }
 
   /* ---------- YouTube ---------- */
@@ -629,26 +659,24 @@
     var y = D.social.youtube, a = y.latest, b = y.earlier;
     if (!b || a.views <= b.views) return '';
     var pc = Math.round((a.views - b.views) / b.views * 100);
-    return '<div class="growth' + (small ? ' small' : '') + '">' + ARROW + '<span><b>+' + (pc < 1 ? fmt(a.views - b.views) : pc + '%') + '</b> from ' + fmt(b.views) + ' on ' + dayMonth(b.date) + '</span></div>';
+    return '<div class="growth' + (small ? ' small' : '') + '"><b class="pill">' + ARROW + '+' + (pc < 1 ? fmt(a.views - b.views) : pc + '%') + '</b> <span>from ' + fmt(b.views) + ' on ' + dayMonth(b.date) + '</span></div>';
   }
   function ytUrl(v) { return v.kind === 'Short' ? 'https://www.youtube.com/shorts/' + v.id : 'https://www.youtube.com/watch?v=' + v.id; }
   function youtube() {
     var y = D.social.youtube, a = y.latest, t = y.tool, fig = {}, tiles = [];
     D.broadcasts.events.forEach(function (e) { e.figures.forEach(function (f) { fig[e.id + f.id] = f; }); });
     var v11 = fig['1111yt_views'], h11 = fig['1111watch_hours'], s11 = fig['1111new_subscribers'], v21 = fig['1221yt_views'], p21 = fig['1221peak_viewers'];
-    tiles.push(tile({ label: 'Subscribers', value: fmt(a.subscribers), cap: 'Read on ' + dayMonth(a.date) + '.' + (s11 ? ' ' + fmt(s11.value) + ' joined on 11 November.' : '') }));
-    if (v11) tiles.push(tile({ label: '11.11 broadcast', value: fmt(v11.value), cap: 'Views over 10 to 12 November.' + (h11 ? ' People watched for ' + fmt(h11.value) + ' hours on the day.' : '') }));
-    if (v21) tiles.push(tile({ label: '21 December live', value: fmt(v21.value), cap: 'Views, read on ' + dayMonth(v21.read) + '.' + (p21 ? ' Up to ' + fmt(p21.value) + ' people watched at once.' : '') }));
-    tiles.push(tile({ label: 'Videos on the channel', value: fmt(a.videos), cap: 'Live broadcasts, films and Shorts.' }));
-    if (t) tiles.push(tile({ label: 'Likes and comments', value: fmt(t.likes + t.comments), cap: cap1(range(t.from, t.to)) + ', with ' + plural(t.new_followers, 'new subscriber', 'new subscribers') + '.' }));
-    return '<div class="hero">' +
-        lead({ label: 'Views on our YouTube channel', value: fmt(a.views), cmp: ytGrowth(false),
-          cap: 'All time, every video on the Kindness Forward channel, both broadcasts included. Read on ' + dayMonth(a.date) + '. YouTube gives running totals, so the period buttons do not change this view.' }) +
-        '<div class="block"><h3>Most watched on our channel</h3><div class="sub">All time, as YouTube shows the views on ' + dayMonth(y.top.read) + '.</div>' +
+    tiles.push(tile({ label: 'Subscribers', value: fmt(a.subscribers), line: s11 ? fmt(s11.value) + ' joined on 11 November' : '', cap: 'Read on ' + dayMonth(a.date) + '.' }));
+    if (v11) tiles.push(tile({ label: '11.11 broadcast', value: fmt(v11.value), line: 'Views', cap: 'Views over 10 to 12 November.' + (h11 ? ' People watched for ' + fmt(h11.value) + ' hours on the day.' : '') }));
+    if (v21) tiles.push(tile({ label: '21 December live', value: fmt(v21.value), line: 'Views', cap: 'Views, read on ' + dayMonth(v21.read) + '.' + (p21 ? ' Up to ' + fmt(p21.value) + ' people watched at once.' : '') }));
+    tiles.push(tile({ label: 'Videos on the channel', value: fmt(a.videos), line: 'Broadcasts, films and Shorts' }));
+    if (t) tiles.push(tile({ label: 'Likes and comments', value: fmt(t.likes + t.comments), line: cap1(range(t.from, t.to)), cap: 'With ' + plural(t.new_followers, 'new subscriber', 'new subscribers') + ' on the same days.' }));
+    return main(lead({ label: 'Views on our YouTube channel', value: fmt(a.views), cmp: ytGrowth(false), line: 'All time',
+          cap: 'Every video on the Kindness Forward channel, both broadcasts included. Read on ' + dayMonth(a.date) + '. YouTube gives running totals, so the period buttons do not change this view.' }),
+        { title: 'Most watched on our channel', sub: 'All time, read on ' + dayMonth(y.top.read), body:
         '<table class="tbl yt"><thead><tr><th scope="col">Video</th><th scope="col">Kind</th><th scope="col" class="n">Views</th></tr></thead><tbody>' +
         y.top.items.map(function (v) { return '<tr><td><a href="' + esc(ytUrl(v)) + '" target="_blank" rel="noopener">' + esc(v.title) + '</a></td><td>' + esc(v.kind) + '</td><td class="n">' + esc(v.views_text) + '</td></tr>'; }).join('') +
-        '</tbody></table></div></div>' +
-      '<div class="tiles">' + tiles.join('') + '</div>';
+        '</tbody></table>' }) + tiles4(tiles);
   }
 
   /* ---------- Social ---------- */
@@ -658,16 +686,16 @@
     var g = function (key, small) { return q ? cmp(soc(key, p, acc), soc(key, q, acc), p, { small: small }) : ''; };
     var since = p === 'launch' || p === 'all' ? socSince(p) + '. ' : '';
     var tiles = [
-      tile({ label: (p === 'd1' ? 'Likes' : 'Likes and comments') + now, value: fmt(soc('engagement', p, acc)), cmp: g('engagement', true), cap: p === 'd1' ? 'Comments are counted by week and month, not by day.' : 'Added together.' }),
-      tile({ label: 'New followers' + now, value: fmt(soc('new_followers', p, acc)), cmp: g('new_followers', true), cap: 'Followers gained in the period.' }),
-      tile({ label: 'Posts published' + now, value: fmt(soc('posts', p, acc)), cmp: g('posts', true), cap: 'Across the accounts shown.' })
+      tile({ when: p, label: (p === 'd1' ? 'Likes' : 'Likes and comments'), value: fmt(soc('engagement', p, acc)), cmp: g('engagement', true), cap: p === 'd1' ? 'Comments are counted by week and month, not by day.' : 'Added together.' }),
+      tile({ when: p, label: 'New followers', value: fmt(soc('new_followers', p, acc)), cmp: g('new_followers', true), cap: 'Followers gained in the period.' }),
+      tile({ when: p, label: 'Posts published', value: fmt(soc('posts', p, acc)), cmp: g('posts', true), cap: 'Across the accounts shown.' })
     ];
-    if (soc('shares', p, acc) != null) tiles.splice(1, 0, tile({ label: 'Shares' + now, value: fmt(soc('shares', p, acc)), cmp: g('shares', true), cap: 'Times a post was shared on.' }));
-    var imp = soc('impressions', p, acc), cats, title, sub, legend = '', summary, bestI = 0;
+    if (soc('shares', p, acc) != null) tiles.splice(1, 0, tile({ when: p, label: 'Shares', value: fmt(soc('shares', p, acc)), cmp: g('shares', true), cap: 'Times a post was shared on.' }));
+    var imp = soc('impressions', p, acc), cats, title, sub, legend = '', summary, bestI = 0, weekNote = '';
     var monthDaily = p === 'm' && s.daily[0].d <= per('m')[0];
     if (p === 'd1' || p === 'w7' || monthDaily) {
       var from = chartFrom(p);
-      title = 'Times our posts were shown, day by day'; sub = chartWords(p) + '.'; legend = dayLegend(p);
+      title = 'Day by day'; sub = chartWords(p); legend = dayLegend(p);
       cats = s.daily.filter(function (x) { return x.d >= from; }).map(function (x) {
         var v = 0; acc.forEach(function (a) { v += socKey(x.accounts[a.id], 'impressions'); });
         return { label: dayMon(x.d), parts: [{ v: v, color: dayColor(x.d, p) }], marker: eventOn(x.d), tip: '<b>' + dayMonth(x.d) + '</b>Shown ' + fmt(v) + ' times', d: x.d };
@@ -676,12 +704,13 @@
       summary = 'The strongest of these days was ' + dayMonth(cats[bestI].d) + ', when posts were shown ' + fmt(cats[bestI].parts[0].v) + ' times.';
     } else {
       var mb = per('m');
-      title = 'Times our posts were shown, week by week';
-      sub = 'Weeks run Monday to Sunday.' + (p === 'm' ? ' Weeks that touch ' + monthName(mb[1]) + ' are navy. Day by day starts on ' + dayMonth(s.daily[0].d) + ' and fills in from there.' : p === 'launch' ? ' Weeks before ' + launchWords() + ' are grey.' : '');
+      title = 'Week by week';
+      sub = p === 'm' ? 'Weeks that touch ' + monthName(mb[1]) + ' in colour' : p === 'launch' ? 'Weeks since ' + launchWords() + ' in colour' : 'All time';
+      weekNote = 'Weeks run Monday to Sunday.' + (p === 'm' ? ' Day by day starts on ' + dayMonth(s.daily[0].d) + ' and fills in from there.' : '');
       cats = s.weekly.map(function (w) {
         var v = 0; acc.forEach(function (a) { v += socKey(w.accounts[a.id], 'impressions'); });
         var inP = p === 'all' || (p === 'launch' && w.wk >= s.launch_from) || (p === 'm' && addDays(w.wk, 6) >= mb[0] && w.wk <= mb[1]);
-        return { label: dayMon(w.wk), parts: [{ v: v, color: C.navy }], dim: !inP, marker: eventInWeek(w.wk), tip: '<b>Week of ' + dayMonth(w.wk) + '</b>Shown ' + fmt(v) + ' times', d: w.wk };
+        return { label: dayMon(w.wk), parts: [{ v: v, color: C.main }], dim: !inP, marker: eventInWeek(w.wk), tip: '<b>Week of ' + dayMonth(w.wk) + '</b>Shown ' + fmt(v) + ' times', d: w.wk };
       });
       cats.forEach(function (c, i) { if (c.parts[0].v > cats[bestI].parts[0].v) bestI = i; });
       summary = 'The strongest week on file began on ' + dayMonth(cats[bestI].d) + ', when posts were shown ' + fmt(cats[bestI].parts[0].v) + ' times.';
@@ -695,13 +724,11 @@
     var wire = function () { Array.prototype.forEach.call(el.querySelectorAll('[data-platform]'), function (b) { b.addEventListener('click', function () { state.platform = b.getAttribute('data-platform'); render(); var again = document.querySelector('[data-platform="' + state.platform + '"]'); if (again) again.focus(); }); }); };
     if (state.platform === 'YouTube') { el.innerHTML = chips + youtube(); wire(); return; }
     el.innerHTML = chips +
-      '<div class="hero">' +
-        lead({ label: 'Times our posts were shown' + now, value: fmt(imp), cmp: g('impressions'),
-          cap: since + 'One person can see a post several times, so this is not a count of people.' + ytNote }) +
-        '<div class="block"><h3>' + title + '</h3><div class="sub">' + sub + '</div>' + (legend ? '<div class="legend">' + legend + '</div>' : '') + '<div class="chart" id="so-cols"></div><p class="summary">' + summary + '</p></div>' +
-      '</div>' +
-      '<div class="tiles">' + tiles.join('') + '</div>' + '<div id="so-posts"></div>' +
-      (rows.length > 1 ? '<div class="cols c2"><div class="block"><h3>Where our posts were shown</h3><div class="sub">By account' + (p === 'all' ? '' : ',' + now) + '.</div>' + bars(rows) + '</div>' + (followersBlock() || '<div></div>') + '</div>' : '');
+      main(lead({ label: 'Times our posts were shown' + now, value: fmt(imp), cmp: g('impressions'), line: p === 'launch' || p === 'all' ? socSince(p).replace(/, the first week on file/, '') : '',
+          cap: since + 'One person can see a post several times, so this is not a count of people.' + ytNote }),
+        { title: title, sub: sub, note: weekNote, legend: legend, chart: 'so-cols', summary: summary }) +
+      tiles4(tiles) + '<div id="so-posts"></div>' +
+      (rows.length > 1 ? '<div class="cols c2 even">' + card('Where our posts were shown', 'By account' + (p === 'all' ? '' : ',' + now) + '.', bars(rows)) + followersBlock() + '</div>' : '');
     if (state.platform === 'All' || state.platform === D.posts.platform) postsSection($('so-posts'), 8, false);
     columns($('so-cols'), cats, { height: 235, summary: summary, directLabels: false, labelWidth: 58 });
     wire();
@@ -710,16 +737,20 @@
   function followersBlock() {          // totals read by hand, each with the day they were read
     var f = D.social.followers; if (!f) return '';
     var about = f.approx.length ? ' ' + D.social.accounts.filter(function (a) { return f.approx.indexOf(a.id) >= 0; }).map(accShort).join(' and ') + ' is rounded.' : '';
-    return '<div class="block"><h3>Followers on each account</h3><div class="sub">Read on ' + dayMonth(f.read) + '. One person can follow several accounts, so these are not added together.' + about + '</div>' +
-      bars(D.social.accounts.filter(function (a) { return f.accounts[a.id] != null; }).map(function (a) { return [accShort(a), f.accounts[a.id]]; }).sort(function (a, b) { return b[1] - a[1]; })) + '</div>';
+    return card('Followers on each account', 'Read on ' + dayMonth(f.read) + '.', bars(D.social.accounts.filter(function (a) { return f.accounts[a.id] != null; }).map(function (a) { return [accShort(a), f.accounts[a.id]]; }).sort(function (a, b) { return b[1] - a[1]; })),
+      'One person can follow several accounts, so these are not added together.' + about);
   }
 
   /* ---------- Posts that are working ---------- */
-  function roundWords(n) {            // "about 2 million", "about 253,000"
+  function roundWords(n) {            // rounds to words: "about 5 million", "about 12 thousand" style numbers
     if (n >= 1e6) { var m = Math.round(n / 1e5) / 10; return 'about ' + m + ' million'; }
     return 'about ' + fmt(n >= 1e4 ? Math.round(n / 1e3) * 1e3 : n);
   }
-  function postsPeriod() { var p = P(); return p === 'd1' ? 'w7' : p; }
+  function postsPeriod() {             // a new month starts empty: show the season until it has posts of its own
+    var p = P(), b = per('m');
+    if (p === 'm' && !D.posts.posts.some(function (x) { return inRange(x.date, b[0], b[1]); })) return 'launch';
+    return p === 'd1' ? 'w7' : p;
+  }
   var FILES = {};                     // on the website: links to the pictures and videos, which last a day
   function fileUrl(f) { return f ? (FILES[f] || f) : ''; }
   function safeUrl(u) { return /^https:\/\/www\.instagram\.com\/(reel|p)\/[A-Za-z0-9_-]+\/$/.test(u) ? u : null; }
@@ -757,22 +788,64 @@
     if (url) { var l = T('a', 'post-link', 'Open on Instagram'); l.href = url; l.target = '_blank'; l.rel = 'noopener'; l.setAttribute('aria-label', 'Open on Instagram: ' + x.title); card.appendChild(l); }
     return card;
   }
+  function weekCard(x, photo, best) {  // one of the week's posts: picture, number, title. The whole card opens it on Instagram.
+    var li = T('li', 'wk'), a = T('a'), pic = document.createElement('img'), txt = T('span', 'wk-t');
+    li.setAttribute('data-id', x.id);
+    var url = safeUrl(x.url); if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; }
+    pic.src = fileUrl(safeFile(x.image, 'webp|jpg|png')); pic.alt = ''; pic.loading = 'lazy'; pic.decoding = 'async'; pic.width = 480; pic.height = 600;
+    a.appendChild(pic);
+    var b = T('b', '', photo ? fmt(x.likes) : x.views_text); b.appendChild(T('small', '', photo ? 'likes' : 'views')); txt.appendChild(b);
+    txt.appendChild(T('span', 'wk-n', x.title));
+    var bits = []; if (!photo && x.likes) bits.push(plural(x.likes, 'like', 'likes')); if (x.comments) bits.push(plural(x.comments, 'comment', 'comments'));
+    if (bits.length) txt.appendChild(T('span', 'wk-s', bits.join(', ')));
+    if (best) txt.insertBefore(T('span', 'wk-best', 'Most viewed'), b);
+    a.appendChild(txt); li.appendChild(a); return li;
+  }
+  var weekOpen = false;                // stays open when the page redraws, for example when a phone is turned
+  function weekSection(box, onOverview) {
+    var ps = D.posts, w = ps.week, photos = w.photos || [], all = w.posts.length + photos.length;
+    var views = w.posts.reduce(function (a, x) { return a + x.views; }, 0), when = addDays(w.to, 2) >= D.meta.through ? ' this week' : addDays(w.to, 9) >= D.meta.through ? ' last week' : '';
+    var sec = T('section', 'card week'), head = T('h3', '', 'How our posts did' + when);
+    head.insertAdjacentHTML('beforeend', note('How our posts did', 'Everything we posted on ' + ps.platform + ' in these seven days and still have up: videos by views, then photo posts by likes. Read on ' + dayMonth(ps.read) + '. A post shared with another account counts both audiences.'));
+    sec.appendChild(head); sec.appendChild(T('div', 'sub', range(w.from, w.to) + ', on ' + ps.platform));
+    var body = T('div', 'week-body'), sum = T('div', 'week-sum'), ul = T('ul', 'week-list' + (weekOpen && !onOverview ? ' all' : ''));
+    sum.appendChild(T('b', '', fmt(views))); sum.appendChild(T('span', '', 'views on ' + plural(w.posts.length, 'video', 'videos')));
+    if (photos.length) sum.appendChild(T('span', 'wk-s', 'We also shared ' + plural(photos.length, 'photo post', 'photo posts') + '.'));
+    w.posts.forEach(function (x, i) { ul.appendChild(weekCard(x, false, i === 0)); });
+    photos.forEach(function (x) { ul.appendChild(weekCard(x, true)); });
+    body.appendChild(sum); body.appendChild(ul); sec.appendChild(body);
+    if (all > 4) {
+      var more = T('button', 'text-btn' + (onOverview ? '' : ' week-all'), weekOpen && !onOverview ? 'Show fewer' : 'See all ' + all + ' posts'); more.type = 'button';
+      more.addEventListener('click', function () {
+        if (onOverview) { state.tab = 'social'; state.platform = 'All'; render(); var t = $('tab-social'); t.focus(); window.scrollTo(0, 0); return; }
+        var open = weekOpen = ul.classList.toggle('all'); more.textContent = open ? 'Show fewer' : 'See all ' + all + ' posts'; more.setAttribute('aria-expanded', open);
+      });
+      if (!onOverview) more.setAttribute('aria-expanded', weekOpen);
+      sec.appendChild(more);
+    }
+    box.appendChild(sec);
+  }
   function postsSection(box, max, onOverview) {
+    if (D.posts.week) {                // the week's posts come first; the front page shows only those
+      weekSection(box, onOverview);
+      if (onOverview || P() === 'd1' || P() === 'w7') return;
+    }
     var ps = D.posts, pp = postsPeriod(), b = per(pp), r = ps.reels || {};
     var list = ps.posts.filter(function (x) { return inRange(x.date, b[0], b[1]); }).sort(function (x, y) { return y.views - x.views; });
     var photo = !onOverview && pp === 'm' && ps.most_liked_photo && inRange(ps.most_liked_photo.date, b[0], b[1]) ? ps.most_liked_photo : null;
     list = list.slice(0, photo ? max - 1 : max);
-    var sec = T('section', 'posts');
+    var sec = T('section', 'card posts');
     sec.appendChild(T('h3', '', 'Posts that are working'));
     var when = pp === 'w7' ? 'Published in the last 7 days' : pp === 'm' ? 'Published ' + nowPhrase('m') : pp === 'launch' ? 'Published since ' + launchWords() : 'All time';
-    sec.appendChild(T('div', 'sub', when + ', strongest by views. Views as ' + ps.platform + ' shows them on ' + dayMonth(ps.read) + '. A post shared with another account counts both audiences.'));
+    sec.firstChild.insertAdjacentHTML('beforeend', note('Posts that are working', 'Views as ' + ps.platform + ' shows them on ' + dayMonth(ps.read) + '. A post shared with another account counts both audiences.'));
+    sec.appendChild(T('div', 'sub', when + ', strongest by views.'));
     if (!onOverview && r.all) {
       var line = 'Reels on our ' + ps.platform + ' have been viewed ' + roundWords(r.all.views) + ' times since ' + dayMonth(r.all.from) + '.';
       if (pp === 'm' && r.m) line = 'Reels on our ' + ps.platform + ' have been viewed ' + roundWords(r.all.views) + ' times since ' + dayMonth(r.all.from) + ', ' + roundWords(r.m.views) + ' for the ' + fmt(r.m.count) + ' published in ' + monthName(b[1]) + '.';
       sec.appendChild(T('p', 'posts-line', line));
     }
     if (!list.length && !photo) sec.appendChild(T('p', 'cap', 'No reel on our list was published in this period.'));
-    var grid = T('div', 'post-grid');
+    var grid = T('div', 'post-grid' + (onOverview ? ' front' : ''));
     list.forEach(function (x) { grid.appendChild(postCard(x, false)); });
     if (photo) grid.appendChild(postCard(photo, true));
     sec.appendChild(grid);
@@ -786,32 +859,31 @@
   function reelRow() {
     var ps = D.posts, r = ps.reels && ps.reels.all;
     if (!r) return '';
-    return '<li><b>Views of reels on our ' + esc(ps.platform) + ': ' + roundWords(r.views) + '</b><span>' + fmt(r.count) + ' reels since ' + dayMonth(r.from) + '. Includes the audiences of the accounts we post with. It overlaps with the times our posts were shown, so it is not added to the total. ' + esc(ps.who) + ', read ' + dayMonth(ps.read) + '.</span></li>';
+    return '<li class="li-i"><span>Reels on our ' + esc(ps.platform) + '</span><b>' + roundWords(r.views) + '<small>views</small></b>' + note('Views of reels', fmt(r.count) + ' reels since ' + dayMonth(r.from) + '. Includes the audiences of the accounts we post with. It overlaps with the times our posts were shown, so it is not added to the total. ' + ps.who + ', read ' + dayMonth(ps.read) + '.') + '</li>';
   }
 
   /* ---------- Reach ---------- */
   function reach(el) {
     var r = D.reach;
     var when = function (f) { return f.from ? range(f.from, f.to) : 'read ' + dayMonth(f.read); };
+    var full = function (f) { return f.what + (/[.]$/.test(f.what) ? '' : '.') + ' ' + f.who + ', ' + when(f) + '.'; };
     var row = function (f) {
       var v = (f.more_than ? 'more than ' : f.approx ? 'about ' : '') + big(f.value);
-      return '<li><b>' + esc(f.label) + ': ' + v + ' ' + esc(f.unit) + '</b><span>' + esc(f.what) + (/[.]$/.test(f.what) ? '' : '.') + ' ' + esc(f.who) + ', ' + when(f) + '.</span></li>';
+      return '<li class="li-i"><span>' + esc(f.label) + '</span><b>' + v + '<small>' + esc(f.unit) + '</small></b>' + note(f.label, full(f)) + '</li>';
     };
     var partnerViews = r.partners.filter(function (f) { return f.unit === 'video views'; }).reduce(function (a, f) { return a + f.value; }, 0);
     var top = r.potential[0];
     el.innerHTML =
-      '<div class="hero wide-left">' +
-        lead({ label: 'Views and impressions measured on our own channels', value: bigHTML(r.measured_total), approx: true,
-          cap: 'Website page views, YouTube video views and social media posts shown, added together. The three are different units, and one person can count many times.' }) +
-        '<div class="note"><p><strong>What the big number is made of.</strong> The figures below sit in three separate groups: what we measured ourselves, what partners counted on their own channels, and audiences that could have seen us. The groups are never added together.</p>' +
-        '<p>' + esc(r.launch_release_sentence) + '</p>' +
-        '<p>The one billion in our materials is the goal for acts of kindness pledged. Pledges are counted on the Pledges tab and are never added to views.</p></div>' +
-      '</div>' +
+      main(lead({ label: 'Views and impressions on our own channels', value: bigHTML(r.measured_total), approx: true, line: 'Measured by us, all time',
+          cap: 'Website page views, YouTube video views and social media posts shown, added together. The three are different units, and one person can count many times.' }),
+        { title: 'What the big number is made of', body: bars(r.measured.slice().sort(function (a, b) { return b.value - a.value; }).map(function (f) { return [f.label, f.value, (f.approx ? 'about ' : '') + fmt(f.value), full(f)]; })) +
+          '<p class="summary">Partner views and possible audiences are in their own groups below, never added to this number. Pledges are on the Pledges tab.</p>' +
+          '<details class="more"><summary>How we word it in our materials</summary><p>' + esc(r.launch_release_sentence) + '</p>' +
+          '<p>The one billion in our materials is the goal for acts of kindness pledged. Pledges are counted on the Pledges tab and are never added to views.</p></details>' }) +
       '<div class="cols c3 ledger">' +
-        '<div class="block"><h3>' + mark('measured') + '<span>Measured by us</span></h3><div class="sub">Counted on channels we run.</div><div class="subtotal">about ' + big(r.measured_total) + '<small>views and impressions</small></div><ul class="plain-list">' + r.measured.map(row).join('') + '</ul>' +
-          '<div class="sub" style="margin:14px 0 0">Shown apart, not in the total:</div><ul class="plain-list">' + r.measured_apart.map(row).join('') + reelRow() + '</ul></div>' +
-        '<div class="block"><h3>' + mark('partner') + '<span>Reported by partners</span></h3><div class="sub">Counted on a partner\u2019s channel or in a partner\u2019s report.</div><div class="subtotal">' + fmt(partnerViews) + '<small>video views on partner channels</small></div><ul class="plain-list">' + r.partners.map(row).join('') + '</ul></div>' +
-        '<div class="block"><h3>' + mark('potential') + '<span>Potential audience</span></h3><div class="sub">People who could have seen us. These audiences overlap, so they are not added.</div><div class="subtotal">' + (top.more_than ? 'more than ' : '') + big(top.value) + '<small>the largest of them</small></div><ul class="plain-list">' + r.potential.map(row).join('') + '</ul></div>' +
+        '<section class="card"><h3>' + mark('measured') + '<span>Also on channels we run</span></h3><div class="sub">Shown apart, because they overlap with the big number or belong to Te Amo PR.</div><ul class="plain-list">' + r.measured_apart.map(row).join('') + reelRow() + '</ul></section>' +
+        '<section class="card"><h3>' + mark('partner') + '<span>Reported by partners</span></h3><div class="sub">Counted on a partner\u2019s channel or in a partner\u2019s report.</div><div class="subtotal">' + fmt(partnerViews) + '<small>video views on partner channels</small></div><ul class="plain-list">' + r.partners.map(row).join('') + '</ul></section>' +
+        '<section class="card"><h3>' + mark('potential') + '<span>Potential audience</span></h3><div class="sub">People who could have seen us. These overlap, so they are not added.</div><div class="subtotal">' + (top.more_than ? 'more than ' : '') + big(top.value) + '<small>the largest of them</small></div><ul class="plain-list">' + r.potential.map(row).join('') + '</ul></section>' +
       '</div>';
   }
 
@@ -822,26 +894,24 @@
     var relIn = function (b) { return pr.release_dates.filter(function (x) { return inRange(x, b[0], b[1]); }).length; };
     var tiles = [];
     if (e.delivered) {
-      tiles.push(tile({ label: 'Opened', value: pct1(e.opened, e.delivered), cap: fmt(e.opened) + ' of the delivered emails were opened.' }));
-      tiles.push(tile({ label: 'Clicked', value: pct1(e.clicked, e.delivered), cap: fmt(e.clicked) + ' led to a click on a link.' }));
+      tiles.push(tile({ label: 'Opened', value: pct1(e.opened, e.delivered), line: fmt(e.opened) + ' emails opened', cap: 'Share of the delivered emails that were opened.' }));
+      tiles.push(tile({ label: 'Clicked', value: pct1(e.clicked, e.delivered), line: fmt(e.clicked) + ' led to a click', cap: 'Share of the delivered emails where someone clicked a link.' }));
     }
-    tiles.push(tile({ label: 'People on our lists', value: fmt(size), cap: 'On the Kindness Forward and P\u00e1salo Pa\u2019lante lists today. ' + fmt(add) + ' joined in the last 7 days, and ' + fmt(addPrev) + ' in the 7 days before.' }));
-    tiles.push(tile({ label: 'Items on our press page', value: fmt(pr.items), cap: 'Articles, broadcasts and mentions listed today.' }));
-    tiles.push(tile({ label: 'Press releases sent' + now, value: fmt(relIn(per(p))), cmp: q ? cmp(relIn(per(p)), relIn(per(q)), p, { small: true }) : '', cap: (p === 'all' ? 'Since ' + monthName(pr.first_release) + ' ' + pr.first_release.slice(0, 4) + '. ' : '') + 'The latest went out on ' + fullDate(pr.latest_release) + '.' }));
+    tiles.push(tile({ label: 'People on our lists', value: fmt(size), line: fmt(add) + ' joined in the last 7 days', cap: 'On the Kindness Forward and P\u00e1salo Pa\u2019lante lists today. ' + fmt(add) + ' joined in the last 7 days, and ' + fmt(addPrev) + ' in the 7 days before.' }));
+    tiles.push(tile({ label: 'Items on our press page', value: fmt(pr.items), line: 'Articles, broadcasts and mentions', cap: 'Listed on our media page today.' }));
+    tiles.push(tile({ when: p, label: 'Press releases sent', value: fmt(relIn(per(p))), cmp: q ? cmp(relIn(per(p)), relIn(per(q)), p, { small: true }) : '', cap: (p === 'all' ? 'Since ' + monthName(pr.first_release) + ' ' + pr.first_release.slice(0, 4) + '. ' : '') + 'The latest went out on ' + fullDate(pr.latest_release) + '.' }));
     var recent = D.email.campaigns.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.delivered - a.delivered; }).slice(0, 5);
     var kindName = { 'Articles': 'Articles', 'Social': 'Social media mentions', 'Other Outlets': 'Other outlets', 'Videos': 'Videos', 'Broadcast': 'Television and radio', 'Digital Press': 'Digital press' };
     el.innerHTML =
-      '<div class="hero">' +
-        lead({ label: 'Emails delivered' + now, value: fmt(e.delivered), cmp: prev ? cmp(e.delivered, prev.delivered, p) : '',
-          cap: plural(e.n, 'campaign', 'campaigns') + (p === 'all' && e.first ? ' since ' + dayMonth(e.first) + ', the first on file' : now) + '. Delivered means the email reached an inbox.' }) +
-        '<div class="block"><h3>The five latest campaigns</h3><div class="sub">Share of delivered emails that were opened and clicked.</div>' +
+      main(lead({ label: 'Emails delivered' + now, value: fmt(e.delivered), cmp: prev ? cmp(e.delivered, prev.delivered, p) : '', line: plural(e.n, 'campaign', 'campaigns'),
+          cap: plural(e.n, 'campaign', 'campaigns') + (p === 'all' && e.first ? ' since ' + dayMonth(e.first) + ', the first on file' : now) + '. Delivered means the email reached an inbox.' }),
+        { title: 'The five latest campaigns', sub: 'Share opened and clicked', body:
         '<table class="tbl"><thead><tr><th scope="col">Sent</th><th scope="col">Campaign</th><th scope="col" class="n">Opened</th><th scope="col" class="n">Clicked</th></tr></thead><tbody>' +
         recent.map(function (c) { return '<tr><td style="white-space:nowrap">' + dayMon(c.date) + '</td><td>' + esc(c.name) + (c.language === 'ES' ? ' (Spanish)' : c.language === 'EN' ? ' (English)' : '') + '</td><td class="n">' + pct1(c.opened, c.delivered) + '</td><td class="n">' + pct1(c.clicked, c.delivered) + '</td></tr>'; }).join('') +
-        '</tbody></table></div>' +
-      '</div>' +
-      '<div class="tiles">' + tiles.join('') + '</div>' +
-      '<div class="cols c2"><div class="block"><h3>What is on our press page</h3><div class="sub">' + fmt(pr.items) + ' items listed today, by kind.</div>' + bars(pr.kinds.map(function (k) { return [kindName[k[0]] || k[0], k[1]]; })) + '</div>' +
-      '<div class="block"><h3>Press releases by month</h3><div class="sub">' + fmt(pr.releases) + ' releases in all.</div>' + bars(pr.releases_by_month.map(function (k) { return [monthName(k[0]) + ' ' + k[0].slice(0, 4), k[1]]; }), C.sky) + '</div></div>';
+        '</tbody></table>' }) +
+      tiles4(tiles) +
+      '<div class="cols c2 even">' + card('What is on our press page', fmt(pr.items) + ' items listed today, by kind.', bars(pr.kinds.map(function (k) { return [kindName[k[0]] || k[0], k[1]]; }))) +
+        card('Press releases by month', fmt(pr.releases) + ' releases in all.', bars(pr.releases_by_month.map(function (k) { return [monthName(k[0]) + ' ' + k[0].slice(0, 4), k[1]]; }))) + '</div>';
   }
 
   /* ---------- footer ---------- */
@@ -852,6 +922,7 @@
       'Acts pledged are the numbers people and institutions promised when they pledged, added together. If someone pledged twice, both numbers count.',
       'Countries and territories are the ones pledgers chose from a list.',
       plural(pl.excluded_test_rows, 'entry that looks like a test is', 'entries that look like tests are') + ' left out everywhere.',
+      'Launch is ' + fullDate(m.launch) + ', the ' + m.launch_what.charAt(0).toLowerCase() + m.launch_what.slice(1) + '.',
       'The headline counts everyone who has pledged. The plus under it counts those who pledged for the first time in the chosen period, so the two always add up.',
       'Days are counted in world time (UTC), four hours ahead of Puerto Rico. The two broadcast days are counted as Puerto Rico days.'
     ]]);
@@ -890,15 +961,29 @@
     var page = $('page'), old = $('about');
     if (old) aboutOpen = old.open;
     tipHide();
-    page.innerHTML = '<section class="panel" role="tabpanel" id="panel" aria-labelledby="tab-' + state.tab + '" tabindex="-1"><h2 class="vh">' + TABS.filter(function (t) { return t[0] === state.tab; })[0][1] + '</h2><div id="panel-body"></div></section>' + about();
+    var tab = TABS.filter(function (t) { return t[0] === state.tab; })[0], hue = HUES[AREA[state.tab]];
+    C.main = hue[0]; C.soft = hue[1]; C.wash = hue[2];
+    var still = FIXED[state.tab] || (state.tab === 'social' && state.platform === 'YouTube');
+    $('kf').setAttribute('data-area', AREA[state.tab]);
+    $('period').hidden = !!still;
+    $('tab-title').innerHTML = '<span class="chip ' + AREA[state.tab] + '">' + icon(state.tab) + '</span><span><h2>' + esc(tab[1]) + '</h2><p>' + esc(INTRO[state.tab]) + '</p></span>';
+    page.innerHTML = '<section class="panel" role="tabpanel" id="panel" aria-labelledby="tab-' + state.tab + '" tabindex="-1"><div id="panel-body"></div></section>' + about();
     if (aboutOpen) $('about').open = true;
     RENDER[state.tab]($('panel-body'));
-    addIdeas($('panel-body'));
+    Array.prototype.forEach.call(document.querySelectorAll('.show-all'), function (b) { b.addEventListener('click', function () {
+      var l = b.previousElementSibling; l.classList.add('all'); b.remove(); l.children[3].firstElementChild.focus();
+    }); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'), function (b) { b.addEventListener('click', function () {
       state.tab = b.getAttribute('data-goto'); render();
-      var t = $('tab-' + state.tab), box = document.querySelector('.focus'); t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      if (box) box.scrollIntoView({ block: 'start' });
+      var t = $('tab-' + state.tab), box = document.querySelector('.focus'), side = window.innerWidth > 1000; t.focus({ preventScroll: true });
+      if (side) window.scrollTo(0, 0); else if (box) box.scrollIntoView({ block: 'start' });
     }); });
+    /* a number on the front page opens its own tab */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-open]'), function (b) { b.addEventListener('click', function () {
+      var to = b.getAttribute('data-open'); state.platform = to === 'youtube' ? 'YouTube' : 'All'; state.tab = to === 'youtube' ? 'social' : to; render();
+      $('tab-' + state.tab).focus({ preventScroll: true }); window.scrollTo(0, 0);
+    }); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-note]'), function (b) { bindTip(b, esc(b.getAttribute('data-note'))); });
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
       var on = b.getAttribute('data-tab') === state.tab;
       b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
@@ -909,16 +994,16 @@
     D = data; tipEl = $('tip');
     var m = D.meta;
     $('updated').textContent = 'Updated ' + fullDate(m.updated) + '. Figures run through ' + dayMonth(m.through) + '.';
-    $('period-note').textContent = 'Launch is ' + fullDate(m.launch) + ', the ' + m.launch_what.charAt(0).toLowerCase() + m.launch_what.slice(1) + '.';
     var tabs = $('tabs');
-    tabs.innerHTML = TABS.map(function (t) { return '<button type="button" role="tab" id="tab-' + t[0] + '" data-tab="' + t[0] + '" aria-controls="panel" aria-selected="false" tabindex="-1">' + t[1] + '</button>'; }).join('');
-    tabs.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; state.tab = b.getAttribute('data-tab'); render(); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+    tabs.innerHTML = TABS.map(function (t) { return (GROUPS[t[0]] ? '<span class="tabs-h" role="presentation">' + GROUPS[t[0]] + '</span>' : '') +
+      '<button type="button" role="tab" class="' + AREA[t[0]] + '" id="tab-' + t[0] + '" data-tab="' + t[0] + '" aria-controls="panel" aria-selected="false" tabindex="-1">' + icon(t[0]) + '<span>' + (t[0] === 'email' ? 'Email<i> and press</i>' : t[1]) + '</span></button>'; }).join('');
+    tabs.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; state.tab = b.getAttribute('data-tab'); render(); if (window.innerWidth > 1000) window.scrollTo(0, 0); });
     tabs.addEventListener('keydown', function (e) {
       var i = TABS.map(function (t) { return t[0]; }).indexOf(state.tab), n = TABS.length, j = -1;
-      if (e.key === 'ArrowRight') j = (i + 1) % n; else if (e.key === 'ArrowLeft') j = (i + n - 1) % n; else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = n - 1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = (i + 1) % n; else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (i + n - 1) % n; else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = n - 1;
       if (j < 0) return;
       e.preventDefault(); state.tab = TABS[j][0]; render();
-      var b = $('tab-' + state.tab); b.focus(); b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      $('tab-' + state.tab).focus();
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-period]'), function (b) { b.addEventListener('click', function () { state.period = b.getAttribute('data-period'); render(); }); });
     document.addEventListener('click', tipHide);
