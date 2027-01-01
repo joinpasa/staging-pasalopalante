@@ -89,6 +89,32 @@ body, .kf { font-family: "KF Montserrat", Montserrat, "Segoe UI", Arial, sans-se
 
 .hero { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 12px 44px; align-items: start; }
 .hero.wide-left { grid-template-columns: minmax(300px, 460px) 1fr; }
+/* the week's recommendations */
+.focus { margin-top: 28px; scroll-margin-top: 12px; } .focus + .tiles { margin-top: 30px; }
+.focus-top { background: var(--gold); color: var(--navy); padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; }
+.focus-top h3 { font-weight: 600; font-size: 19px; }
+.focus-top p { font-weight: 500; font-size: 14.5px; }
+.ideas { list-style: none; margin: 0; padding: 20px; background: var(--tint); display: grid; gap: 22px 36px; }
+.ideas.three { grid-template-columns: repeat(3, 1fr); } .ideas.four { grid-template-columns: repeat(4, 1fr); gap: 22px 28px; }
+.idea { min-width: 0; }
+.idea-n { display: block; font-weight: 800; font-size: 34px; line-height: 1; color: var(--navy); margin-bottom: 8px; font-variant-numeric: lining-nums; }
+.idea h4, .focus-more h4 { margin: 0; font-weight: 600; font-size: 16px; line-height: 1.3; }
+.idea p { font-size: 14.5px; margin-top: 6px; }
+.idea .idea-when { font-weight: 500; font-size: 13.5px; color: var(--ink-2); margin-top: 3px; }
+.idea .idea-say { background: var(--white); padding: 9px 12px; margin-top: 10px; font-weight: 500; }
+.idea-say span { display: block; font-weight: 400; font-size: 12.5px; color: var(--ink-2); }
+.idea .idea-why { color: var(--ink-2); font-size: 13.5px; margin-top: 10px; }
+.idea-why b { font-weight: 600; color: var(--ink); }
+.focus-more { background: var(--tint); border-top: 1px solid var(--rule); padding: 16px 20px 18px; display: grid; grid-template-columns: 2.4fr 1fr; gap: 18px 36px; }
+.focus-links, .focus-dates { list-style: none; margin: 8px 0 0; padding: 0; }
+.focus-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 28px; }
+.focus-links button { background: none; border: 0; padding: 7px 0; min-height: 44px; width: 100%; text-align: left; cursor: pointer; font-size: 14px; line-height: 1.35; }
+.focus-links b, .focus-dates b { display: block; font-weight: 600; }
+.focus-links span { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--quiet); }
+.focus-links button:hover span { text-decoration-color: var(--navy); }
+.focus-links button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.focus-dates li { font-size: 14px; line-height: 1.35; padding: 7px 0; }
+
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 22px 28px; margin-top: 20px; }
 .tiles.four { grid-template-columns: repeat(4, 1fr); }
 .tbl.yt td:first-child { line-height: 1.35; } .tbl.yt td:nth-child(2) { color: var(--ink-2); }
@@ -216,6 +242,8 @@ body, .kf { font-family: "KF Montserrat", Montserrat, "Segoe UI", Arial, sans-se
 
 @media (max-width: 1000px) {
   .hero, .hero.wide-left, .cols.c2, .cols.c3, .cols.c21, .moved-cols, .moved-cols.n2, .moved-cols.n4 { grid-template-columns: 1fr; }
+  .ideas.three, .focus-more { grid-template-columns: 1fr; } .ideas.four { grid-template-columns: 1fr 1fr; }
+  .focus-links { grid-template-columns: 1fr 1fr; }
   .plain-list.two { columns: 1; }
   .ledger .sub { min-height: 0; }
 }
@@ -233,6 +261,7 @@ body, .kf { font-family: "KF Montserrat", Montserrat, "Segoe UI", Arial, sans-se
   .page { padding-top: 20px; }
   .tiles, .tiles.four { grid-template-columns: 1fr 1fr; gap: 20px 18px; }
   .post-grid { grid-template-columns: 1fr 1fr; gap: 22px 14px; }
+  .ideas, .focus-more { padding: 18px 16px; } .ideas.four { grid-template-columns: 1fr; } .focus-links { gap: 2px 18px; } .focus-top { padding: 11px 16px; }
   .post-views { font-size: 20px; }
   .post-play span { display: none; }
   .post-play { padding: 0 13px; }

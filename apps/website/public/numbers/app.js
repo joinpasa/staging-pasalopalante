@@ -323,6 +323,36 @@
   function chartFrom(p) { return p === 'd1' || p === 'w7' ? per('p7')[0] : per(p)[0]; }
   function chartWords(p) { return p === 'd1' || p === 'w7' ? 'The last 14 days' : p === 'm' ? 'Every day of ' + monthName(per('m')[1]) + (lastOfMonth(per('m')[1]) ? '' : ' so far') : cap1(nowPhrase(p)); }
 
+  /* ---------- the week's recommendations (focus.json, written by hand each Monday) ---------- */
+  function focusWeek() { return 'Week of ' + range(D.focus.week, D.focus.to); }
+  function ideaHTML(it, n) {
+    return '<li class="idea">' + (n ? '<span class="idea-n" aria-hidden="true">' + n + '</span>' : '') +
+      '<h4>' + esc(it.title) + '</h4><p class="idea-when">' + esc(it.when) + '</p><p>' + esc(it.do) + '</p>' +
+      (it.say ? '<p class="idea-say"><span>' + esc(it.say[0]) + '</span>' + esc(it.say[1]) + '</p>' : '') +
+      '<p class="idea-why"><b>Why:</b> ' + esc(it.why) + '</p></li>';
+  }
+  function focusHTML() {
+    if (!D.focus) return '';
+    var f = D.focus;
+    return '<section class="focus" aria-labelledby="focus-h"><div class="focus-top"><h3 id="focus-h">What to focus on</h3><p>' + focusWeek() + '</p></div>' +
+      '<ol class="ideas three">' + f.priorities.map(function (it, i) { return ideaHTML(it, i + 1); }).join('') + '</ol>' +
+      '<div class="focus-more"><div><h4>One more idea for each area</h4><ul class="focus-links">' + TABS.filter(function (t) { return f.tabs[t[0]]; }).map(function (t) {
+        var it = f.tabs[t[0]].filter(function (x) { return x.front; })[0] || f.tabs[t[0]][0];
+        return '<li><button type="button" data-goto="' + t[0] + '"><b>' + esc(t[1]) + '</b><span>' + esc(it.title) + '</span></button></li>';
+      }).join('') + '</ul></div>' +
+      (f.dates && f.dates.length ? '<div><h4>Dates to get ready for</h4><ul class="focus-dates">' + f.dates.map(function (x) { return '<li><b>' + esc(x.day) + '</b><span>' + esc(x.what) + '</span></li>'; }).join('') + '</ul></div>' : '') +
+      '</div></section>';
+  }
+  /* On every other tab the ideas come right after the headline figures, before the detail. */
+  function addIdeas(body) {
+    var list = D.focus && D.focus.tabs[state.tab];
+    if (!list) return;
+    var box = T('section', 'focus'), at = body.querySelector('.tiles') || body.querySelector('.hero');
+    box.innerHTML = '<div class="focus-top"><h3>Ideas for the week</h3><p>' + focusWeek() + '</p></div><ul class="ideas ' + (list.length === 4 ? 'four' : 'three') + '">' + list.map(function (it) { return ideaHTML(it); }).join('') + '</ul>';
+    while (at && at.parentNode !== body) at = at.parentNode;
+    if (at) body.insertBefore(box, at.nextSibling); else body.appendChild(box);
+  }
+
   /* ---------- Overview ---------- */
   function growing() {
     var p = P(), list = [], out = [];
@@ -418,6 +448,7 @@
         '<div class="block"><h3>Pledges registered, running total</h3><div class="sub">' + (p === 'all' ? 'All time, through ' + dayMonth(m.through) : chartWords(p)) + '. Each pledge is one entry on our website.</div>' +
         '<div class="chart" id="ov-ribbon"></div><p class="summary">' + summary + '</p></div>' +
       '</div>' +
+      focusHTML() +
       '<div class="tiles four">' + tiles.join('') + '</div>' +
       '<div class="moved"><h3>What is growing</h3>' + (g.length ? '<div class="moved-cols n' + Math.min(g.length, 4) + '">' + g.map(function (s) { return '<p>' + esc(s) + '</p>'; }).join('') + '</div>' : '') +
       '<p class="moved-note">This box lists what rose. Every comparison, higher or lower, is on the tabs.</p></div>' +
@@ -862,6 +893,12 @@
     page.innerHTML = '<section class="panel" role="tabpanel" id="panel" aria-labelledby="tab-' + state.tab + '" tabindex="-1"><h2 class="vh">' + TABS.filter(function (t) { return t[0] === state.tab; })[0][1] + '</h2><div id="panel-body"></div></section>' + about();
     if (aboutOpen) $('about').open = true;
     RENDER[state.tab]($('panel-body'));
+    addIdeas($('panel-body'));
+    Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'), function (b) { b.addEventListener('click', function () {
+      state.tab = b.getAttribute('data-goto'); render();
+      var t = $('tab-' + state.tab), box = document.querySelector('.focus'); t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (box) box.scrollIntoView({ block: 'start' });
+    }); });
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
       var on = b.getAttribute('data-tab') === state.tab;
       b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
