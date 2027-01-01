@@ -119,7 +119,7 @@ function Inner() {
                 {curated ? ac.wave.nextTitle : t.joinWave.nextStepHeading}
                 <ArrowRight size={20} className="btn-arrow" aria-hidden="true" />
               </a>
-              <button type="button" onClick={() => openShareModal()} className="act-link text-left font-bold">
+              <button type="button" onClick={() => openShareModal()} className="act-link text-start font-bold">
                 {curated ? ac.wave.shareCta : t.joinWave.shareCta}
               </button>
             </motion.div>

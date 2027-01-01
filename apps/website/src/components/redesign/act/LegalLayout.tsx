@@ -127,10 +127,10 @@ export default function LegalLayout({
 
       <div className="mx-auto grid max-w-[1320px] gap-8 px-5 pb-20 pt-10 md:px-10 md:pb-28 md:pt-16 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-20 lg:px-14">
         <nav aria-label={ac.legal.contents} className="act-legal-toc hidden lg:block">
-          <div className="sticky top-28 max-h-[calc(100vh-140px)] overflow-y-auto pb-4 pr-2">
+          <div className="sticky top-28 max-h-[calc(100vh-140px)] overflow-y-auto pb-4 pe-2">
             <p className="mb-4 text-[0.82rem] font-extrabold text-pkf-navy">{ac.legal.contents}</p>
             {tocList()}
-            <a href="#top" className="mt-6 !flex items-center gap-2 !border-l-0 !pl-0 text-[0.88rem] font-bold">
+            <a href="#top" className="mt-6 !flex items-center gap-2 !border-l-0 !ps-0 text-[0.88rem] font-bold">
               <ArrowUp size={16} aria-hidden="true" />
               {ac.legal.top}
             </a>

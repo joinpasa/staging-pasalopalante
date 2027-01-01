@@ -153,7 +153,7 @@ export default function ProfileSettingsCard({ userId, profile, onSaved }: Props)
           <PopoverTrigger asChild>
             <Button type="button" variant="outline" role="combobox" aria-expanded={countryOpen} className="w-full justify-between font-normal">
               {country || t.account.profileCountryPlaceholder}
-              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+              <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
@@ -171,7 +171,7 @@ export default function ProfileSettingsCard({ userId, profile, onSaved }: Props)
                         setCountryOpen(false);
                       }}
                     >
-                      <Check className={cn("mr-2 h-4 w-4", country === c ? "opacity-100" : "opacity-0")} />
+                      <Check className={cn("me-2 h-4 w-4", country === c ? "opacity-100" : "opacity-0")} />
                       {c}
                     </CommandItem>
                   ))}
@@ -238,7 +238,7 @@ export default function ProfileSettingsCard({ userId, profile, onSaved }: Props)
       </div>
 
       <Button onClick={save} disabled={saving}>
-        {saving && <Loader2 size={16} className="mr-2 animate-spin" />}
+        {saving && <Loader2 size={16} className="me-2 animate-spin" />}
         {t.account.profileSave}
       </Button>
     </section>

@@ -483,7 +483,7 @@ export default function LivePage() {
 
             {/* The live panel appears from LIVE_FROM on. */}
             {phase === "live" && (
-              <div id="live" className="mt-12 w-full scroll-mt-28 overflow-hidden rounded-[6px] bg-white text-left shadow-[0_0_0_1px_#dcecf5,0_40px_70px_-40px_rgba(14,35,75,0.7)]">
+              <div id="live" className="mt-12 w-full scroll-mt-28 overflow-hidden rounded-[6px] bg-white text-start shadow-[0_0_0_1px_#dcecf5,0_40px_70px_-40px_rgba(14,35,75,0.7)]">
                 <div className="flex items-center gap-2.5 bg-pkf-magenta px-5 py-3 text-sm font-extrabold text-white">
                   <span className="inline-flex h-2.5 w-2.5 animate-pulse rounded-full bg-white" aria-hidden="true" />
                   {tx.livePanel}
@@ -931,7 +931,7 @@ export default function LivePage() {
                 ] as Array<[string, ReactNode]>
               ).map(([q, a]) => (
                 <details key={q} className="group border-b-2 border-pkf-navy/15 open:border-pkf-magenta">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-base font-extrabold leading-snug text-pkf-navy md:text-lg [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-start text-base font-extrabold leading-snug text-pkf-navy md:text-lg [&::-webkit-details-marker]:hidden">
                     {q}
                     <span
                       aria-hidden="true"

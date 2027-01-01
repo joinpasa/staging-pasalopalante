@@ -140,7 +140,7 @@ export default function HomeHero() {
           data-hero-panel=""
           className="relative z-[3] -mt-12 rounded-[6px] bg-white px-3.5 pb-6 pt-6 shadow-[0_24px_60px_-34px_rgba(14,35,75,0.55)] min-[400px]:px-5 sm:mx-8 sm:-mt-24 md:px-10 md:pb-9 md:pt-9 lg:mx-0 lg:ms-[clamp(24px,3.4vw,64px)] lg:mt-[calc(var(--hero-h)*-0.28)] lg:w-[min(1120px,calc(100%-2*clamp(24px,3.4vw,64px)))] lg:px-10 lg:pb-8 lg:pt-8"
         >
-          <div className="flex flex-col items-center text-center lg:grid lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:text-left">
+          <div className="flex flex-col items-center text-center lg:grid lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:text-start">
            <div className="flex flex-col items-center lg:items-start">
             <motion.p
               className="inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-[#e8f6fd] px-3 py-1.5 text-[0.78rem] font-semibold min-[400px]:text-[0.9rem] text-pkf-navy md:px-4 md:py-2 md:text-base"

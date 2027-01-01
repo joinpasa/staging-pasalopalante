@@ -102,7 +102,7 @@ export default function Season() {
           <ol className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 md:mt-0 md:block">
             {c.marks.map(([date, label], i) => {
               const left = pos(MARK_DAYS[i]);
-              const align = i === 0 ? "md:-translate-x-[2px]" : i >= MARK_DAYS.length - 2 ? "md:-translate-x-full md:text-right" : "md:-translate-x-1/2 md:text-center";
+              const align = i === 0 ? "md:-translate-x-[2px]" : i >= MARK_DAYS.length - 2 ? "md:-translate-x-full md:text-end" : "md:-translate-x-1/2 md:text-center";
               const low = LOW.includes(i);
               return (
                 <li

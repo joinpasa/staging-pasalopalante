@@ -244,7 +244,7 @@ function Inner() {
                       {curated ? ac.thanks.profile : t.share.viewProfileCta}
                     </Link>
                   ) : (
-                    <button type="button" onClick={handleClaimProfile} className="act-link text-left font-bold">
+                    <button type="button" onClick={handleClaimProfile} className="act-link text-start font-bold">
                       {curated ? ac.thanks.claim : `${t.share.claimProfilePrompt} ${t.share.claimProfileCta}`}
                     </button>
                   )

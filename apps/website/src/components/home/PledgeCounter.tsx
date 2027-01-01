@@ -191,11 +191,11 @@ export default function PledgeCounter() {
               </div>
             )}
           </div>
-          <div className="mx-auto mt-2 flex max-w-[560px] items-end justify-center gap-3 text-center lg:justify-start lg:text-left">
+          <div className="mx-auto mt-2 flex max-w-[560px] items-end justify-center gap-3 text-center lg:justify-start lg:text-start">
             <RollingNumber value={countries} locale={locale} placeholder={String(LAST_KNOWN.countries)} className="giant text-[clamp(3rem,2rem+3vw,4.6rem)]" />
             <p className="max-w-[16ch] pb-2 text-start text-lg font-extrabold leading-tight md:text-xl">{c.countries}</p>
           </div>
-          <p className="mx-auto mt-2 max-w-[560px] text-center text-base font-semibold leading-snug lg:text-left">{c.globeHint}</p>
+          <p className="mx-auto mt-2 max-w-[560px] text-center text-base font-semibold leading-snug lg:text-start">{c.globeHint}</p>
         </div>
 
         {/* the big button */}

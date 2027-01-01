@@ -4,9 +4,10 @@ import path from "node:path";
 /**
  * Tailwind classes that are physical (LTR-only) and break in RTL.
  * Prefer the logical equivalents: ms/me, ps/pe, start/end, text-start/text-end.
+ * The value has to look like a Tailwind size, so a file name such as "pr-seaside" (Puerto Rico) is not counted.
  */
 export const DIRECTIONAL_PATTERN =
-  /(?:^|[\s"'`:])(?:-?(?:ml|mr|pl|pr|left|right)-[a-z0-9.[\]/%-]+|text-(?:left|right))(?=$|[\s"'`])/g;
+  /(?:^|[\s"'`:])(?:-?(?:ml|mr|pl|pr|left|right)-(?:\[[^\]\s]+\]|\d[\d./]*|px|auto|full)|text-(?:left|right))(?=$|[\s"'`])/g;
 
 const ROOT = path.resolve(__dirname, "../..");
 

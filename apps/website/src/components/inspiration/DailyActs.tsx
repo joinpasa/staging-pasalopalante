@@ -77,7 +77,7 @@ export default function DailyActs() {
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-12">
           <p className="text-xs uppercase tracking-[0.3em] text-primary font-semibold mb-4">
-            <Sparkles size={14} className="inline -mt-0.5 mr-1.5" />
+            <Sparkles size={14} className="inline -mt-0.5 me-1.5" />
             {todayLabel}
           </p>
           <h2 className="headline-xl text-foreground mb-4">{t.inspiration.dailyHeading}</h2>

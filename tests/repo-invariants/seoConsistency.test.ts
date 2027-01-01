@@ -49,9 +49,22 @@ function routePages(): Map<string, string> {
   return routes;
 }
 
+/** Canonical URL of one audience page: AudiencePage renders <SEO path={a.path}> with the entry from audiences.ts. */
+function audiencePath(key: string): string | null {
+  const shared = read("src/components/redesign/involve/audience/AudiencePage.tsx");
+  if (!/<SEO[^>]*path={a\.path}/.test(shared)) return null;
+  const list = read("src/components/redesign/involve/audiences.ts");
+  const at = list.search(new RegExp(`^\\s{2}["']?${key}["']?: {`, "m"));
+  const found = at < 0 ? null : list.slice(at).match(/path: "([^"]+)"/)?.[1];
+  return found ? `${SITE}${found}` : null;
+}
+
 /** The canonical URL a page declares through <SEO path=… siteUrl=…>. */
 function declaredCanonical(page: string): string | null {
   const src = read(`src/pages/${page}.tsx`);
+  // the five "get involved" pages share AudiencePage, which takes its path from audiences.ts
+  const audience = src.match(/<AudiencePage[^>]*?="([^"]+)"/)?.[1];
+  if (audience) return audiencePath(audience);
   const seo = src.match(/<SEO[\s\S]*?\/>/)?.[0];
   const pathAttr = seo?.match(/path="([^"]+)"/)?.[1];
   if (!seo || !pathAttr) return null;

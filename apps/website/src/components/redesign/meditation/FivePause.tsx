@@ -267,7 +267,7 @@ export default function FivePause() {
                     onClick={() => jump(i)}
                     aria-current={active ? "step" : undefined}
                     aria-label={`${m.pause.jump.replace("{n}", String(i + 1))}: ${st.t}`}
-                    className="md-stage-btn group grid w-full grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-4 overflow-hidden rounded-[6px] bg-white/0 text-left sm:flex sm:flex-col sm:gap-0"
+                    className="md-stage-btn group grid w-full grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-4 overflow-hidden rounded-[6px] bg-white/0 text-start sm:flex sm:flex-col sm:gap-0"
                   >
                     <span className="relative block aspect-[4/5] w-full overflow-hidden rounded-[6px] sm:aspect-[4/3]">
                       <img

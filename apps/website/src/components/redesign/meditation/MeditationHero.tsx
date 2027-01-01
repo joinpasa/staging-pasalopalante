@@ -112,7 +112,7 @@ export default function MeditationHero() {
                 className="tag-bar mt-5 inline-block bg-pkf-navy py-2 text-base font-extrabold text-white md:text-lg"
               >
                 {m.hero.guestsTop}
-                <ArrowRight size={18} className="ml-1.5 inline-block align-[-3px]" aria-hidden="true" />
+                <ArrowRight size={18} className="ms-1.5 inline-block align-[-3px]" aria-hidden="true" />
               </motion.a>
             )}
 
@@ -182,7 +182,7 @@ export default function MeditationHero() {
 
             {/* the teaser (Simone, 10 Dec): special guests are coming, nobody is named; pre-register to hear first */}
             {phase === "before" && (
-              <motion.div {...fade(0.7)} className="mt-6 max-w-[40rem] border-l-[6px] border-pkf-magenta bg-white py-1 pl-4">
+              <motion.div {...fade(0.7)} className="mt-6 max-w-[40rem] border-s-[6px] border-pkf-magenta bg-white py-1 ps-4">
                 <p className="tag-bar tag-bar--gold text-base font-extrabold md:text-lg">{m.hero.guestsKicker}</p>
                 <p className="mt-3 font-bold text-pkf-navy" style={{ fontSize: "clamp(1.05rem, 0.95rem + 0.4vw, 1.3rem)", lineHeight: 1.5 }}>
                   {m.hero.guests}
