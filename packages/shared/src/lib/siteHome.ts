@@ -20,6 +20,11 @@ export function siteHome(hostname: string = typeof window === "undefined" ? "" :
   return null;
 }
 
+/** Page titles end with our name: on pasalopalante.com that name is Pásalo Pa'lante. */
+export function homeTitle(title: string, home: SiteHome | null = siteHome()): string {
+  return home?.id === PASALO_HOME.id ? title.replace(/\| Kindness Forward$/, "| Pásalo Pa'lante") : title;
+}
+
 /** A link to one of our pages that opens in the reader's language, whoever receives it. */
 export function homeLink(path: string, lang: string): string {
   if (lang === PASALO_HOME.lang) return `${PASALO_HOME.origin}${path}`;

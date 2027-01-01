@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { detectLanguage, setSiteLanguage } from "@shared/contexts/LanguageContext";
-import { homeLink, siteHome } from "@shared/lib/siteHome";
+import { homeLink, homeTitle, KF_HOME, PASALO_HOME, siteHome } from "@shared/lib/siteHome";
 
 describe("each address has its own language", () => {
   beforeEach(() => {
@@ -11,6 +11,13 @@ describe("each address has its own language", () => {
   afterEach(() => {
     setSiteLanguage(null);
     vi.restoreAllMocks();
+  });
+
+  it("ends page titles with the name of the address", () => {
+    expect(homeTitle("Mapa de bondad en vivo | Kindness Forward", PASALO_HOME)).toBe("Mapa de bondad en vivo | Pásalo Pa'lante");
+    expect(homeTitle("Live kindness map | Kindness Forward", KF_HOME)).toBe("Live kindness map | Kindness Forward");
+    expect(homeTitle("Kindness is fashionable | Kindness Forward and LA Fashion Closet", PASALO_HOME)).toContain("Kindness Forward and LA");
+    expect(homeTitle("Live kindness map | Kindness Forward", null)).toBe("Live kindness map | Kindness Forward");
   });
 
   it("knows the two addresses, with and without www, and nothing else", () => {

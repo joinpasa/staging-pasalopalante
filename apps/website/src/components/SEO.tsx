@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { setNoIndex } from "@/hooks/useNoIndex";
-import { KF_HOME, PASALO_HOME, siteHome } from "@shared/lib/siteHome";
+import { KF_HOME, PASALO_HOME, homeTitle, siteHome } from "@shared/lib/siteHome";
 
 interface SEOProps {
   title: string;
@@ -58,8 +58,9 @@ function setLanguageLinks(path: string | null) {
   }
 }
 
-export default function SEO({ title, description, path, image, siteUrl, schema, noindex = false }: SEOProps) {
+export default function SEO({ title: pageTitle, description, path, image, siteUrl, schema, noindex = false }: SEOProps) {
   const origin = siteUrl ?? siteHome()?.origin ?? SITE_URL;
+  const title = siteUrl ? pageTitle : homeTitle(pageTitle);
   const languagePath = siteUrl || noindex ? null : path;
   const url = `${origin}${path}`;
   const img = image ?? DEFAULT_IMAGE;
